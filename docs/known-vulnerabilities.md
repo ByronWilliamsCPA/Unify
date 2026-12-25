@@ -19,40 +19,28 @@ tags:
 
 ## Accepted Vulnerabilities
 
-### `filelock` - 13 advisories fixed only in 4.x, capped by `safety`
-
-- **Package**: `filelock` 3.32.7
-- **Advisories**: CVE-2026-112907, CVE-2026-112908, CVE-2026-112909, CVE-2026-112910, CVE-2026-112911,
-  CVE-2026-112912, CVE-2026-112913, CVE-2026-112915, CVE-2026-112935, CVE-2026-112936,
-  CVE-2026-112938, CVE-2026-112939, CVE-2026-112940
-  (GHSA aliases in `osv-scanner.toml`)
-- **Status**: Accepted. Fixed versions (4.0.9, 4.2.1) are unreachable; scoped to the dev, supply-chain and ml extras.
-- **First documented**: 2026-10-31
-- **Reassess by**: 2026-11-30
-
-**Why accepted**: `safety` (3.7.0 and later, including 3.8.1) requires
-`filelock>=3.16.1,<4.0`, so `uv lock` cannot resolve a 4.x release while
-`safety` is in the `dev` extra. `filelock` is not imported in `src/` and is
-absent from the default runtime install. It is present in three optional
-extras: `dev` and `supply-chain` (via `safety`, `nox` and `pre-commit`) and
-`ml` (via `torch`, so an `ml` install has `filelock` without `safety`).
-
-**Exposure caveat**: this waiver does not rest on "dev-only". Anyone deploying
-with the `ml` extra carries `filelock` 3.32.7 and should treat these advisories
-as live for that environment. Reassess whether the `ml` extra needs a tighter
-control when the waiver is reviewed.
-
-**Suppressions**: `[tool.pip-audit].ignore-vuln` in `pyproject.toml`
-(CVE ids), `[[IgnoredVulns]]` in `osv-scanner.toml` (GHSA ids) and
-`allow-ghsas` in `.github/workflows/dependency-review.yml`.
-
-**Remediation plan**: Remove all suppressions once a `safety` release lifts
-the cap (`uv lock --upgrade-package safety`) or `safety` is replaced.
+None. `[tool.pip-audit].ignore-vuln` is empty, and `osv-scanner.toml` and
+`dependency-review.yml` carry no waivers.
 
 ## Resolved
 
 Entries below are kept for history. They no longer correspond to any
 `ignore-vuln` id.
+
+### `filelock` - 40 advisories capped behind `safety` (resolved 2026-12-25)
+
+- **Package**: `filelock` 3.32.7, upgraded to 4.7.0
+- **Status**: Resolved. The 13 advisories accepted on 2026-10-31 had grown to 40 by 2026-12-25, and the 27
+  new ones failed both required gates (`CI Gate`, `Security Gate Validation`).
+- **Resolution**: `safety` was the only package capping `filelock` below 4.0. No workflow, hook or script ran
+  it (`pip-audit` and OSV-Scanner do the gating), so it was removed from the `dev` and `supply-chain` extras
+  and every waiver was deleted. This is the "or `safety` is replaced" branch of the original remediation plan.
+
+### `pillow`, `soupsieve`, `tornado` (resolved 2026-12-25)
+
+- **Resolution**: None of these was used. `pillow` came from the `ml` extra (torch, torchvision, tensorboard),
+  which nothing in `src/` imports: Unify calls docling-serve over HTTP and needs no local ML stack.
+  `soupsieve` and `tornado` came from `jupyter`, and the repository has no notebooks. Both were removed.
 
 ### PYSEC-2026-3740 / GHSA-8mgp-746c-j5xp - `nltk` path traversal (resolved 2026-10-31)
 

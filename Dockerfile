@@ -13,7 +13,7 @@
 # =============================================================================
 # Chainguard python:latest-dev (Wolfi). Digest-pinned for reproducibility and
 # to satisfy DL3007; Renovate updates the digest as the image is rebuilt.
-FROM cgr.dev/chainguard/python@sha256:157a562dbc225a2a9039dbd8249cbf704202260ba27bf525f24e47a3a685050f AS builder
+FROM cgr.dev/chainguard/python@sha256:5d13bf641363d42f0427273db2ee330ed8c6a1137bc2b838d8fd487475013e74 AS builder
 
 WORKDIR /app
 
@@ -37,7 +37,7 @@ RUN uv sync --frozen --no-dev
 # =============================================================================
 # Chainguard python:latest (Wolfi minimal runtime). Digest-pinned; Renovate
 # updates the digest as the image is rebuilt.
-FROM cgr.dev/chainguard/python@sha256:35d6025b288eb1c40ae631db77ed6cdd26c6f51d898428d8fc9989db7f29e784
+FROM cgr.dev/chainguard/python@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
 
 # Metadata labels (OCI standard)
 LABEL org.opencontainers.image.title="Foundry Unify"
