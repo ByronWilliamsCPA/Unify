@@ -1,0 +1,741 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 21.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 51.93441946996642,
+    "silence_ratio": 0.2117787031528852,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.300994873046875,
+    "rms_level_db": -18.433882935398795,
+    "duration_seconds": 21.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.920582986317668,
+    "quality_level": "excellent",
+    "warnings": []
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.9726,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "transcript": "Good morning. Let's review the storage migration plan. We have two open items before Friday. The first item is the bucket layout. It is ready for review. And the second one? The second item is the retention policy. I need one more day. Fine. Send it to me tomorrow.",
+    "summary": "Two participants review a storage migration plan. The bucket layout is ready for review, and the retention policy will be sent tomorrow.",
+    "speaker_count": 2,
+    "word_count": 49,
+    "duration_ms": 0,
+    "duration_seconds": 0.0,
+    "confidence_mean": 0.9726326530612245,
+    "cost_usd": "0.0000",
+    "language": "en",
+    "speakers": [
+      {
+        "id": 0,
+        "label": "Speaker 1",
+        "total_duration": 8.55,
+        "utterance_count": 4
+      },
+      {
+        "id": 1,
+        "label": "Speaker 2",
+        "total_duration": 7.909999999999998,
+        "utterance_count": 2
+      }
+    ],
+    "utterances": [
+      {
+        "id": "a3d599da-a9de-4caa-950a-6bc057b1b261",
+        "speaker": 0,
+        "start": 0.24,
+        "end": 3.12,
+        "text": "Good morning. Let's review the storage migration plan.",
+        "confidence": 0.9871,
+        "words": [
+          {
+            "word": "good",
+            "start": 0.24,
+            "end": 0.6,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "Good"
+          },
+          {
+            "word": "morning",
+            "start": 0.6,
+            "end": 0.96,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "morning."
+          },
+          {
+            "word": "let's",
+            "start": 0.96,
+            "end": 1.32,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "Let's"
+          },
+          {
+            "word": "review",
+            "start": 1.32,
+            "end": 1.68,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "review"
+          },
+          {
+            "word": "the",
+            "start": 1.68,
+            "end": 2.04,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "the"
+          },
+          {
+            "word": "storage",
+            "start": 2.04,
+            "end": 2.4,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "storage"
+          },
+          {
+            "word": "migration",
+            "start": 2.4,
+            "end": 2.76,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "migration"
+          },
+          {
+            "word": "plan",
+            "start": 2.76,
+            "end": 3.12,
+            "confidence": 0.9871,
+            "speaker": 0,
+            "punctuated_word": "plan."
+          }
+        ]
+      },
+      {
+        "id": "8f265c50-f8c7-4da0-8b27-d7e7c30603bd",
+        "speaker": 0,
+        "start": 3.4,
+        "end": 5.88,
+        "text": "We have two open items before Friday.",
+        "confidence": 0.9764,
+        "words": [
+          {
+            "word": "we",
+            "start": 3.4,
+            "end": 3.754,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "We"
+          },
+          {
+            "word": "have",
+            "start": 3.754,
+            "end": 4.109,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "have"
+          },
+          {
+            "word": "two",
+            "start": 4.109,
+            "end": 4.463,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "two"
+          },
+          {
+            "word": "open",
+            "start": 4.463,
+            "end": 4.817,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "open"
+          },
+          {
+            "word": "items",
+            "start": 4.817,
+            "end": 5.171,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "items"
+          },
+          {
+            "word": "before",
+            "start": 5.171,
+            "end": 5.526,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "before"
+          },
+          {
+            "word": "friday",
+            "start": 5.526,
+            "end": 5.88,
+            "confidence": 0.9764,
+            "speaker": 0,
+            "punctuated_word": "Friday."
+          }
+        ]
+      },
+      {
+        "id": "47e560bc-ee12-4e22-bb3a-37d9ee3966a8",
+        "speaker": 1,
+        "start": 6.1,
+        "end": 9.45,
+        "text": "The first item is the bucket layout. It is ready for review.",
+        "confidence": 0.9688,
+        "words": [
+          {
+            "word": "the",
+            "start": 6.1,
+            "end": 6.379,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "The"
+          },
+          {
+            "word": "first",
+            "start": 6.379,
+            "end": 6.658,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "first"
+          },
+          {
+            "word": "item",
+            "start": 6.658,
+            "end": 6.938,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "item"
+          },
+          {
+            "word": "is",
+            "start": 6.938,
+            "end": 7.217,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "is"
+          },
+          {
+            "word": "the",
+            "start": 7.217,
+            "end": 7.496,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "the"
+          },
+          {
+            "word": "bucket",
+            "start": 7.496,
+            "end": 7.775,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "bucket"
+          },
+          {
+            "word": "layout",
+            "start": 7.775,
+            "end": 8.054,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "layout."
+          },
+          {
+            "word": "it",
+            "start": 8.054,
+            "end": 8.333,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "It"
+          },
+          {
+            "word": "is",
+            "start": 8.333,
+            "end": 8.612,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "is"
+          },
+          {
+            "word": "ready",
+            "start": 8.612,
+            "end": 8.892,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "ready"
+          },
+          {
+            "word": "for",
+            "start": 8.892,
+            "end": 9.171,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "for"
+          },
+          {
+            "word": "review",
+            "start": 9.171,
+            "end": 9.45,
+            "confidence": 0.9688,
+            "speaker": 1,
+            "punctuated_word": "review."
+          }
+        ]
+      },
+      {
+        "id": "87db55cd-30ea-43e0-8d92-5c4cf4651655",
+        "speaker": 0,
+        "start": 9.7,
+        "end": 11.02,
+        "text": "And the second one?",
+        "confidence": 0.9903,
+        "words": [
+          {
+            "word": "and",
+            "start": 9.7,
+            "end": 10.03,
+            "confidence": 0.9903,
+            "speaker": 0,
+            "punctuated_word": "And"
+          },
+          {
+            "word": "the",
+            "start": 10.03,
+            "end": 10.36,
+            "confidence": 0.9903,
+            "speaker": 0,
+            "punctuated_word": "the"
+          },
+          {
+            "word": "second",
+            "start": 10.36,
+            "end": 10.69,
+            "confidence": 0.9903,
+            "speaker": 0,
+            "punctuated_word": "second"
+          },
+          {
+            "word": "one",
+            "start": 10.69,
+            "end": 11.02,
+            "confidence": 0.9903,
+            "speaker": 0,
+            "punctuated_word": "one?"
+          }
+        ]
+      },
+      {
+        "id": "0e40cb64-84ee-4191-a493-a1b7145126c1",
+        "speaker": 1,
+        "start": 11.3,
+        "end": 15.86,
+        "text": "The second item is the retention policy. I need one more day.",
+        "confidence": 0.9542,
+        "words": [
+          {
+            "word": "the",
+            "start": 11.3,
+            "end": 11.68,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "The"
+          },
+          {
+            "word": "second",
+            "start": 11.68,
+            "end": 12.06,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "second"
+          },
+          {
+            "word": "item",
+            "start": 12.06,
+            "end": 12.44,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "item"
+          },
+          {
+            "word": "is",
+            "start": 12.44,
+            "end": 12.82,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "is"
+          },
+          {
+            "word": "the",
+            "start": 12.82,
+            "end": 13.2,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "the"
+          },
+          {
+            "word": "retention",
+            "start": 13.2,
+            "end": 13.58,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "retention"
+          },
+          {
+            "word": "policy",
+            "start": 13.58,
+            "end": 13.96,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "policy."
+          },
+          {
+            "word": "i",
+            "start": 13.96,
+            "end": 14.34,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "I"
+          },
+          {
+            "word": "need",
+            "start": 14.34,
+            "end": 14.72,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "need"
+          },
+          {
+            "word": "one",
+            "start": 14.72,
+            "end": 15.1,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "one"
+          },
+          {
+            "word": "more",
+            "start": 15.1,
+            "end": 15.48,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "more"
+          },
+          {
+            "word": "day",
+            "start": 15.48,
+            "end": 15.86,
+            "confidence": 0.9542,
+            "speaker": 1,
+            "punctuated_word": "day."
+          }
+        ]
+      },
+      {
+        "id": "e9843c30-fbc5-4eb5-bfa7-99def658a60f",
+        "speaker": 0,
+        "start": 16.05,
+        "end": 17.92,
+        "text": "Fine. Send it to me tomorrow.",
+        "confidence": 0.9817,
+        "words": [
+          {
+            "word": "fine",
+            "start": 16.05,
+            "end": 16.362,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "Fine."
+          },
+          {
+            "word": "send",
+            "start": 16.362,
+            "end": 16.673,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "Send"
+          },
+          {
+            "word": "it",
+            "start": 16.673,
+            "end": 16.985,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "it"
+          },
+          {
+            "word": "to",
+            "start": 16.985,
+            "end": 17.297,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "to"
+          },
+          {
+            "word": "me",
+            "start": 17.297,
+            "end": 17.608,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "me"
+          },
+          {
+            "word": "tomorrow",
+            "start": 17.608,
+            "end": 17.92,
+            "confidence": 0.9817,
+            "speaker": 0,
+            "punctuated_word": "tomorrow."
+          }
+        ]
+      }
+    ],
+    "full_text": "Good morning. Let's review the storage migration plan. We have two open items before Friday. The first item is the bucket layout. It is ready for review. And the second one? The second item is the retention policy. I need one more day. Fine. Send it to me tomorrow."
+  },
+  "speakers": [
+    {
+      "id": 0,
+      "label": "Speaker 1",
+      "total_duration": 8.55,
+      "utterance_count": 4
+    },
+    {
+      "id": 1,
+      "label": "Speaker 2",
+      "total_duration": 7.909999999999998,
+      "utterance_count": 2
+    }
+  ],
+  "summary": "Two participants review a storage migration plan. The bucket layout is ready for review, and the retention policy will be sent tomorrow.",
+  "docling_document": {
+    "schema_name": "DoclingDocument",
+    "version": "1.10.0",
+    "name": "audio_transcript",
+    "furniture": {
+      "self_ref": "#/furniture",
+      "children": [],
+      "content_layer": "furniture",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "body": {
+      "self_ref": "#/body",
+      "children": [
+        {
+          "$ref": "#/texts/0"
+        },
+        {
+          "$ref": "#/texts/5"
+        }
+      ],
+      "content_layer": "body",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "groups": [],
+    "texts": [
+      {
+        "self_ref": "#/texts/0",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          },
+          {
+            "$ref": "#/texts/3"
+          },
+          {
+            "$ref": "#/texts/4"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 0,
+          "audio__duration_ms": 8550,
+          "audio__utterance_count": 4
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 1",
+        "text": "Speaker 1",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/1",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "a3d599da-a9de-4caa-950a-6bc057b1b261",
+          "audio__start_ms": 240,
+          "audio__end_ms": 3120,
+          "audio__confidence": 0.9871,
+          "audio__playback_url": "#t=0.24,3.12",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Good morning. Let's review the storage migration plan.",
+        "text": "Good morning. Let's review the storage migration plan."
+      },
+      {
+        "self_ref": "#/texts/2",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "8f265c50-f8c7-4da0-8b27-d7e7c30603bd",
+          "audio__start_ms": 3400,
+          "audio__end_ms": 5880,
+          "audio__confidence": 0.9764,
+          "audio__playback_url": "#t=3.4,5.88",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "We have two open items before Friday.",
+        "text": "We have two open items before Friday."
+      },
+      {
+        "self_ref": "#/texts/3",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "87db55cd-30ea-43e0-8d92-5c4cf4651655",
+          "audio__start_ms": 9700,
+          "audio__end_ms": 11020,
+          "audio__confidence": 0.9903,
+          "audio__playback_url": "#t=9.7,11.02",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "And the second one?",
+        "text": "And the second one?"
+      },
+      {
+        "self_ref": "#/texts/4",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "e9843c30-fbc5-4eb5-bfa7-99def658a60f",
+          "audio__start_ms": 16050,
+          "audio__end_ms": 17920,
+          "audio__confidence": 0.9817,
+          "audio__playback_url": "#t=16.05,17.92",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Fine. Send it to me tomorrow.",
+        "text": "Fine. Send it to me tomorrow."
+      },
+      {
+        "self_ref": "#/texts/5",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/6"
+          },
+          {
+            "$ref": "#/texts/7"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 1,
+          "audio__duration_ms": 7909,
+          "audio__utterance_count": 2
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 2",
+        "text": "Speaker 2",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/6",
+        "parent": {
+          "$ref": "#/texts/5"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "47e560bc-ee12-4e22-bb3a-37d9ee3966a8",
+          "audio__start_ms": 6100,
+          "audio__end_ms": 9450,
+          "audio__confidence": 0.9688,
+          "audio__playback_url": "#t=6.1,9.45",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "The first item is the bucket layout. It is ready for review.",
+        "text": "The first item is the bucket layout. It is ready for review."
+      },
+      {
+        "self_ref": "#/texts/7",
+        "parent": {
+          "$ref": "#/texts/5"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "0e40cb64-84ee-4191-a493-a1b7145126c1",
+          "audio__start_ms": 11300,
+          "audio__end_ms": 15860,
+          "audio__confidence": 0.9542,
+          "audio__playback_url": "#t=11.3,15.86",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "The second item is the retention policy. I need one more day.",
+        "text": "The second item is the retention policy. I need one more day."
+      }
+    ],
+    "pictures": [],
+    "tables": [],
+    "key_value_items": [],
+    "form_items": [],
+    "pages": {},
+    "_audio_processor": {
+      "speaker_count": 2,
+      "utterance_count": 6,
+      "total_duration_ms": 0
+    }
+  }
+}

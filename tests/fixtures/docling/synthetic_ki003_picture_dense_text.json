@@ -1,0 +1,349 @@
+{
+ "document": {
+  "filename": "ki003_picture_dense_text.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "ki003_picture_dense_text",
+   "furniture": {
+    "self_ref": "#/furniture",
+    "children": [],
+    "content_layer": "furniture",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "children": [
+     {
+      "$ref": "#/pictures/0"
+     },
+     {
+      "$ref": "#/texts/6"
+     },
+     {
+      "$ref": "#/pictures/1"
+     }
+    ],
+    "content_layer": "body",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 696.96,
+        "r": 538.5600000000001,
+        "b": 641.5200000000001,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 633.6,
+        "r": 538.5600000000001,
+        "b": 578.16,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 570.24,
+        "r": 538.5600000000001,
+        "b": 514.8000000000001,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 506.88,
+        "r": 538.5600000000001,
+        "b": 451.44000000000005,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/4",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 443.52000000000004,
+        "r": 538.5600000000001,
+        "b": 388.08,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/5",
+     "parent": {
+      "$ref": "#/pictures/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 73.44,
+        "t": 380.15999999999997,
+        "r": 538.5600000000001,
+        "b": 324.7199999999999,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        162
+       ]
+      }
+     ],
+     "orig": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. ",
+     "text": "This paragraph was found inside a region that the layout model called a picture. This paragraph was found inside a region that the layout model called a picture. "
+    },
+    {
+     "self_ref": "#/texts/6",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "caption",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 183.6,
+        "t": 300.96,
+        "r": 428.4,
+        "b": 285.12,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        18
+       ]
+      }
+     ],
+     "orig": "Figure 1. Overview",
+     "text": "Figure 1. Overview"
+    }
+   ],
+   "pictures": [
+    {
+     "self_ref": "#/pictures/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/0"
+      },
+      {
+       "$ref": "#/texts/1"
+      },
+      {
+       "$ref": "#/texts/2"
+      },
+      {
+       "$ref": "#/texts/3"
+      },
+      {
+       "$ref": "#/texts/4"
+      },
+      {
+       "$ref": "#/texts/5"
+      }
+     ],
+     "content_layer": "body",
+     "label": "picture",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 61.2,
+        "t": 712.8000000000001,
+        "r": 550.8000000000001,
+        "b": 316.8,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "annotations": []
+    },
+    {
+     "self_ref": "#/pictures/1",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "picture",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 61.2,
+        "t": 237.60000000000002,
+        "r": 550.8000000000001,
+        "b": 79.19999999999999,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "annotations": []
+    }
+   ],
+   "tables": [],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 1
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 1.23,
+ "timings": {},
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.9,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.95,
+  "low_score": 0.9,
+  "mean_grade": "excellent",
+  "low_grade": "excellent",
+  "pages": {
+   "1": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

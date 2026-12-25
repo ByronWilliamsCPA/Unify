@@ -1,0 +1,125 @@
+{
+ "document": {
+  "filename": "page_0001.png",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "page_0001",
+   "origin": {
+    "mimetype": "application/pdf",
+    "binary_hash": 2201213369047579063,
+    "filename": "page_0001.png",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/tables/0"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [],
+   "pictures": [],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 99.01866117208796,
+        "t": 645.2922635681475,
+        "r": 460.7120420295528,
+        "b": 571.5394879072636,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [],
+      "num_rows": 0,
+      "num_cols": 0,
+      "orientation": "rot_0",
+      "grid": []
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.001224002448,
+      "height": 792.241584483169
+     },
+     "image": null,
+     "page_no": 1
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 1.8363426760000152,
+ "timings": {},
+ "confidence": {
+  "parse_score": null,
+  "layout_score": 0.9763338565826416,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.9763338565826416,
+  "low_score": 0.9763338565826416,
+  "mean_grade": "excellent",
+  "low_grade": "excellent",
+  "pages": {
+   "1": {
+    "parse_score": null,
+    "layout_score": 0.9763338565826416,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9763338565826416,
+    "low_score": 0.9763338565826416,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

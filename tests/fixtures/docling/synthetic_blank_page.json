@@ -1,0 +1,71 @@
+{
+ "document": {
+  "filename": "blank_page.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "blank_page",
+   "furniture": {
+    "self_ref": "#/furniture",
+    "children": [],
+    "content_layer": "furniture",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "children": [],
+    "content_layer": "body",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [],
+   "pictures": [],
+   "tables": [],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 1
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 1.23,
+ "timings": {},
+ "confidence": {
+  "parse_score": null,
+  "layout_score": 0.0,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.0,
+  "low_score": 0.0,
+  "mean_grade": "poor",
+  "low_grade": "poor",
+  "pages": {
+   "1": {
+    "parse_score": null,
+    "layout_score": 0.0,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.0,
+    "low_score": 0.0,
+    "mean_grade": "poor",
+    "low_grade": "poor",
+    "pages": {}
+   }
+  }
+ }
+}

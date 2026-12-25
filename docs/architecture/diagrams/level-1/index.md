@@ -11,7 +11,7 @@ tags:
 
 Unify is stage 3 of the [Foundry pipeline](../../pipeline-level-0.md). The design below comes from the approved
 [Foundry Unify design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md).
-**Most of it is specified, not built.** The status table at the end separates the two.
+The status table at the end says which parts are built.
 
 ## Role
 
@@ -26,7 +26,7 @@ Unify receives one of two inputs and always produces one output shape:
 The document track runs OCR through docling-serve. The audio track skips OCR and normalizes the transcript to the
 same DOM, so Chunk never needs to know which track produced it.
 
-## Planned components
+## Components
 
 ```mermaid
 flowchart TB
@@ -106,14 +106,13 @@ Verified against `src/foundry_unify/` in this repository.
 
 | Item | Status |
 | --- | --- |
-| Security middleware, correlation middleware, structured logging, `core/config.py` (log settings only), exception hierarchy | Built (template infrastructure) |
-| Health router (`api/health.py`) | Built but not mounted; there is no application entry point |
-| `contracts/` models (`DocumentMetadata`, `TranscriptMetadata`, `DoclingDOM`) | Specified, not built |
-| docling-serve client, storage adapter (GCS or otherwise), OCR interface | Specified, not built |
-| `TierRouter`, `SpecialistDispatcher`, `DomAssembler`, `AudioNormalizer`, mitigation hooks | Specified, not built |
-| `POST /v1/process`, `GET /v1/status/{trace_id}`, app factory | Specified, not built |
-| Specialist OCR, VLM tiers, reading order (B2 to B4) | Specified, not built |
+| `contracts/` models, storage adapters (GCS and local), docling-serve client | Built (B1) |
+| Source selection, routing parameters, DOM assembly, audio normalizer | Built (B1) |
+| `POST /v1/process`, `GET /v1/status/{trace_id}`, health routes, app factory | Built (B1) |
+| Tier selection | Only `standard` runs; other requests fall back with a warning |
+| Geometric reading order, furniture detection (B2) | Specified, not built |
+| Specialist OCR, mitigation hooks, VLM tiers (B3, B4) | Specified, not built |
 
-The spec calls the package layout `api/routes.py`, `contracts/`, `adapters/`, `routing/`, `processing/`, `app.py`;
-none of those modules exist yet. Wire-level contracts are in `docs/development/RAG Pipeline/` in
+The package has `api/`, `contracts/`, `adapters/`, `routing/`, `processing/`, `service.py` and `app.py`.
+Wire-level contracts are in `docs/development/RAG Pipeline/` in
 [image-preprocessing-detector](https://github.com/williaby/image-preprocessing-detector).

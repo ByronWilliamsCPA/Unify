@@ -1,0 +1,1098 @@
+{
+ "document": {
+  "filename": "runs.docx",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "runs",
+   "origin": {
+    "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "binary_hash": 2168374019946018407,
+    "filename": "runs.docx",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/groups/0"
+     },
+     {
+      "$ref": "#/groups/12"
+     },
+     {
+      "$ref": "#/texts/29"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [
+    {
+     "self_ref": "#/groups/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/0"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "header-0",
+     "label": "section"
+    },
+    {
+     "self_ref": "#/groups/1",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/1"
+      },
+      {
+       "$ref": "#/texts/2"
+      },
+      {
+       "$ref": "#/texts/3"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/2",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/4"
+      },
+      {
+       "$ref": "#/texts/5"
+      },
+      {
+       "$ref": "#/texts/6"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/3",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/7"
+      },
+      {
+       "$ref": "#/texts/11"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "list",
+     "label": "list"
+    },
+    {
+     "self_ref": "#/groups/4",
+     "parent": {
+      "$ref": "#/texts/7"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/8"
+      },
+      {
+       "$ref": "#/texts/9"
+      },
+      {
+       "$ref": "#/texts/10"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/5",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/12"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "list",
+     "label": "list"
+    },
+    {
+     "self_ref": "#/groups/6",
+     "parent": {
+      "$ref": "#/texts/12"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/13"
+      },
+      {
+       "$ref": "#/texts/14"
+      },
+      {
+       "$ref": "#/texts/15"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/7",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/16"
+      },
+      {
+       "$ref": "#/texts/17"
+      },
+      {
+       "$ref": "#/texts/18"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/8",
+     "parent": {
+      "$ref": "#/groups/9"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/20"
+      },
+      {
+       "$ref": "#/texts/21"
+      },
+      {
+       "$ref": "#/texts/22"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/9",
+     "parent": {
+      "$ref": "#/tables/0"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/8"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "rich_cell_group_1_0_1",
+     "label": "unspecified"
+    },
+    {
+     "self_ref": "#/groups/10",
+     "parent": {
+      "$ref": "#/groups/11"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/23"
+      },
+      {
+       "$ref": "#/texts/24"
+      },
+      {
+       "$ref": "#/texts/25"
+      },
+      {
+       "$ref": "#/texts/26"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/11",
+     "parent": {
+      "$ref": "#/tables/0"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/10"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "rich_cell_group_1_1_1",
+     "label": "unspecified"
+    },
+    {
+     "self_ref": "#/groups/12",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/28"
+      }
+     ],
+     "content_layer": "notes",
+     "meta": null,
+     "name": "comment-0",
+     "label": "comment_section"
+    }
+   ],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/1"
+      },
+      {
+       "$ref": "#/groups/2"
+      },
+      {
+       "$ref": "#/groups/3"
+      },
+      {
+       "$ref": "#/groups/5"
+      },
+      {
+       "$ref": "#/groups/7"
+      },
+      {
+       "$ref": "#/texts/19"
+      },
+      {
+       "$ref": "#/tables/0"
+      },
+      {
+       "$ref": "#/texts/27"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "section_header",
+     "prov": [],
+     "orig": "Payment terms",
+     "text": "Payment terms",
+     "formatting": null,
+     "hyperlink": null,
+     "level": 1
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "Fees are ",
+     "text": "Fees are ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "not",
+     "text": "not",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": " refundable.",
+     "text": " refundable.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/4",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "x",
+     "text": "x",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/5",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "y",
+     "text": "y",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/6",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "z",
+     "text": "z",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/7",
+     "parent": {
+      "$ref": "#/groups/3"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/4"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [],
+     "orig": "",
+     "text": "",
+     "formatting": null,
+     "hyperlink": null,
+     "enumerated": true,
+     "marker": "1."
+    },
+    {
+     "self_ref": "#/texts/8",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "Pay within ",
+     "text": "Pay within ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/9",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "30 days",
+     "text": "30 days",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/10",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": " of the invoice.",
+     "text": " of the invoice.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/11",
+     "parent": {
+      "$ref": "#/groups/3"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [],
+     "orig": "2.5% interest applies to late payments.",
+     "text": "2.5% interest applies to late payments.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null,
+     "enumerated": true,
+     "marker": "2."
+    },
+    {
+     "self_ref": "#/texts/12",
+     "parent": {
+      "$ref": "#/groups/5"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/6"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [],
+     "orig": "",
+     "text": "",
+     "formatting": null,
+     "hyperlink": null,
+     "enumerated": false,
+     "marker": ""
+    },
+    {
+     "self_ref": "#/texts/13",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "Keep the ",
+     "text": "Keep the ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/14",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "original",
+     "text": "original",
+     "formatting": {
+      "bold": false,
+      "italic": true,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/15",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": " receipt.",
+     "text": " receipt.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/16",
+     "parent": {
+      "$ref": "#/groups/7"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "The area is ",
+     "text": "The area is ",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/17",
+     "parent": {
+      "$ref": "#/groups/7"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "formula",
+     "prov": [],
+     "orig": "a=b^2",
+     "text": "a=b^2",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/18",
+     "parent": {
+      "$ref": "#/groups/7"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": " in total.",
+     "text": " in total.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/19",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "comments": [
+      {
+       "$ref": "#/groups/12",
+       "range": null
+      }
+     ],
+     "orig": "The delivery date is fixed.",
+     "text": "The delivery date is fixed.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/20",
+     "parent": {
+      "$ref": "#/groups/8"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "Total ",
+     "text": "Total ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/21",
+     "parent": {
+      "$ref": "#/groups/8"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "42",
+     "text": "42",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/22",
+     "parent": {
+      "$ref": "#/groups/8"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": ".",
+     "text": ".",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/23",
+     "parent": {
+      "$ref": "#/groups/10"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "10 m",
+     "text": "10 m",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/24",
+     "parent": {
+      "$ref": "#/groups/10"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "2",
+     "text": "2",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "super"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/25",
+     "parent": {
+      "$ref": "#/groups/10"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": " un",
+     "text": " un",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/26",
+     "parent": {
+      "$ref": "#/groups/10"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "paid",
+     "text": "paid",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/27",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "End.",
+     "text": "End.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/28",
+     "parent": {
+      "$ref": "#/groups/12"
+     },
+     "children": [],
+     "content_layer": "notes",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "[author: Reviewer One (R1), time: 2026-12-25T14:13:24.000+00:00]: Internal: we will miss this date.",
+     "text": "[author: Reviewer One (R1), time: 2026-12-25T14:13:24.000+00:00]: Internal: we will miss this date.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/29",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "notes",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "planted remark that no reader of the file sees",
+     "text": "planted remark that no reader of the file sees",
+     "formatting": null,
+     "hyperlink": null
+    }
+   ],
+   "pictures": [],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/texts/0"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/9"
+      },
+      {
+       "$ref": "#/groups/11"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Item",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "Amount",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Total 42.",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false,
+        "ref": {
+         "$ref": "#/groups/9"
+        }
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "10 m2 unpaid",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false,
+        "ref": {
+         "$ref": "#/groups/11"
+        }
+       }
+      ],
+      "num_rows": 2,
+      "num_cols": 2,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Item",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "Amount",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Total 42.",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "10 m2 unpaid",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {}
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 0.028102205999857688,
+ "confidence": {
+  "parse_score": null,
+  "layout_score": null,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": null,
+  "low_score": null,
+  "mean_grade": "unspecified",
+  "low_grade": "unspecified",
+  "pages": {}
+ }
+}

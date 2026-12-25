@@ -3,7 +3,7 @@
 # UV uses standard PEP 621 pyproject.toml format with uv.lock for reproducible builds.
 [project]
 name = "foundry-unify"
-version = "0.1.0"
+version = "0.3.0"
 description = "OCR orchestration and layout analysis service for the Foundry RAG pipeline"
 authors = [
     {name = "Byron Williams", email = "byronawilliams@gmail.com"}
@@ -26,6 +26,14 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "structlog>=23.1.0",
     "rich>=13.5.0",
+    # HTTP service. uvicorn without [standard]: the native extras add nothing at
+    # this service's request rate and lag behind new Python releases.
+    "fastapi>=0.120.1",
+    "starlette>=0.49.1",  # imported directly by the middleware package
+    "uvicorn>=0.30.0",
+    # Adapters: docling-serve over HTTP and Google Cloud Storage
+    "httpx>=0.27.0",
+    "google-cloud-storage>=3.0.0",
     # Cross-Version Compatibility Dependencies
     # =========================================
     # This template targets Python 3.11-3.15. Add version-specific dependencies
@@ -83,7 +91,6 @@ dev = [
     "pytest-xdist>=3.3.0",
     "pytest-randomly>=3.15.0",
     "hypothesis>=6.82.0",
-    "httpx>=0.27.0",  # required by starlette.testclient
 
     # Code Quality (always included)
     "ruff>=0.9.0",
@@ -118,20 +125,6 @@ dev = [
     "python-dotenv>=1.0.0",  # For loading .env files
 ]
 
-# API framework dependencies
-api = [
-    "fastapi>=0.120.1",
-    "uvicorn[standard]>=0.23.0",
-    "python-multipart>=0.0.18",
-    "starlette>=0.49.1",
-]
-
-
-
-
-
-
-
 # Supply chain security tools
 supply-chain = [
     "cyclonedx-bom>=4.6.0",          # SBOM generation (CycloneDX format)
@@ -151,7 +144,7 @@ packages = ["src/foundry_unify"]
 # Ruff Configuration - Consolidated Linting & Formatting
 [tool.ruff]
 line-length = 88
-target-version = "py312"
+target-version = "py311"
 exclude = [
     ".git",
     ".mypy_cache",
@@ -280,6 +273,14 @@ max-returns = 6        # Return statement limit
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
+[tool.ruff.lint.flake8-type-checking]
+# Pydantic resolves field annotations at runtime, so their imports must stay real.
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "pydantic_settings.BaseSettings",
+    "foundry_unify.contracts.output.OutputModel",
+]
+
 [tool.ruff.lint.isort]
 known-first-party = ["foundry_unify"]
 
@@ -289,9 +290,6 @@ known-first-party = ["foundry_unify"]
 
 # Exception classes legitimately require multiple context parameters in __init__
 "**/core/exceptions.py" = ["PLR0913"]
-
-# Security middleware uses keyword-only args for a rich configuration surface
-"**/middleware/security.py" = ["PLR0913"]
 
 # Test files (relaxed rules for test code)
 "tests/**/*.py" = [
@@ -380,36 +378,6 @@ known-first-party = ["foundry_unify"]
     "INP",    # Not packages
 ]
 
-# API health checks - Example code with template patterns
-"src/*/api/health.py" = [
-    "ERA001",  # Commented code shows implementation examples
-    "BLE001",  # Blind except in health checks for maximum resilience
-    "PLC0415", # Local imports to avoid circular dependencies
-]
-
-# Security middleware - SSRF protection with intentional patterns
-"src/*/middleware/security.py" = [
-    "S104",    # 0.0.0.0 in BLOCKED_HOSTS list is intentional
-    "BLE001",  # Blind except for URL parsing resilience
-    "PLC0415", # Local imports to avoid circular dependencies
-    "TRY300",  # Return in try block is clearer for simple cases
-    "ANN001",  # call_next typing is complex (Starlette middleware)
-    "RUF012",  # ClassVar not needed for constants
-    "C416",    # Dict comprehension is clearer than dict()
-    "SIM102",  # Nested if is more readable for security checks
-]
-
-# Financial utilities - Template documentation style
-"src/*/utils/financial.py" = [
-    "D200",    # Multi-line docstring for template documentation
-]
-
-# Logging utilities - Structlog processor interface
-"src/*/utils/logging.py" = [
-    "ARG001",  # Unused args required by structlog processor interface
-    "TC002",   # Processor needs to be runtime-available
-]
-
 # Quality gate script - Intentional URL handling
 "scripts/check_quality_gate.py" = [
     "S310",    # URL schemes are validated before use (see nosec comment)
@@ -419,7 +387,7 @@ known-first-party = ["foundry_unify"]
 # Replaces MyPy with faster, stricter type checking
 # Reference: https://docs.basedpyright.com
 [tool.basedpyright]
-pythonVersion = "3.12"
+pythonVersion = "3.11"
 pythonPlatform = "All"
 
 # Type checking mode: basic, standard, strict, all
@@ -509,6 +477,7 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",
     "unit: marks tests as unit tests",
+    "security: tests of security behaviour",
     "benchmark: marks tests as benchmark tests",
     "py310: marks tests specific to Python 3.10",
     "py311plus: marks tests requiring Python 3.11+",
@@ -636,6 +605,16 @@ ignore_names = [
     "setUpClass",
     "tearDownClass",
     "__*__",  # Magic methods
+    # Parameter names of the Protocol classes that describe google-cloud-storage
+    # in adapters/gcs.py. Those methods have no body, so vulture sees them unused.
+    "bucket_name",
+    "bucket_or_name",
+    "blob_name",
+    "checksum",
+    "content_type",
+    "file_obj",
+    "limits",
+    "max_results",
 ]
 
 # UV Configuration

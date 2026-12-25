@@ -1,0 +1,271 @@
+{
+  "_provenance": {
+    "base": "Every key not listed in hand_added was dumped by the upstream Pydantic models (image-preprocessing-detector eba4da1) via model_dump_json; dqs, pre_ocr_risk, ocr_routing_recommendation and docling_params came from the upstream functions. Values are synthetic.",
+    "hand_added": [
+      "document_class",
+      "file_format",
+      "router_confidence",
+      "page_type_map"
+    ],
+    "known_upstream_bug": "the low_dqs_degradation_* reason is the inverted-polarity bug, not a real quality signal",
+    "shape": "upstream model plus planned Stage 0 fields. page_type_map container and key base are GUESSED: upstream prose only says 'per-page born_digital vs scanned'"
+  },
+  "document_id": "hybrid-packet",
+  "file_name": "hybrid-packet.pdf",
+  "source_mime": "application/pdf",
+  "document_type": "pdf",
+  "num_pages": 3,
+  "pdf_type": "hybrid",
+  "languages": [
+    "en"
+  ],
+  "has_non_latin": false,
+  "pre_ocr_risk": 0.27,
+  "dqs": {
+    "degradation_score": 0.95,
+    "structural_complexity_score": 0.5
+  },
+  "ocr_routing_recommendation": "vision_structured",
+  "page_layout_summary": [
+    {
+      "page_number": 1,
+      "layout_type": "single_column",
+      "has_tables": false,
+      "has_figures": false,
+      "has_dense_math": false,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": false,
+      "fuzzy_scan": false,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.2,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    },
+    {
+      "page_number": 2,
+      "layout_type": "multi_column",
+      "has_tables": false,
+      "has_figures": true,
+      "has_dense_math": false,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": false,
+      "fuzzy_scan": true,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.5,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    },
+    {
+      "page_number": 3,
+      "layout_type": "single_column",
+      "has_tables": false,
+      "has_figures": false,
+      "has_dense_math": false,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": false,
+      "fuzzy_scan": false,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.2,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    }
+  ],
+  "script_detection": {
+    "script_instances": [],
+    "dominant_script": "Latn",
+    "dominant_confidence": 0.98,
+    "script_distribution": {
+      "Latn": 1.0
+    },
+    "is_multilingual": false,
+    "unique_scripts": [
+      "Latn"
+    ],
+    "detection_method": "aggregated",
+    "page_count": 3,
+    "region_count": 0
+  },
+  "text_layer_quality": 0.95,
+  "text_layer_skip_ocr": false,
+  "degradation_severity": "simple",
+  "docling_params": {
+    "pipeline": "vlm",
+    "ocr_enabled": true,
+    "ocr_force": false,
+    "ocr_engine": "rapidocr",
+    "psm": 3,
+    "tables_enabled": true,
+    "table_mode": "accurate",
+    "enrich_code": false,
+    "enrich_formula": false,
+    "page_batch_size": 4
+  },
+  "recommended_psm": 3,
+  "vlm_escalation_reasons": [
+    "low_dqs_degradation_0.95"
+  ],
+  "processing_version": {
+    "pipeline_version": "1.0.0",
+    "thresholds": {
+      "blur": 0.5,
+      "skew": 0.5,
+      "contrast": 0.5
+    },
+    "timestamp": "2026-05-05T12:00:00"
+  },
+  "pages": [
+    {
+      "page_index": 0,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 72,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_0_elem_001",
+          "category": "section_header",
+          "bbox": [
+            300,
+            300,
+            1200,
+            90
+          ],
+          "confidence": 0.95,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_002",
+          "category": "text",
+          "bbox": [
+            300,
+            450,
+            1950,
+            1200
+          ],
+          "confidence": 0.96,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": []
+    },
+    {
+      "page_index": 1,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 150,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_1_elem_001",
+          "category": "text",
+          "bbox": [
+            320,
+            310,
+            1900,
+            1500
+          ],
+          "confidence": 0.88,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_1_elem_002",
+          "category": "figure",
+          "bbox": [
+            320,
+            1900,
+            1900,
+            900
+          ],
+          "confidence": 0.86,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": []
+    },
+    {
+      "page_index": 2,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 72,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_2_elem_001",
+          "category": "text",
+          "bbox": [
+            300,
+            300,
+            1950,
+            1000
+          ],
+          "confidence": 0.96,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": []
+    }
+  ],
+  "document_class": "hybrid",
+  "file_format": "pdf",
+  "router_confidence": 0.94,
+  "page_type_map": {
+    "0": "born_digital",
+    "1": "scanned",
+    "2": "born_digital"
+  }
+}

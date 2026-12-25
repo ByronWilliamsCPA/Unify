@@ -1,0 +1,38 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 21.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 51.93441946996642,
+    "silence_ratio": 0.2117787031528852,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.300994873046875,
+    "rms_level_db": -18.433882935398795,
+    "duration_seconds": 21.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.920582986317668,
+    "quality_level": "excellent",
+    "warnings": [],
+    "speech_ratio": 0.7882
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.9726,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "full_text": "Good morning. Let's review the storage migration plan. We have two open items before Friday. The first item is the bucket layout. It is ready for review. And the second one? The second item is the retention policy. I need one more day. Fine. Send it to me tomorrow.",
+    "utterances": []
+  },
+  "speakers": [],
+  "summary": "Two participants review a storage migration plan. The bucket layout is ready for review, and the retention policy will be sent tomorrow."
+}

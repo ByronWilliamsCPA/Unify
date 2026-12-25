@@ -9,45 +9,63 @@ tags:
   - usage
 ---
 
-This guide covers common usage patterns for Foundry Unify.
+Unify is an HTTP service. A caller, normally the pipeline orchestrator, asks it to process one trace once
+Prepare-Doc or Prepare-Audio has written its output.
 
-## Installation
-
-### From PyPI
-
-> Status: publication to PyPI is not confirmed; install from source if this fails.
-
-```bash
-pip install foundry-unify
-```
-
-### From Source
+## Run it
 
 ```bash
 git clone https://github.com/ByronWilliamsCPA/Unify
 cd Unify
-uv sync --all-extras
+docker compose up -d --build
+curl http://127.0.0.1:8000/health/ready
 ```
 
-## Library Usage
+This setup uses local storage and needs no key. On Google Cloud Storage, set `FOUNDRY_UNIFY_API_KEY`: without it the
+service does not start. See the [configuration guide](configuration.md#api).
 
-### Basic Import
+## Process a trace
 
-```python
-from foundry_unify import __version__
-
-print(f"Version: {__version__}")
+```bash
+curl -X POST http://127.0.0.1:8000/v1/process \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $FOUNDRY_UNIFY_API_KEY" \
+  -d '{"trace_id": "trace-001", "document_id": "doc_001", "source_track": "document", "env": "dev"}'
 ```
 
-### Logging
+`source_track` is `document` or `audio`. `env` defaults to `dev`. The call returns when the DoclingDOM has been
+written, which can take minutes for a long document.
 
-```python
-from foundry_unify.utils.logging import get_logger, setup_logging
+`processing_status` is one of:
 
-# Setup logging
-setup_logging(level="DEBUG", json_logs=False)
+| Value | Meaning |
+|-------|---------|
+| `complete` | Every page was converted or is blank. |
+| `partial` | Some pages failed. They are listed with `status: failed` and a warning. |
+| `halted` | Prepare-Doc could not open the document. The DOM has no pages. |
 
-# Get a logger
-logger = get_logger(__name__)
-logger.info("Hello from Foundry Unify")
+A request that fails writes nothing, so an earlier good result stays in place.
+
+## Ask for the status
+
+```bash
+curl -H "X-API-Key: $FOUNDRY_UNIFY_API_KEY" 'http://127.0.0.1:8000/v1/status/trace-001?env=dev'
 ```
+
+Pass the same `env` as in the request: it defaults to `dev`. `status` is `processing`, `completed` or `failed`.
+`completed` only means that a DoclingDOM exists. It may be `partial` or `halted`, so read its `processing_status` before
+you treat the document as done. The status response does not carry that field.
+
+## Handle errors
+
+Every error body is `{error_code, trace_id, message, retryable, correlation_id}`.
+
+| Situation | What to do |
+|-----------|------------|
+| `retryable` is `true` | Wait for `Retry-After` and send the same request. |
+| 409 `ALREADY_PROCESSING` | The first request is still running. Ask the status route, or wait for `Retry-After`. A request sent after the first one finished processes the document again. |
+| 503 `SHUTTING_DOWN` | The service stopped while the request was running. Send it again. |
+| 4xx otherwise | Fix the input. `error_code` names the problem. |
+| 500 | An operator must look. Quote `correlation_id`. |
+
+Send `X-Correlation-ID` to have your own id in the logs and the response.

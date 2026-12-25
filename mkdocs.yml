@@ -179,6 +179,25 @@ nav:
       - Code Quality: development/code-quality.md
       - Contributing: development/contributing.md
 
+  - Planning:
+      - planning/README.md
+      - Project Plan: planning/PROJECT-PLAN.md
+      - Vision and Scope: planning/project-vision.md
+      - Technical Specification: planning/tech-spec.md
+      - Development Roadmap: planning/roadmap.md
+      - Decision Records:
+          - planning/adr/README.md
+          - "ADR-001: docling-serve over HTTP": planning/adr/adr-001-docling-serve-async-http.md
+          - "ADR-002: Real producer input": planning/adr/adr-002-tolerate-the-real-producer.md
+          - "ADR-003: DoclingDOM schema": planning/adr/adr-003-doclingdom-schema.md
+          - "ADR-004: Input file": planning/adr/adr-004-input-file-per-document-class.md
+          - "ADR-005: Ports and threads": planning/adr/adr-005-ports-and-threads.md
+          - "ADR-006: Jobs and idempotency": planning/adr/adr-006-jobs-and-idempotency.md
+          - "ADR-007: Error codes": planning/adr/adr-007-error-codes.md
+          - "ADR-008: API security": planning/adr/adr-008-api-security.md
+          - "ADR-009: Layout error signals": planning/adr/adr-009-layout-error-signals.md
+          - "ADR-010: Audio mapping": planning/adr/adr-010-audio-mapping.md
+
   - Project:
       - Roadmap: project/roadmap.md
       - Changelog: project/changelog.md
@@ -189,11 +208,9 @@ nav:
 # These files are valid but outside docs/ directory
 strict: false
 
-# Exclude template/scaffolding docs from the build. These contain intentional
-# placeholder links (e.g. relative/path/to/module.py, 0001-previous-decision.md)
-# that do not resolve and would abort the org docs workflow's --strict build.
+# Exclude the plan template from the build. It contains intentional placeholder links
+# (e.g. relative/path/to/module.py) that do not resolve and would abort the org docs
+# workflow's --strict build.
 exclude_docs: |
-  ADRs/adr-template.md
   planning/project-plan-template.md
-  planning/adr/README.md
   superpowers/

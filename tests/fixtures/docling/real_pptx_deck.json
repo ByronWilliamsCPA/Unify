@@ -1,0 +1,1244 @@
+{
+ "document": {
+  "filename": "deck.pptx",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "deck",
+   "origin": {
+    "mimetype": "application/vnd.openxmlformats-officedocument.presentationml.template",
+    "binary_hash": 13400898593362145108,
+    "filename": "deck.pptx",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/groups/0"
+     },
+     {
+      "$ref": "#/groups/5"
+     },
+     {
+      "$ref": "#/groups/6"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [
+    {
+     "self_ref": "#/groups/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/0"
+      },
+      {
+       "$ref": "#/groups/1"
+      },
+      {
+       "$ref": "#/texts/12"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "slide-0",
+     "label": "chapter"
+    },
+    {
+     "self_ref": "#/groups/1",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/1"
+      },
+      {
+       "$ref": "#/texts/5"
+      },
+      {
+       "$ref": "#/texts/8"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "list",
+     "label": "list"
+    },
+    {
+     "self_ref": "#/groups/2",
+     "parent": {
+      "$ref": "#/texts/1"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/2"
+      },
+      {
+       "$ref": "#/texts/3"
+      },
+      {
+       "$ref": "#/texts/4"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/3",
+     "parent": {
+      "$ref": "#/texts/5"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/6"
+      },
+      {
+       "$ref": "#/texts/7"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/4",
+     "parent": {
+      "$ref": "#/texts/8"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/9"
+      },
+      {
+       "$ref": "#/texts/10"
+      },
+      {
+       "$ref": "#/texts/11"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "group",
+     "label": "inline"
+    },
+    {
+     "self_ref": "#/groups/5",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/13"
+      }
+     ],
+     "content_layer": "notes",
+     "meta": null,
+     "name": "comment-slide1-1",
+     "label": "comment_section"
+    },
+    {
+     "self_ref": "#/groups/6",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/14"
+      },
+      {
+       "$ref": "#/texts/15"
+      },
+      {
+       "$ref": "#/pictures/0"
+      },
+      {
+       "$ref": "#/tables/0"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "slide-1",
+     "label": "chapter"
+    }
+   ],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "title",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 274638.0,
+        "r": 8686800.0,
+        "b": 1417638.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        16
+       ]
+      }
+     ],
+     "orig": "Quarterly review",
+     "text": "Quarterly review",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/2"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "orig": "",
+     "text": "",
+     "formatting": null,
+     "hyperlink": null,
+     "enumerated": false,
+     "marker": ""
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        8
+       ]
+      }
+     ],
+     "orig": "Revenue ",
+     "text": "Revenue ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        4
+       ]
+      }
+     ],
+     "orig": "rose",
+     "text": "rose",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/4",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        10
+       ]
+      }
+     ],
+     "orig": " strongly.",
+     "text": " strongly.",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/5",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/3"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "orig": "",
+     "text": "",
+     "formatting": null,
+     "hyperlink": null,
+     "enumerated": false,
+     "marker": ""
+    },
+    {
+     "self_ref": "#/texts/6",
+     "parent": {
+      "$ref": "#/groups/3"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        6
+       ]
+      }
+     ],
+     "orig": "Costs ",
+     "text": "Costs ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/7",
+     "parent": {
+      "$ref": "#/groups/3"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        4
+       ]
+      }
+     ],
+     "orig": "fell",
+     "text": "fell",
+     "formatting": {
+      "bold": false,
+      "italic": true,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/8",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/4"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "label": "list_item",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "orig": "",
+     "text": "",
+     "formatting": null,
+     "hyperlink": null,
+     "enumerated": false,
+     "marker": ""
+    },
+    {
+     "self_ref": "#/texts/9",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        5
+       ]
+      }
+     ],
+     "orig": "alpha",
+     "text": "alpha",
+     "formatting": {
+      "bold": true,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/10",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        1
+       ]
+      }
+     ],
+     "orig": " ",
+     "text": " ",
+     "formatting": {
+      "bold": false,
+      "italic": false,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/11",
+     "parent": {
+      "$ref": "#/groups/4"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 457200.0,
+        "t": 1600200.0,
+        "r": 8686800.0,
+        "b": 6126163.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        4
+       ]
+      }
+     ],
+     "orig": "beta",
+     "text": "beta",
+     "formatting": {
+      "bold": false,
+      "italic": true,
+      "underline": false,
+      "strikethrough": false,
+      "script": "baseline"
+     },
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/12",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "notes",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 0.0,
+        "t": 0.0,
+        "r": 0.0,
+        "b": 0.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        32
+       ]
+      }
+     ],
+     "orig": "Speaker note: mention the depot.",
+     "text": "Speaker note: mention the depot.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/13",
+     "parent": {
+      "$ref": "#/groups/5"
+     },
+     "children": [],
+     "content_layer": "notes",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "Internal review remark.",
+     "text": "Internal review remark.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/14",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "title",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 457200.0,
+        "t": 274638.0,
+        "r": 8686800.0,
+        "b": 1417638.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        11
+       ]
+      }
+     ],
+     "orig": "Sales chart",
+     "text": "Sales chart",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/15",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "caption",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 914400.0,
+        "t": 1828800.0,
+        "r": 6400800.0,
+        "b": 5486400.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        10
+       ]
+      }
+     ],
+     "orig": "Units sold",
+     "text": "Units sold",
+     "formatting": null,
+     "hyperlink": null
+    }
+   ],
+   "pictures": [
+    {
+     "self_ref": "#/pictures/0",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": {
+      "summary": null,
+      "language": null,
+      "entities": null,
+      "keywords": null,
+      "topics": null,
+      "description": null,
+      "classification": {
+       "predictions": [
+        {
+         "confidence": null,
+         "created_by": null,
+         "class_name": "bar_chart"
+        }
+       ]
+      },
+      "molecule": null,
+      "tabular_chart": {
+       "confidence": null,
+       "created_by": null,
+       "title": null,
+       "chart_data": {
+        "table_cells": [
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "Q1",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "Q2",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "East",
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "19.2",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "22.3",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "West",
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "21.4",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "28.6",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         }
+        ],
+        "num_rows": 3,
+        "num_cols": 3,
+        "orientation": "rot_0",
+        "grid": [
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "Q1",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "Q2",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ],
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "East",
+           "column_header": false,
+           "row_header": true,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "19.2",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "22.3",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ],
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "West",
+           "column_header": false,
+           "row_header": true,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "21.4",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "28.6",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ]
+        ]
+       }
+      },
+      "code": null
+     },
+     "label": "picture",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 914400.0,
+        "t": 1828800.0,
+        "r": 6400800.0,
+        "b": 5486400.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "$ref": "#/texts/15"
+      }
+     ],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "annotations": []
+    }
+   ],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/groups/6"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 914400.0,
+        "t": 5669280.0,
+        "r": 4572000.0,
+        "b": 6583680.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "a",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "b",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "c",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "d",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       }
+      ],
+      "num_rows": 2,
+      "num_cols": 2,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "a",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "b",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "c",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "d",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 9144000.0,
+      "height": 6858000.0
+     },
+     "image": null,
+     "page_no": 1
+    },
+    "2": {
+     "size": {
+      "width": 9144000.0,
+      "height": 6858000.0
+     },
+     "image": null,
+     "page_no": 2
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 0.02145285699998567,
+ "confidence": {
+  "parse_score": null,
+  "layout_score": null,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": null,
+  "low_score": null,
+  "mean_grade": "unspecified",
+  "low_grade": "unspecified",
+  "pages": {}
+ }
+}

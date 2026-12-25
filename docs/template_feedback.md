@@ -343,6 +343,80 @@ flags that default to off, move `sqlalchemy`/`alembic` to a separate `db` extra,
 
 **Affected Files**: `pyproject.toml`, `osv-scanner.toml`, `CONTRIBUTING.md`, `CLAUDE.md`
 
+### Generated service scaffold cannot start
+
+- **Priority**: High
+- **Category**: Docker / Configuration
+- **Discovered**: 2026-12-25
+
+**Issue**: With the container options turned on, the generated files do not make a runnable service:
+
+- `Dockerfile` syncs without the `api` extra, so the image has neither `fastapi` nor `uvicorn`.
+- Its `CMD` names `<package>.main:app`, which the template does not generate.
+- `utils/logging.py` imports the correlation middleware, so logging needs Starlette even without the web extra.
+- `docker-compose.yml` has a `volumes:` key holding only comments, which `docker compose config` rejects. The
+  production override combines `container_name` with `deploy.replicas`, keeps the development bind mounts because an
+  empty list does not clear them, and health-checks with `curl`, which the image does not have.
+- Compose, `.env.example` and the configuration guide set `LOG_LEVEL` and `JSON_LOGS`; `Settings` reads only the
+  prefixed names, so they are ignored without a word.
+
+**Context**: Found by reviewing the scaffold before building the first real service on it.
+
+**Suggested Fix**: Make web dependencies runtime dependencies when a service is requested, generate `main.py`, and add
+a template test that builds the image, starts it and calls a health route, and runs `docker compose config` on both
+files.
+
+**Affected Files**: `Dockerfile`, `docker-compose.yml`, `docker-compose.prod.yml`, `.env.example`,
+`pyproject.toml`, `src/<package>/utils/logging.py`, `docs/guides/configuration.md`
+
+### Generated FastAPI middleware and health router have defects
+
+- **Priority**: High
+- **Category**: Security
+- **Discovered**: 2026-12-25
+
+**Issue**:
+
+- `CLAUDE.md` says to add the correlation middleware first. Starlette makes the last one added the outermost, so
+  refusals from the rate limiter and SSRF filter carry no correlation id and no security headers.
+- There are no exception handlers. An unhandled error is a plain-text 500 that bypasses every middleware.
+- The rate limiter defaults to 10 requests a second per client address on every path, health probes included.
+- The SSRF middleware checks only query parameters, although its docstring names bodies too, and misses many forms of
+  loopback and metadata addresses.
+- Client-supplied correlation ids are logged and echoed without any length or character check.
+- CORS is installed with `allow_credentials=True` even when no origin is configured.
+- `/health/ready` answers 200 when no check is registered, runs checks one after another without a timeout, and
+  returns exception text to unauthenticated callers.
+- `setup_logging()` leaves standard library records, including uvicorn's, outside the JSON format.
+- Nothing authenticates, although the exception classes for it exist.
+
+**Context**: Each point was reproduced against the generated code.
+
+**Suggested Fix**: Ship one outermost pure-ASGI middleware for ids, headers and the last-resort error, a body size
+limit, an optional API key compared in constant time, and a readiness probe with timeouts that returns fixed status
+words. Leave SSRF filtering and rate limiting out unless the project asks for them, and test the whole stack rather
+than each class alone.
+
+**Affected Files**: `src/<package>/middleware/`, `src/<package>/api/health.py`, `src/<package>/utils/logging.py`,
+`CLAUDE.md`
+
+---
+
+### Shipped front matter validator fails the project's own lint
+
+- **Priority**: Low
+- **Category**: Tooling
+- **Discovered**: 2026-12-25
+
+**Issue**: `ruff check .` reports SIM102 (nested `if`) in `tools/validate_front_matter.py`, a file the template ships.
+
+**Context**: The documented pre-commit command `uv run ruff check .` cannot pass on a generated project.
+
+**Suggested Fix**: Combine the two conditions, and run the project's full lint command on a freshly generated project in
+the template's CI.
+
+**Affected Files**: `tools/validate_front_matter.py`
+
 ---
 
 ## Submitting Feedback

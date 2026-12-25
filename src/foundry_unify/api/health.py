@@ -1,295 +1,185 @@
-"""Health check endpoints for Kubernetes and production monitoring.
+"""Liveness and readiness.
 
-This module provides standardized health check endpoints following best practices:
-- Liveness probe: Is the application running?
-- Readiness probe: Can the application serve traffic?
-- Startup probe: Has the application fully started?
+The design spec has ``GET /health`` report docling-serve and storage. It is split in
+two here. ``/health`` and ``/health/live`` answer from the process alone: a liveness
+probe that fails when docling-serve is down would restart this service, which cannot
+help. ``/health/ready`` checks the two backends.
 
-Implements:
-- Kubernetes probe patterns
-- Graceful degradation
-- Detailed diagnostic information
-- OWASP A09 (Security Logging) compliance
+Only storage decides readiness. Audio needs no docling-serve, so an outage there is
+reported as ``degraded`` with status 200: taking the single replica out of service
+would stop the audio track too, and document requests already get a retryable error.
 """
 
 from __future__ import annotations
 
-import sys
+import asyncio
 import time
-from typing import TYPE_CHECKING
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from typing import TYPE_CHECKING, Final, Literal, cast
 
-from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Request, Response
+from pydantic import BaseModel
+
+from foundry_unify import __version__
+from foundry_unify.core.exceptions import ProjectBaseError
+from foundry_unify.utils.logging import get_logger
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import Callable
+    from concurrent.futures import Future
+
+CHECK_TIMEOUT_SECONDS: Final = 3.0
+"""Longest wait for the backends. The storage client's own limit is longer."""
+
+CACHE_SECONDS: Final = 5.0
+"""How long a result is reused, so an open endpoint cannot hammer the backends."""
+
+CheckStatus = Literal["ok", "unavailable", "timeout"]
+
+logger = get_logger(__name__)
+
+
+class LivenessResponse(BaseModel):
+    """The process is up."""
+
+    status: Literal["ok"] = "ok"
+    version: str = __version__
+
+
+class ReadinessResponse(BaseModel):
+    """Whether the backends can be used."""
+
+    status: Literal["ok", "degraded", "unavailable"]
+    checks: dict[str, CheckStatus]
+
+
+class ReadinessProbe:
+    """Runs the backend checks side by side and remembers the answer.
+
+    Args:
+        storage (Callable[[], None]): Raises if storage cannot be used.
+        docling (Callable[[], None]): Raises if docling-serve cannot be used.
+        timeout_seconds (float): Longest wait for both.
+        cache_seconds (float): How long a result is reused.
+    """
+
+    def __init__(
+        self,
+        *,
+        storage: Callable[[], None],
+        docling: Callable[[], None],
+        timeout_seconds: float = CHECK_TIMEOUT_SECONDS,
+        cache_seconds: float = CACHE_SECONDS,
+    ) -> None:
+        self._checks = {"storage": storage, "docling": docling}
+        self._timeout_seconds = timeout_seconds
+        self._cache_seconds = cache_seconds
+        # Its own threads, so that a hung backend cannot use up those that requests need.
+        self._pool = ThreadPoolExecutor(
+            max_workers=len(self._checks), thread_name_prefix="readiness"
+        )
+        self._running: dict[str, Future[CheckStatus]] = {}
+        self._latest: tuple[float, ReadinessResponse] | None = None
+        self._lock = asyncio.Lock()
+
+    async def report(self) -> ReadinessResponse:
+        """Check the backends, or return a recent result.
+
+        Returns:
+            ReadinessResponse: The state of each backend and the verdict.
+        """
+        async with self._lock:
+            if (
+                self._latest is None
+                or time.monotonic() - self._latest[0] >= self._cache_seconds
+            ):
+                report = await self._check()
+                self._latest = (time.monotonic(), report)
+            return self._latest[1]
+
+    def close(self) -> None:
+        """Stop the threads without waiting for a check that hangs."""
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+    async def _check(self) -> ReadinessResponse:
+        """Run whichever checks are idle and wait for all, up to the timeout."""
+        for name, check in self._checks.items():
+            previous = self._running.get(name)
+            # A check that hung is still waited for: another would only be stuck too.
+            if previous is None or previous.done():
+                self._running[name] = self._pool.submit(
+                    copy_context().run, _run_check, name, check
+                )
+        await asyncio.wait(
+            [asyncio.wrap_future(future) for future in self._running.values()],
+            timeout=self._timeout_seconds,
+        )
+        checks: dict[str, CheckStatus] = {
+            name: future.result() if future.done() else "timeout"
+            for name, future in self._running.items()
+        }
+        if checks["storage"] != "ok":
+            return ReadinessResponse(status="unavailable", checks=checks)
+        verdict = "ok" if checks["docling"] == "ok" else "degraded"
+        return ReadinessResponse(status=verdict, checks=checks)
+
+
+def _run_check(name: str, check: Callable[[], None]) -> CheckStatus:
+    """Turn one check into a status. Why it failed goes to the log only.
+
+    Args:
+        name (str): Backend being checked.
+        check (Callable[[], None]): The check.
+
+    Returns:
+        CheckStatus: ``ok`` or ``unavailable``.
+    """
+    try:
+        check()
+    except ProjectBaseError as exc:
+        # An outage is expected from time to time, and probes repeat every few seconds,
+        # so no traceback.
+        logger.warning(
+            "readiness_check_failed",
+            check=name,
+            error=exc.message,
+            details=exc.details,
+        )
+        return "unavailable"
+    except Exception:
+        logger.exception("readiness_check_failed", check=name)
+        return "unavailable"
+    return "ok"
+
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-# Track application start time for uptime calculation
-_START_TIME = time.time()
 
-
-class HealthStatus(BaseModel):
-    """Health check response model."""
-
-    status: str = Field(..., description="Overall status: ok, degraded, or error")
-    timestamp: float = Field(default_factory=time.time, description="Unix timestamp")
-    uptime_seconds: float = Field(..., description="Application uptime in seconds")
-    version: str = Field(default="0.1.0", description="Application version")
-    python_version: str = Field(default_factory=lambda: sys.version.split()[0])
-
-
-class ReadinessCheck(BaseModel):
-    """Individual dependency check result."""
-
-    name: str = Field(..., description="Dependency name")
-    status: bool = Field(..., description="Check passed")
-    latency_ms: float | None = Field(
-        default=None, description="Check latency in milliseconds"
-    )
-    error: str | None = Field(default=None, description="Error message if failed")
-
-
-class ReadinessStatus(HealthStatus):
-    """Readiness check response with dependency details."""
-
-    checks: dict[str, ReadinessCheck] = Field(
-        default_factory=dict, description="Individual dependency checks"
-    )
-
-
-@router.get(
-    "/live",
-    response_model=HealthStatus,
-    status_code=status.HTTP_200_OK,
-    summary="Liveness probe",
-    description="Indicates if the application is running. Used by Kubernetes liveness probe.",
-)
-async def liveness() -> HealthStatus:
-    """Kubernetes liveness probe.
-
-    Returns HTTP 200 if the application is alive.
-    If this fails, Kubernetes will restart the pod.
-
-    This should be a simple, fast check that doesn't depend on external services.
-    """
-    return HealthStatus(
-        status="ok",
-        uptime_seconds=time.time() - _START_TIME,
-    )
-
-
-async def check_cache() -> ReadinessCheck:
-    """Check Redis/cache connectivity.
+@router.get("")
+@router.get("/live")
+async def live() -> LivenessResponse:
+    """Answer as long as the process can serve requests.
 
     Returns:
-        ReadinessCheck: Check result with cache status and latency.
+        LivenessResponse: Always ``ok``.
     """
-    start = time.time()
-    try:
-        # Example Redis check - adjust based on your cache implementation
-        # from foundry_unify.core.cache import redis_client
-        # await redis_client.ping()
-
-        # Placeholder - replace with actual cache check
-        latency_ms = (time.time() - start) * 1000
-        return ReadinessCheck(
-            name="cache",
-            status=True,
-            latency_ms=round(latency_ms, 2),
-        )
-    except Exception as e:
-        latency_ms = (time.time() - start) * 1000
-        return ReadinessCheck(
-            name="cache",
-            status=False,
-            latency_ms=round(latency_ms, 2),
-            error=str(e),
-        )
+    return LivenessResponse()
 
 
-async def check_external_service() -> ReadinessCheck:
-    """Check external API/service connectivity.
+@router.get("/ready", responses={503: {"model": ReadinessResponse}})
+async def ready(request: Request, response: Response) -> ReadinessResponse:
+    """Report whether storage and docling-serve can be used.
+
+    Args:
+        request (Request): The incoming request.
+        response (Response): Carries the status code: 503 when storage cannot be used.
 
     Returns:
-        ReadinessCheck: Check result with external service status.
+        ReadinessResponse: The state of each backend and the verdict.
     """
-    start = time.time()
-    try:
-        # Example external service check
-        # import httpx
-        # async with httpx.AsyncClient() as client:
-        #     response = await client.get("https://api.example.com/health", timeout=2.0)
-        #     response.raise_for_status()
-
-        # Placeholder - replace with actual external service check
-        latency_ms = (time.time() - start) * 1000
-        return ReadinessCheck(
-            name="external_api",
-            status=True,
-            latency_ms=round(latency_ms, 2),
-        )
-    except Exception as e:
-        latency_ms = (time.time() - start) * 1000
-        return ReadinessCheck(
-            name="external_api",
-            status=False,
-            latency_ms=round(latency_ms, 2),
-            error=str(e),
-        )
-
-
-# Registry of readiness checks evaluated by the /ready endpoint.
-# #ASSUME: external-resources: probes are registered at application startup
-# and an empty registry means the service reports ready unconditionally.
-# #VERIFY: register every critical dependency probe before serving traffic:
-#   READINESS_CHECKS["cache"] = check_cache
-#   READINESS_CHECKS["external_api"] = check_external_service
-READINESS_CHECKS: dict[str, Callable[[], Awaitable[ReadinessCheck]]] = {}
-
-
-@router.get(
-    "/ready",
-    response_model=ReadinessStatus,
-    responses={
-        200: {"description": "Application is ready to serve traffic"},
-        503: {"description": "Application is not ready (dependencies unavailable)"},
-    },
-    summary="Readiness probe",
-    description="Checks if the application can serve traffic. Used by Kubernetes readiness probe.",
-)
-async def readiness() -> ReadinessStatus:
-    """Kubernetes readiness probe.
-
-    Checks all critical dependencies:
-    - Cache availability (if configured)
-    - External service health (if applicable)
-
-    Returns HTTP 503 if any critical dependency is unavailable.
-    If this fails, Kubernetes will stop sending traffic to this pod.
-    """
-    # Run registered checks sequentially; switch to asyncio.gather() if the
-    # number of dependencies makes latency a concern.
-    # #CRITICAL: external-resources: a raising probe must degrade to a failed
-    # check (503 with details), never escape as an unhandled 500.
-    # #VERIFY: every probe error is captured into a status=False ReadinessCheck.
-    checks: dict[str, ReadinessCheck] = {}
-    for name, check_fn in READINESS_CHECKS.items():
-        try:
-            checks[name] = await check_fn()
-        except Exception as e:
-            checks[name] = ReadinessCheck(name=name, status=False, error=str(e))
-
-    # Determine overall status
-    all_healthy = all(check.status for check in checks.values())
-
-    if not all_healthy:
-        # Return 503 if any critical check fails
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={
-                "status": "unavailable",
-                "timestamp": time.time(),
-                "uptime_seconds": time.time() - _START_TIME,
-                "checks": {name: check.model_dump() for name, check in checks.items()},
-            },
-        )
-
-    return ReadinessStatus(
-        status="ok",
-        uptime_seconds=time.time() - _START_TIME,
-        checks=checks,
-    )
-
-
-@router.get(
-    "/startup",
-    response_model=HealthStatus,
-    status_code=status.HTTP_200_OK,
-    summary="Startup probe",
-    description="Indicates if the application has completed startup. Used by Kubernetes startup probe.",
-)
-async def startup() -> HealthStatus:
-    """Kubernetes startup probe.
-
-    Used during application startup to delay liveness and readiness checks.
-    This prevents the application from being killed during slow initialization.
-
-    Returns HTTP 200 once the application has fully started.
-    """
-    # Add any startup checks here (e.g., database migrations completed)
-    # For most applications, being alive means startup is complete
-
-    return HealthStatus(
-        status="started",
-        uptime_seconds=time.time() - _START_TIME,
-    )
-
-
-@router.get(
-    "/",
-    response_model=HealthStatus,
-    status_code=status.HTTP_200_OK,
-    summary="Basic health check",
-    description="Simple health check endpoint for load balancers and monitoring.",
-    include_in_schema=False,  # Hide from OpenAPI docs (use /live instead)
-)
-async def health() -> HealthStatus:
-    """Basic health check endpoint.
-
-    Alias for /health/live for compatibility with load balancers
-    that expect a /health endpoint.
-    """
-    return await liveness()
-
-
-# =============================================================================
-# Kubernetes Probe Configuration Examples
-# =============================================================================
-"""
-Add to your Kubernetes Deployment YAML:
-
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: foundry_unify
-spec:
-  template:
-    spec:
-      containers:
-      - name: app
-        image: foundry_unify:latest
-        ports:
-        - containerPort: 8000
-
-        # Liveness probe - restart if fails
-        livenessProbe:
-          httpGet:
-            path: /health/live
-            port: 8000
-          initialDelaySeconds: 30
-          periodSeconds: 10
-          timeoutSeconds: 3
-          failureThreshold: 3
-
-        # Readiness probe - stop traffic if fails
-        readinessProbe:
-          httpGet:
-            path: /health/ready
-            port: 8000
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 3
-
-        # Startup probe - delay other probes during startup
-        startupProbe:
-          httpGet:
-            path: /health/startup
-            port: 8000
-          initialDelaySeconds: 0
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 30  # 30 * 5s = 150s max startup time
-"""
+    probe = cast("ReadinessProbe", request.state.readiness)
+    report = await probe.report()
+    if report.status == "unavailable":
+        response.status_code = 503
+    return report
