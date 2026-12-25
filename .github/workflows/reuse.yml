@@ -42,7 +42,7 @@ jobs:
       - name: Generate REUSE SPDX
         if: success()
         run: |
-          docker run --rm --volume $(pwd):/data fsfe/reuse:latest spdx --output /data/reuse-spdx.json
+          docker run --rm --volume $(pwd):/data fsfe/reuse@sha256:2748d04c2adeb747c9a44831bc99a9cbfd7bf7ff6fc371a4b63204944e3e47b6 spdx --output /data/reuse-spdx.json
 
       - name: Upload REUSE SPDX
         if: success()

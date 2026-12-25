@@ -50,7 +50,7 @@ jobs:
       actions: read
     outputs:
       hashes: ${{ steps.hashes.outputs.hashes }}
-      tag: ${{ steps.tag.outputs.tag }}
+      tag: ${{ steps.source_run.outputs.tag }}
     steps:
       - name: Harden the runner
         uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
@@ -93,9 +93,29 @@ jobs:
             echo "::error::Run $RUN_ID conclusion is '$RUN_CONCLUSION', not 'success'; refusing to attest"
             exit 1
           fi
+          HEAD_SHA=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}" --jq '.head_sha')
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
 
+          # Most pushes to main release nothing. Such a run has no artifact, or, with
+          # older pins of the org workflow, an artifact that was never published.
+          # Attesting the latter replaced the provenance of v0.1.2 and v0.1.3 with
+          # hashes of other builds, so require a tag on the exact commit that was built.
+          HAS_DIST=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/artifacts" \
+            --jq '[.artifacts[] | select(.name == "release-dist" and (.expired | not))] | length')
+          TAG=$(gh api "repos/${GITHUB_REPOSITORY}/tags?per_page=100" \
+            | jq -r --arg sha "$HEAD_SHA" '[.[] | select(.commit.sha == $sha) | .name][0] // ""')
+          if [ "$HAS_DIST" = "0" ]; then
+            echo "::notice::Run $RUN_ID built no release; nothing to attest"
+            exit 0
+          fi
+          if [ -z "$TAG" ]; then
+            echo "::warning::Run $RUN_ID has a build artifact but no tag on $HEAD_SHA; not attesting"
+            exit 0
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Download release-dist artifact
+        if: steps.source_run.outputs.tag != ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-dist
@@ -103,45 +123,26 @@ jobs:
           run-id: ${{ steps.source_run.outputs.run_id }}
           github-token: ${{ github.token }}
 
-      - name: List downloaded artifacts
-        run: |
-          set -euo pipefail
-          ls -lh dist/
-          if [ -z "$(ls -A dist/ 2>/dev/null)" ]; then
-            echo "::error::dist/ is empty after download; upstream release-dist artifact missing"
-            exit 1
-          fi
-
-      - name: Resolve release tag
-        id: tag
+      - name: Check the artifact against the published release
+        if: steps.source_run.outputs.tag != ''
         env:
-          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
-          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.source_run.outputs.tag }}
         run: |
           set -euo pipefail
-          # Prefer the tag created by Semantic Release at the head SHA;
-          # fall back to the latest published release.
-          # Inputs flow through jq --arg rather than shell interpolation
-          # so the jq filter cannot be malformed by an unexpected character
-          # in head_branch or head_sha.
-          TAG=""
-          if [ -n "${HEAD_SHA:-}" ]; then
-            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases" \
-              | jq -r --arg b "${HEAD_BRANCH:-main}" --arg s "${HEAD_SHA}" \
-                  '.[] | select(.target_commitish==$b or .target_commitish==$s) | .tag_name' \
-                2>/dev/null | head -1 || true)
-          fi
-          if [ -z "$TAG" ]; then
-            TAG=$(gh release list --repo "${GITHUB_REPOSITORY}" --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)
-          fi
-          if [ -z "$TAG" ]; then
-            echo "::warning::Could not resolve release tag; provenance will not attach to a release"
-          fi
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" \
+            --jq '.assets[] | "\(.digest)  \(.name)"' | sed 's/^sha256://' > published.txt
+          cd dist
+          for file in *.whl *.tar.gz; do
+            if ! sha256sum -- "$file" | grep -qxFf - ../published.txt; then
+              echo "::error::$file does not match the asset published in $TAG; refusing to attest"
+              exit 1
+            fi
+          done
 
       - name: Generate SHA256 hashes
         id: hashes
+        if: steps.source_run.outputs.tag != ''
         run: |
           set -euo pipefail
           cd dist
@@ -162,6 +163,7 @@ jobs:
   provenance:
     name: Generate SLSA Provenance
     needs: [hash]
+    if: needs.hash.outputs.tag != ''
     permissions:
       actions: read
       id-token: write

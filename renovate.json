@@ -29,7 +29,8 @@
         "pep621"
       ],
       "matchDepTypes": [
-        "dependencies"
+        "project.dependencies",
+        "project.optional-dependencies"
       ],
       "groupName": "Python dependencies",
       "automerge": false,
@@ -43,7 +44,7 @@
         "pep621"
       ],
       "matchDepTypes": [
-        "devDependencies"
+        "dependency-groups"
       ],
       "groupName": "Python dev dependencies",
       "automerge": false,
@@ -71,44 +72,6 @@
       ],
       "groupName": "GitHub Actions",
       "commitMessageTopic": "GitHub Actions"
-    },
-    {
-      "description": "Security updates - high priority",
-      "matchDatasources": [
-        "pypi",
-        "github-actions"
-      ],
-      "vulnerabilityAlerts": {
-        "enabled": true
-      },
-      "labels": [
-        "security",
-        "dependencies"
-      ],
-      "automerge": false,
-      "schedule": [
-        "at any time"
-      ]
-    },
-    {
-      "description": "Critical security updates - immediate",
-      "matchDatasources": [
-        "pypi"
-      ],
-      "matchCurrentVersion": "!/^0/",
-      "vulnerabilityAlerts": {
-        "enabled": true
-      },
-      "labels": [
-        "security",
-        "critical",
-        "dependencies"
-      ],
-      "automerge": false,
-      "prPriority": 10,
-      "schedule": [
-        "at any time"
-      ]
     },
     {
       "description": "Pin GitHub Actions to commit SHA",
@@ -167,10 +130,24 @@
     },
     {
       "description": "Lock file maintenance has no release timestamp, so the global minimumReleaseAge would hold it on stability-days forever (timestamp-required since Renovate 42).",
-      "matchUpdateTypes": ["lockFileMaintenance"],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
       "minimumReleaseAge": null,
       "prBodyNotes": [
         "Renovate cannot validate Minimum Release Age for lock file maintenance; the package manager resolves the new versions. Review the lock diff before merging."
+      ]
+    },
+    {
+      "description": "Base image digests carry the OS security fixes, so do not hold them for the weekend.",
+      "matchManagers": [
+        "dockerfile",
+        "docker-compose"
+      ],
+      "groupName": "Container images",
+      "automerge": false,
+      "schedule": [
+        "at any time"
       ]
     }
   ],
@@ -212,6 +189,9 @@
     ],
     "reviewers": [
       "williaby"
+    ],
+    "schedule": [
+      "at any time"
     ]
   },
   "osvVulnerabilityAlerts": true,
@@ -229,6 +209,12 @@
   ],
   "enabledManagers": [
     "pep621",
-    "github-actions"
-  ]
+    "github-actions",
+    "dockerfile",
+    "docker-compose",
+    "pre-commit"
+  ],
+  "pre-commit": {
+    "enabled": true
+  }
 }

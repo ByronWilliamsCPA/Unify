@@ -96,7 +96,7 @@ dev = [
     # Pre-commit
     "pre-commit>=3.3.0",
     # Documentation
-    "mkdocs>=1.6.0",
+    "mkdocs>=1.6.0,<2",  # 2.0 drops the plugin API these docs use
     "mkdocs-material>=9.5.0",
     "mkdocstrings[python]>=0.26.0",
     "griffe-pydantic>=1.1.0",
@@ -577,11 +577,10 @@ require-yield-section-when-yielding-values = false
 
 # Mutation Testing Configuration (mutmut)
 [tool.mutmut]
-paths_to_mutate = "src/"
-backup = false
-runner = "uv run pytest -x --assert=plain -o addopts=''"
-tests_dir = "tests/"
-dict_synonyms = "Struct, NamedStruct"
+source_paths = ["src/"]
+pytest_add_cli_args_test_selection = ["tests/unit/"]
+# Coverage gates and random ordering would make a mutant look killed.
+pytest_add_cli_args = ["-o", "addopts=", "-p", "no:randomly", "-p", "no:cacheprovider"]
 
 # Bandit Security Configuration
 # Run: uv run bandit -c pyproject.toml -r src/
@@ -604,10 +603,6 @@ exclude_dirs = [
 # Skip these checks (false positives or acceptable in context)
 skips = [
     "B101",  # assert_used - pytest uses assert statements
-    "B104",  # hardcoded_bind_all_interfaces - often intentional for dev servers
-    "B311",  # random - non-crypto random is fine for non-security purposes
-    "B404",  # import_subprocess - subprocess is needed, usage is checked
-    "B603",  # subprocess_without_shell_equals_true - we validate inputs
 ]
 
 # Targets to scan (can be overridden on command line)
@@ -731,7 +726,6 @@ prerelease_token = "rc"
 
 # Changelog configuration
 [tool.semantic_release.changelog]
-template_dir = "templates"
 exclude_commit_patterns = [
     "^chore\\(release\\):",
     "^ci:",

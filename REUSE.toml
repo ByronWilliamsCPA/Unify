@@ -146,7 +146,6 @@ path = [
     ".env.example",
     ".infisical.json",
     ".markdownlint.json",
-    ".mutmut_config",
     ".prettierrc",
     ".shellcheckrc",
     ".yamllint",
