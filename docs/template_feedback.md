@@ -439,6 +439,40 @@ what the generated project is configured to do.
 
 ---
 
+### Dead code check fails when vulture finds dead code
+
+- **Priority**: Medium
+- **Category**: CI
+- **Discovered**: 2026-12-25
+
+**Issue**: The step treats any vulture exit code of 2 or more as a crash. vulture reports dead code with 3, so the
+advisory check fails a required job the first time it finds anything.
+
+**Context**: A pull request added `Protocol` classes, whose parameter names vulture reports as unused.
+
+**Suggested Fix**: Fail only on exit codes other than 0 and 3, and test the step against a file with dead code.
+
+**Affected Files**: `.github/workflows/pr-validation.yml`
+
+---
+
+### `.gitignore` ignores every directory called `output`
+
+- **Priority**: Medium
+- **Category**: Configuration
+- **Discovered**: 2026-12-25
+
+**Issue**: The rule `output/` matches at any depth, so a test fixture directory of that name is silently left out of
+the commit.
+
+**Context**: A test passed locally and would have failed in a fresh clone because its fixture was never committed.
+
+**Suggested Fix**: Anchor the rule to the repository root (`/output/`), and do the same for other generic names.
+
+**Affected Files**: `.gitignore`
+
+---
+
 ## Submitting Feedback
 
 Once you've collected feedback, you can:
