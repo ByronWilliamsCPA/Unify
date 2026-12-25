@@ -109,6 +109,21 @@ def test_read_of_no_such_object_is_not_found(
     assert str(root) not in caught.value.message
 
 
+def test_read_of_a_directory_is_not_found_where_opening_it_is_refused(
+    root: Path, store: LocalArtifactStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # What Windows does.
+    (root / "rag-pipeline-dev" / DOM.key).mkdir(parents=True)
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError(errno.EACCES, "denied")
+
+    monkeypatch.setattr(Path, "open", refuse)
+
+    with pytest.raises(ResourceNotFoundError):
+        store.read(DOM, max_bytes=5)
+
+
 @pytest.mark.parametrize(
     ("error", "expected"),
     [

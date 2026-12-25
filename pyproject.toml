@@ -3,7 +3,7 @@
 # UV uses standard PEP 621 pyproject.toml format with uv.lock for reproducible builds.
 [project]
 name = "foundry-unify"
-version = "0.3.0"
+version = "0.3.1"
 description = "OCR orchestration and layout analysis service for the Foundry RAG pipeline"
 authors = [
     {name = "Byron Williams", email = "byronawilliams@gmail.com"}

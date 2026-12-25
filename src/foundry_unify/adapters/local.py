@@ -22,6 +22,7 @@ from foundry_unify.core.exceptions import (
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from io import BufferedReader
 
     from foundry_unify.adapters.storage import ArtifactPath
     from foundry_unify.core.config import Environment
@@ -65,7 +66,7 @@ class LocalArtifactStore:
         uri = self.uri(path)
         with _service_errors("read", uri):
             try:
-                with self._locate(path).open("rb") as stream:
+                with _open_object(self._locate(path)) as stream:
                     content = stream.read(max_bytes + 1)
             except _MISSING as error:
                 msg = "artifact does not exist"
@@ -194,6 +195,30 @@ class LocalArtifactStore:
             msg = "artifact path leaves the storage root"
             raise PermissionError(msg)
         return target
+
+
+def _open_object(target: Path) -> BufferedReader:
+    """Open a file for reading.
+
+    Args:
+        target (Path): File to open.
+
+    Returns:
+        BufferedReader: The open file.
+
+    Raises:
+        IsADirectoryError: If the name is a directory, on every system.
+        PermissionError: If the file may not be read.
+    """
+    try:
+        return target.open("rb")
+    except PermissionError as error:
+        # #EDGE: external-resources: Windows refuses to open a directory instead of
+        # saying that it is one.
+        # #VERIFY: any other refusal stays a refusal.
+        if target.is_dir():
+            raise IsADirectoryError(error.errno, "is a directory") from error
+        raise
 
 
 def _reraise(error: OSError) -> NoReturn:

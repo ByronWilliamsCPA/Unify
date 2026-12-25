@@ -156,7 +156,11 @@ def test_one_bucket_needs_one_environment() -> None:
 def test_env_example_lists_every_setting_with_its_default() -> None:
     example = Path(__file__).parents[2] / ".env.example"
     listed = dict(
-        re.findall(r"^# FOUNDRY_UNIFY_(\w+)=(.*)$", example.read_text(), re.MULTILINE)
+        re.findall(
+            r"^# FOUNDRY_UNIFY_(\w+)=(.*)$",
+            example.read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
     )
 
     assert {name.lower() for name in listed} == set(Settings.model_fields)
@@ -168,7 +172,7 @@ def test_default_limits_fit_the_production_container() -> None:
     """The formula of the configuration guide, against the compose file's limit."""
     settings = load()
     compose = Path(__file__).parents[2] / "docker-compose.prod.yml"
-    gibibytes = re.search(r"mem_limit: (\d+)g", compose.read_text())
+    gibibytes = re.search(r"mem_limit: (\d+)g", compose.read_text(encoding="utf-8"))
     assert gibibytes is not None
 
     # 22 was measured for a result of many short text items; tables need about half.
