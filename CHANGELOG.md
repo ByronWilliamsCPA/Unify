@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- Unused dependencies that carried every open advisory: the `ml` extra (torch, torchvision, scikit-learn,
+  tensorboard), `safety`, `jupyter`, `ipykernel`, `sqlalchemy` and `alembic`. The lock drops from 292 to 174 packages.
+
+### Security
+- Refreshed `uv.lock` and the Chainguard base image digests. `pip-audit` and Trivy (HIGH/CRITICAL) report no findings,
+  and all `filelock` waivers are gone.
+
 ### Added
 - CI: Claude Tier 0 baseline PR review caller (`.github/workflows/claude-baseline-review.yml`), a thin caller of the org reusable in `ByronWilliamsCPA/.github`. Part of the org-wide tiered-pr-review rollout.
 - Initial project setup and structure

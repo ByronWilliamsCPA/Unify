@@ -83,6 +83,7 @@ dev = [
     "pytest-xdist>=3.3.0",
     "pytest-randomly>=3.15.0",
     "hypothesis>=6.82.0",
+    "httpx>=0.27.0",  # required by starlette.testclient
 
     # Code Quality (always included)
     "ruff>=0.9.0",
@@ -107,9 +108,6 @@ dev = [
     "ruamel-yaml>=0.18.0",
     # Development Tools
     "interrogate>=1.7.0",
-    "jupyter>=1.0.0",
-    "ipykernel>=6.25.0",
-    "safety>=3.7.0",
     "nox>=2024.10.16",  # Fixed: was 2025 (typo)
     "nox-uv>=0.6.3",    # Fixed: max available version is 0.6.3, not 1.0.0
     "mutmut>=3.3.1",
@@ -120,27 +118,12 @@ dev = [
     "python-dotenv>=1.0.0",  # For loading .env files
 ]
 
-# Machine Learning dependencies
-ml = [
-    # torch/torchvision publish no cp315 wheels (or sdist) yet, so the ml extra
-    # cannot install on Python 3.15. #VERIFY: drop the markers once torch
-    # ships Python 3.15 wheels.
-    "torch>=2.9.0; python_full_version < '3.15'",
-    "torchvision>=0.24.0; python_full_version < '3.15'",
-    "numpy>=1.24.0",
-    "scikit-learn>=1.3.0",
-    "tensorboard>=2.14.0",
-]
-
-
 # API framework dependencies
 api = [
     "fastapi>=0.120.1",
     "uvicorn[standard]>=0.23.0",
     "python-multipart>=0.0.18",
     "starlette>=0.49.1",
-    "sqlalchemy[asyncio]>=2.0.0",  # ORM for database operations
-    "alembic>=1.12.0",  # Database migrations
 ]
 
 
@@ -153,7 +136,6 @@ api = [
 supply-chain = [
     "cyclonedx-bom>=4.6.0",          # SBOM generation (CycloneDX format)
     "pip-audit>=2.7.0",              # Python vulnerability scanning
-    "safety>=3.7.0",                 # Additional vulnerability scanning
     "pip-licenses>=4.0.0",           # License compliance checking
     "keyrings.google-artifactregistry-auth>=1.1.0",  # GCP Artifact Registry auth
 ]
@@ -783,28 +765,4 @@ upload_to_vcs_release = true
 # Dependency vulnerability scanning
 # Each ignored ID must have a dated entry in docs/known-vulnerabilities.md.
 [tool.pip-audit]
-ignore-vuln = [
-    # filelock 3.32.7: 13 advisories fixed only in filelock 4.0.9 / 4.2.1.
-    # safety (dev and supply-chain extras only) requires filelock<4.0, so the
-    # lock cannot move. filelock is absent from the default runtime install but
-    # present in the dev, supply-chain and ml extras (torch needs it). Paired with
-    # docs/known-vulnerabilities.md, osv-scanner.toml and dependency-review.yml.
-    #
-    # #ASSUME: external resources: safety keeps its filelock<4.0 cap until a
-    # new safety release lifts it.
-    # #VERIFY: each quarterly review run `uv lock --upgrade-package safety`
-    # and drop these entries once filelock>=4.2.1 resolves.
-    "CVE-2026-112907",
-    "CVE-2026-112908",
-    "CVE-2026-112909",
-    "CVE-2026-112910",
-    "CVE-2026-112911",
-    "CVE-2026-112912",
-    "CVE-2026-112913",
-    "CVE-2026-112915",
-    "CVE-2026-112935",
-    "CVE-2026-112936",
-    "CVE-2026-112938",
-    "CVE-2026-112939",
-    "CVE-2026-112940",
-]
+ignore-vuln = []

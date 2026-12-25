@@ -542,7 +542,7 @@ This project enforces:
 - **80%+ test coverage** (enforced via pytest-cov)
 - **Zero linting errors** (enforced via Ruff)
 - **Type safety** (enforced via BasedPyright)
-- **Security scanning** (enforced via Bandit, Safety)
+- **Security scanning** (enforced via Bandit, pip-audit)
 
 ### Project Structure
 

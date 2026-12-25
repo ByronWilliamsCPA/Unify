@@ -29,7 +29,7 @@ This page provides an overview of the development tools configured for this proj
 | Tool | Purpose | Configuration |
 |------|---------|---------------|
 | **Bandit** | Security scanning | `pyproject.toml` |
-| **Safety** | Dependency vulnerability check | CLI |
+| **pip-audit** | Dependency vulnerability check | CLI |
 | **Gitleaks** | Secret detection | `.gitleaks.toml` |
 
 ## Testing Tools
@@ -59,7 +59,7 @@ uv run basedpyright src/
 
 # Security scanning
 uv run bandit -r src/
-uv run safety check
+uv run pip-audit --skip-editable
 
 # Testing
 uv run pytest -v --cov=src/

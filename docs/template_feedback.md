@@ -260,6 +260,26 @@ code": treat exit codes of 2 or more as failures.
 **Affected Files**: `.github/workflows/pr-validation.yml`,
 `.github/workflows/ci.yml`
 
+### Unused heavyweight extras (`safety`, `jupyter`, `ml`) turn required gates red
+
+- **Priority**: High
+- **Category**: Configuration / Security
+- **Discovered**: 2026-12-25
+
+**Issue**: The template puts `safety`, `jupyter` and `ipykernel` in the `dev` extra and ships an `ml` extra (torch,
+torchvision, scikit-learn, tensorboard) plus `sqlalchemy` and `alembic` in `api`, whether or not the project uses them.
+CI installs `--all-extras` and fails on any advisory, so unrelated CVEs in packages nobody imports block every merge.
+
+**Context**: `main` was red on 30 advisories. All of them came from these packages: `filelock` (held below 4.0 by
+`safety`), `pillow` (torchvision), `soupsieve` and `tornado` (jupyter). No workflow or hook ever ran `safety`. Removing
+the unused packages cut the lock from 292 to 174 packages and the virtual environment from 6.2 GB to about 0.6 GB.
+
+**Suggested Fix**: Drop `safety` (pip-audit and OSV-Scanner already gate), make `jupyter` and `ml` opt-in cookiecutter
+flags that default to off, move `sqlalchemy`/`alembic` to a separate `db` extra, and declare `httpx` in `dev` because
+`starlette.testclient` needs it and it only arrived through `safety` and `jupyterlab`.
+
+**Affected Files**: `pyproject.toml`, `osv-scanner.toml`, `CONTRIBUTING.md`, `CLAUDE.md`
+
 ---
 
 ## Submitting Feedback
