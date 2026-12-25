@@ -213,6 +213,15 @@ class TestConversion:
             "do_formula_enrichment": ["false"],
         }
 
+    def test_form_asks_for_the_vlm_pipeline_and_preset(self, server, make_client):
+        options = ConversionOptions(pipeline="vlm", vlm_preset="model-x")
+
+        convert(make_client(), options=options)
+
+        fields = fields_of(server.requests[0])
+        assert fields["pipeline"] == ["vlm"]
+        assert fields["vlm_pipeline_preset"] == ["model-x"]
+
     def test_exactly_one_file_is_sent_in_the_files_field(self, server, make_client):
         convert(make_client())
 

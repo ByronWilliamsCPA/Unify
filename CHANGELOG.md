@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- `DoclingDOM.json` schema 1.1.0, published as JSON Schema with an example for each track. Files of 1.0.0 stay
+  valid.
+- Reading order checked against the page geometry, with a confidence for every page. It replaces docling's order for
+  right-to-left documents and on pages where columns were read as a table.
+- Headers, footers and page numbers that repeat across pages are flagged, with `parasitic_type`. Watermark, stamp
+  and signature boxes from Prepare-Doc are used when present.
+- `heading_path`, `continues_from` and `linked_to` on elements; captions and table notes stand beside their table
+  or picture.
+- Warning `TABLE_MAY_BE_TEXT_COLUMNS` for tables that look like text in columns. The table is kept.
+- `vlm_assisted` through docling-serve's VLM pipeline, off unless `FOUNDRY_UNIFY_VLM_ENABLED` is set. A failed VLM
+  run falls back to the standard tier. Not yet tried against a server with VLM models.
+- Prometheus metrics on `/metrics`, off unless `FOUNDRY_UNIFY_METRICS_ENABLED` is set.
+
 ## [0.3.1] - 2026-12-25
 
 ### Fixed

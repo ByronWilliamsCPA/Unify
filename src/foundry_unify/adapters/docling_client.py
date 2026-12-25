@@ -403,7 +403,7 @@ def _form_fields(options: ConversionOptions) -> dict[str, str | list[str]]:
     }
     fields: dict[str, str | list[str]] = {
         "to_formats": "json",
-        "pipeline": "standard",
+        "pipeline": options.pipeline,
         "image_export_mode": "placeholder",
         "ocr_preset": options.ocr_preset,
         "table_mode": options.table_mode,
@@ -411,6 +411,8 @@ def _form_fields(options: ConversionOptions) -> dict[str, str | list[str]]:
     fields.update({name: "true" if on else "false" for name, on in flags.items()})
     if options.ocr_lang:
         fields["ocr_lang"] = list(options.ocr_lang)
+    if options.vlm_preset:
+        fields["vlm_pipeline_preset"] = options.vlm_preset
     return fields
 
 

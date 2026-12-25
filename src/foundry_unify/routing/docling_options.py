@@ -43,8 +43,10 @@ _LANGUAGES_BY_PRESET: Final = {
     "tesseract": _TESSERACT_LANGUAGES,
 }
 
+_RIGHT_TO_LEFT: Final = frozenset({"ar", "ara", "fa", "fas", "he", "heb", "ur", "urd"})
+
 _NOT_APPLIED: Final = {
-    "pipeline": "only the standard pipeline runs",
+    "pipeline": "the processing tier decides the pipeline",
     "vlm_model": "Unify does not select a VLM model",
     "ocr_engine": "the engine is unknown, so docling-serve chooses one",
     "ocr_lang": "the OCR engine has no usable model for every requested language",
@@ -101,6 +103,19 @@ def map_routing_params(
         if dropped[name]
     )
     return options, warnings
+
+
+def is_right_to_left(params: DoclingRoutingParams | None) -> bool:
+    """Tell from the language hint whether the document reads right to left.
+
+    Args:
+        params (DoclingRoutingParams | None): Prepare-Doc's routing parameters.
+
+    Returns:
+        bool: True when the first language named is written right to left.
+    """
+    hint = params.ocr_lang if params else None
+    return (hint or "").split("+")[0].strip().lower() in _RIGHT_TO_LEFT
 
 
 def _translate_languages(hint: str | None, preset: str) -> tuple[tuple[str, ...], bool]:

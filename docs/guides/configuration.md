@@ -22,6 +22,7 @@ default.
 | `FOUNDRY_UNIFY_ALLOW_UNAUTHENTICATED` | `false` | Start on the `gcs` backend without a key. |
 | `FOUNDRY_UNIFY_ALLOWED_ENVIRONMENTS` | `dev,staging,prod` | Environments this deployment may read and write. |
 | `FOUNDRY_UNIFY_DOCS_ENABLED` | `true` | Serve `/docs`, `/redoc` and `/openapi.json`. |
+| `FOUNDRY_UNIFY_METRICS_ENABLED` | `false` | Serve Prometheus metrics on `/metrics`, without authentication. |
 | `FOUNDRY_UNIFY_MAX_REQUEST_BYTES` | `65536` | Largest request body. |
 | `FOUNDRY_UNIFY_MAX_CONCURRENT_DOCUMENTS` | `2` | Further requests get 503 with `Retry-After`. See [Memory](#memory). |
 | `FOUNDRY_UNIFY_MAX_PARALLEL_PAGES` | `4` | Page images converted at once per document. |
@@ -55,6 +56,8 @@ allowed environment's bucket, and to replace an existing `DoclingDOM.json`.
 | `FOUNDRY_UNIFY_DOCLING_POLL_INTERVAL_SECONDS` | `2` | Pause between status polls. |
 | `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` | `3` | Tries per exchange on transient failures. See below. |
 | `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` | `67108864` | Largest conversion result. See [Memory](#memory). |
+| `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for documents that ask for a VLM tier. |
+| `FOUNDRY_UNIFY_VLM_PRESET` | unset | VLM model preset; docling-serve's default if unset. |
 
 docling-serve is told to stop after 90% of the time left for a file. A file it cannot finish in that fails with
 `DOCLING_TIMEOUT` and nothing is written, so that pages cut off by the limit never replace a complete result. Raise

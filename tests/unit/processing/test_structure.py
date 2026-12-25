@@ -1,0 +1,121 @@
+"""Heading paths and paragraphs that continue on the next page."""
+
+import pytest
+
+from foundry_unify.contracts.output import ParasiticType
+from foundry_unify.processing.parsed import ParsedElement, ParsedPage
+from foundry_unify.processing.structure import assign_heading_paths, link_continuations
+
+
+def element(text, label="text", level=None, parasitic=None):
+    return ParsedElement(
+        ref=text,
+        label=label,
+        text=text,
+        heading_level=level,
+        parasitic_type=parasitic,
+    )
+
+
+def pages(*per_page):
+    return [
+        ParsedPage(page_number=n, elements=list(elements))
+        for n, elements in enumerate(per_page, start=1)
+    ]
+
+
+def _text_of(element):
+    return None if element is None else element.text
+
+
+def test_heading_path_follows_levels_across_pages():
+    document = pages(
+        [
+            element("Report", "title"),
+            element("Intro", "section_header", 1),
+            element("Scope", "section_header", 2),
+            element("first"),
+        ],
+        [
+            element("second"),
+            element("Method", "section_header", 1),
+            element("third"),
+        ],
+    )
+
+    assign_heading_paths(document)
+
+    paths = {e.text: e.heading_path for page in document for e in page.elements}
+    assert paths["Report"] == ()
+    assert paths["Scope"] == ("Report", "Intro")
+    assert paths["first"] == ("Report", "Intro", "Scope")
+    assert paths["second"] == ("Report", "Intro", "Scope")
+    assert paths["Method"] == ("Report",)
+    assert paths["third"] == ("Report", "Method")
+
+
+def test_running_headers_and_blank_headings_do_not_enter_the_path():
+    document = pages(
+        [
+            element("Acme", "section_header", 1, ParasiticType.PAGE_HEADER),
+            element("  ", "section_header", 1),
+            element("body"),
+        ]
+    )
+
+    assign_heading_paths(document)
+
+    assert document[0].elements[2].heading_path == ()
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "linked"),
+    [
+        ("The contract was signed by", "both parties.", True),
+        ("The agree-", "ment ends in May.", True),
+        ("It ends here.", "and this is odd", False),
+        ('He said "stop."', "and left", False),
+        ("The contract was signed by", "Both parties.", False),
+        ("The list follows:", "apples", False),
+    ],
+)
+def test_paragraph_cut_by_a_page_break_is_linked(before, after, linked):
+    document = pages([element(before)], [element(after)])
+
+    link_continuations(document)
+
+    assert _text_of(document[1].elements[0].continues_from) == (
+        before if linked else None
+    )
+
+
+def test_furniture_and_footnotes_between_the_halves_are_ignored():
+    document = pages(
+        [
+            element("It was signed by"),
+            element("1 see annex", "footnote"),
+            element("7", parasitic=ParasiticType.PAGE_NUMBER),
+        ],
+        [element("Acme", parasitic=ParasiticType.PAGE_HEADER), element("both.")],
+    )
+
+    link_continuations(document)
+
+    assert _text_of(document[1].elements[1].continues_from) == "It was signed by"
+
+
+@pytest.mark.parametrize(
+    "second_page",
+    [
+        ParsedPage(page_number=3, elements=[element("both parties.")]),
+        ParsedPage(page_number=2, elements=[element("both", "list_item")]),
+        ParsedPage(page_number=2, elements=[]),
+    ],
+    ids=["page_missing_between", "not_a_paragraph", "empty_page"],
+)
+def test_no_link_without_an_adjacent_paragraph(second_page):
+    first = ParsedPage(page_number=1, elements=[element("signed by")])
+
+    link_continuations([first, second_page])
+
+    assert all(e.continues_from is None for e in second_page.elements)

@@ -1489,3 +1489,50 @@ def test_replacement_keeps_its_unit_when_the_earlier_page_has_no_size() -> None:
     )
 
     assert (merged.pages[0].width, merged.pages[0].height) == (2550, 3300)
+
+
+def test_captions_and_footnotes_know_their_table_wherever_they_are_listed() -> None:
+    grid = table(
+        [cell(0, 0, "a"), cell(0, 1, "b")],
+        (1, 2),
+        captions=[ref("#/texts/0")],
+        footnotes=[ref("#/texts/1")],
+    )
+    document = content(
+        body=["#/texts/0", "#/tables/0", "#/texts/1"],
+        texts=[item("caption", "Table 1"), item("footnote", "Note")],
+        tables=[grid],
+    )
+
+    elements = parse(document).pages[0].elements
+
+    assert [
+        (e.text == "Table 1" or e.text == "Note", e.linked_ref) for e in elements
+    ] == [
+        (True, "#/tables/0"),
+        (False, None),
+        (True, "#/tables/0"),
+    ]
+
+
+def test_repairing_columns_read_as_a_table_marks_the_page_order_as_suspect() -> None:
+    wrapper = table([{**cell(0, 0), "ref": ref("#/groups/0")}], (1, 1))
+    document = content(
+        body=["#/tables/0"],
+        texts=[item(text="first"), item(text="second")],
+        tables=[wrapper],
+        groups=[group("#/texts/0", "#/texts/1")],
+    )
+
+    page = parse(document).pages[0]
+
+    assert page.engine_order_suspect
+    assert [e.text for e in page.elements] == ["first", "second"]
+
+
+def test_text_docling_found_inside_a_picture_is_kept_as_text() -> None:
+    parsed = parse_conversion(fixture_response("synthetic_ki003_picture_dense_text"))
+
+    elements = parsed.pages[0].elements
+
+    assert [e.label for e in elements[:7]] == ["picture", *["text"] * 6]

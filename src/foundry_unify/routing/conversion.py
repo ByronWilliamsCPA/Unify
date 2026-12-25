@@ -24,6 +24,9 @@ class ConversionOptions:
         table_mode (Literal["fast", "accurate"]): Table model variant.
         do_code_enrichment (bool): Run the code model on code blocks.
         do_formula_enrichment (bool): Run the formula model on equations.
+        pipeline (Literal["standard", "vlm"]): docling-serve pipeline. The VLM one
+            ignores the OCR, table and enrichment options.
+        vlm_preset (str | None): VLM model preset; the server's default when None.
     """
 
     do_ocr: bool = True
@@ -34,6 +37,8 @@ class ConversionOptions:
     table_mode: Literal["fast", "accurate"] = "accurate"
     do_code_enrichment: bool = False
     do_formula_enrichment: bool = False
+    pipeline: Literal["standard", "vlm"] = "standard"
+    vlm_preset: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

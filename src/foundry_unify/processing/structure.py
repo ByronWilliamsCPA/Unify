@@ -1,0 +1,94 @@
+"""Relations between elements that only show once pages are read in order.
+
+Chunk builds its chunks from these: the headings above an element give it context, and
+a paragraph broken by a page break should end up in one chunk. Merging is Chunk's job,
+because it has to keep the page range, so elements are linked here and left as they are.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from foundry_unify.processing.parsed import ParsedElement, ParsedPage
+
+_HEADINGS = frozenset({"title", "section_header"})
+_SENTENCE_ENDS = (".", "!", "?", ":", ";", "\u3002", "\uff01", "\uff1f")
+_CLOSERS = "\"')]}\u201d\u2019\u00bb"
+
+
+def assign_heading_paths(pages: Sequence[ParsedPage]) -> None:
+    """Record for every element the headings it sits under.
+
+    docling reports every heading as level 1 unless its hierarchy option found more, so
+    with a flat document the path is the last heading only.
+
+    Args:
+        pages (Sequence[ParsedPage]): Pages in order, elements in reading order.
+    """
+    open_headings: list[tuple[int, str]] = []
+    for page in pages:
+        for element in page.elements:
+            if element.parasitic_type is not None:
+                continue
+            if element.label in _HEADINGS and element.text.strip():
+                level = 0 if element.label == "title" else element.heading_level or 1
+                while open_headings and open_headings[-1][0] >= level:
+                    open_headings.pop()
+                element.heading_path = tuple(text for _, text in open_headings)
+                open_headings.append((level, element.text.strip()))
+            else:
+                element.heading_path = tuple(text for _, text in open_headings)
+
+
+def link_continuations(pages: Sequence[ParsedPage]) -> None:
+    """Link a paragraph to the one it continues from the page before.
+
+    Args:
+        pages (Sequence[ParsedPage]): Pages in order, elements in reading order.
+    """
+    previous: tuple[int, ParsedElement] | None = None
+    for page in pages:
+        flow = [e for e in page.elements if _in_flow(e)]
+        if (
+            previous is not None
+            and flow
+            and page.page_number == previous[0] + 1
+            and _continues(previous[1], flow[0])
+        ):
+            flow[0].continues_from = previous[1]
+        previous = (page.page_number, flow[-1]) if flow else None
+
+
+def _in_flow(element: ParsedElement) -> bool:
+    """Whether an element is part of the running text."""
+    return (
+        element.parasitic_type is None
+        and element.label not in {"footnote", "caption"}
+        and bool(element.text.strip())
+    )
+
+
+def _continues(before: ParsedElement, after: ParsedElement) -> bool:
+    """Judge whether two paragraphs are one that a page break cut in two.
+
+    Only a lower case start counts. A capital can also start a new paragraph, and a
+    wrong link would glue unrelated text together.
+
+    Args:
+        before (ParsedElement): Last paragraph of a page.
+        after (ParsedElement): First paragraph of the next page.
+
+    Returns:
+        bool: True when the second paragraph finishes the first.
+    """
+    if before.label != "text" or after.label != "text":
+        return False
+    head = before.text.rstrip().rstrip(_CLOSERS)
+    return (
+        bool(head)
+        and not head.endswith(_SENTENCE_ENDS)
+        and after.text.lstrip()[0].islower()
+    )

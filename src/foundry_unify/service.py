@@ -22,6 +22,7 @@ from foundry_unify.contracts.document import DocumentMetadata
 from foundry_unify.contracts.output import (
     DocumentQuality,
     PageStatus,
+    ProcessingTier,
     ProcessingWarning,
     SourceInfo,
     WarningCode,
@@ -35,6 +36,7 @@ from foundry_unify.core.exceptions import (
     ValidationError,
 )
 from foundry_unify.jobs import JobRegistry, JobState, JobStatus, ProcessingOutcome
+from foundry_unify.metrics import Metrics
 from foundry_unify.processing.audio_normalizer import (
     normalize_audio,
     parse_transcript,
@@ -46,9 +48,14 @@ from foundry_unify.processing.dom_assembler import (
     assemble_document,
     assemble_halted,
 )
-from foundry_unify.routing.docling_options import map_routing_params
+from foundry_unify.processing.layout import analyse_layout
+from foundry_unify.processing.upstream_marks import read_marks
+from foundry_unify.routing.docling_options import (
+    is_right_to_left,
+    map_routing_params,
+)
 from foundry_unify.routing.source_planner import StageListing, plan_conversion
-from foundry_unify.routing.tier_router import select_tier
+from foundry_unify.routing.tier_router import select_tier, use_vlm, vlm_failed
 from foundry_unify.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -61,6 +68,7 @@ if TYPE_CHECKING:
     from foundry_unify.processing.parsed import ParsedDocument
     from foundry_unify.routing.conversion import (
         ConversionOptions,
+        ConversionPlan,
         ConversionUnit,
         DocumentConverter,
     )
@@ -70,6 +78,16 @@ logger = get_logger(__name__)
 _METADATA_NAMES: Final = ("DocumentMetadata.json", "metadata.json")
 _TRANSCRIPT_NAME: Final = "TranscriptMetadata.json"
 _OUTPUT_NAME: Final = "DoclingDOM.json"
+# Failures of a VLM run that the standard pipeline may well not have. An unreachable
+# docling-serve is not one of them.
+_VLM_FAILURES: Final = frozenset(
+    {
+        ErrorCode.CONVERSION_FAILED,
+        ErrorCode.DOCLING_BAD_RESPONSE,
+        ErrorCode.DOCLING_REJECTED,
+        ErrorCode.DOCLING_TIMEOUT,
+    }
+)
 
 
 def _utc_now() -> datetime:
@@ -100,6 +118,7 @@ class DocumentService:
         self._settings = settings
         self._clock = clock
         self._jobs = JobRegistry(settings.max_concurrent_documents)
+        self.metrics = Metrics()
 
     def process(self, job: ProcessingJob) -> ProcessingOutcome:
         """Build a document's DoclingDOM and write it. Blocks until done.
@@ -172,19 +191,24 @@ class DocumentService:
                 if job.source_track == "audio"
                 else self._build_document
             )
-            dom = build(job)
+            with self.metrics.stage(job.source_track, "build"):
+                dom = build(job)
             output = ArtifactPath(
                 job.env, job.trace_id, Stage.DOCLING_DOM, _OUTPUT_NAME
             )
-            uri = self._store.write_json(output, dom.model_dump_json().encode())
+            with self.metrics.stage(job.source_track, "write"):
+                uri = self._store.write_json(output, dom.model_dump_json().encode())
         except Exception as exc:
             code = exc.error_code if isinstance(exc, ProjectBaseError) else None
+            error_code = policy_for(code)[0]
+            self.metrics.failure(job.source_track, error_code)
             log.warning(
                 "processing_failed",
-                error_code=policy_for(code)[0].value,
+                error_code=error_code.value,
                 duration_ms=_elapsed_ms(started),
             )
             raise
+        self.metrics.document(dom)
         log.info(
             "processing_finished",
             status=dom.processing_status.value,
@@ -270,7 +294,8 @@ class DocumentService:
         options, option_warnings = map_routing_params(metadata.docling_params)
         originals = self._list_stage(job, Stage.SOURCE)
         plan = plan_conversion(metadata, originals, preprocessed, options)
-        parsed = _merge(self._convert(plan.units), metadata.page_total)
+        with self.metrics.stage("document", "convert"):
+            parsed, plan = self._run_plan(plan, metadata.page_total)
         first = plan.units[0]
         source = first.source if first.page_number is None else preprocessed.directory
         context = replace(
@@ -282,10 +307,50 @@ class DocumentService:
             # Units of one plan differ in their files, never in their options.
             engine_options=_engine_options(first.options),
         )
+        layout_warnings = analyse_layout(
+            parsed.pages,
+            right_to_left=is_right_to_left(metadata.docling_params),
+            marks=read_marks(metadata.pages),
+        )
         warnings = _document_id_warnings(job, metadata.document_id)
         return assemble_document(
-            parsed, context, [*warnings, *option_warnings, *plan.warnings]
+            parsed,
+            context,
+            [*warnings, *option_warnings, *plan.warnings, *layout_warnings],
         )
+
+    def _run_plan(
+        self, plan: ConversionPlan, page_total: int | None
+    ) -> tuple[ParsedDocument, ConversionPlan]:
+        """Convert with the VLM pipeline where asked and possible, else standard.
+
+        Args:
+            plan (ConversionPlan): What the standard tier would do.
+            page_total (int | None): Number of pages the producer reported.
+
+        Returns:
+            tuple[ParsedDocument, ConversionPlan]: The pages, and the plan that
+                produced them.
+
+        Raises:
+            ProjectBaseError: A failure that the standard pipeline would share, or
+                one of the standard run itself.
+        """
+        if self._settings.vlm_enabled and plan.requested_tier is not (
+            ProcessingTier.STANDARD
+        ):
+            vlm = use_vlm(plan, self._settings.vlm_preset)
+            try:
+                parsed = _merge(self._convert(vlm.units), page_total)
+            except ProjectBaseError as exc:
+                if exc.error_code not in _VLM_FAILURES:
+                    raise
+            else:
+                if all(p.status is not PageStatus.FAILED for p in parsed.pages):
+                    return parsed, vlm
+            logger.warning("vlm_fallback", requested=plan.requested_tier.value)
+            plan = vlm_failed(plan)
+        return _merge(self._convert(plan.units), page_total), plan
 
     def _list_stage(self, job: ProcessingJob, stage: Stage) -> StageListing:
         """List what is stored for one stage of the job's trace."""
@@ -515,6 +580,10 @@ def _engine_options(options: ConversionOptions) -> dict[str, str | list[str]]:
         name: "true" if on else "false" for name, on in flags.items()
     }
     recorded |= {"ocr_preset": options.ocr_preset, "table_mode": options.table_mode}
+    if options.pipeline != "standard":
+        recorded["pipeline"] = options.pipeline
+    if options.vlm_preset:
+        recorded["vlm_pipeline_preset"] = options.vlm_preset
     if options.ocr_lang:
         recorded["ocr_lang"] = list(options.ocr_lang)
     return recorded

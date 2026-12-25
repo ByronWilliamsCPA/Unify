@@ -10,13 +10,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, NamedTuple
 
-from foundry_unify.contracts.output import PageStatus
+from foundry_unify.contracts.output import PageStatus, ParasiticType
 
 if TYPE_CHECKING:
     from foundry_unify.contracts.output import ProcessingWarning, TableStructure
 
-_PARASITIC_LAYERS = frozenset({"furniture", "background", "invisible"})
-_PARASITIC_LABELS = frozenset({"page_header", "page_footer"})
+_PARASITIC_LAYERS = {
+    "furniture": ParasiticType.OTHER,
+    "background": ParasiticType.WATERMARK,
+    "invisible": ParasiticType.HIDDEN,
+}
+_PARASITIC_LABELS = {
+    "page_header": ParasiticType.PAGE_HEADER,
+    "page_footer": ParasiticType.PAGE_FOOTER,
+}
 
 
 class Box(NamedTuple):
@@ -40,6 +47,12 @@ class ParsedElement:
         layer (str): docling's content layer: ``body``, ``furniture`` or another.
         heading_level (int | None): Level of a heading, starting at 1.
         table (TableStructure | None): Grid of a table or of a chart's data.
+        parasitic_type (ParasiticType | None): Set when the element is page furniture.
+        heading_path (tuple[str, ...]): Texts of the headings the element sits under.
+        continues_from (ParsedElement | None): The paragraph this one continues.
+        linked_ref (str | None): For a caption or footnote, docling's reference of the
+            table or picture it belongs to.
+        linked_to (ParsedElement | None): That table or picture, once found.
         is_comment (bool): A remark about the document, such as a reviewer's comment,
             rather than part of it.
     """
@@ -51,7 +64,31 @@ class ParsedElement:
     layer: str = "body"
     heading_level: int | None = None
     table: TableStructure | None = None
+    parasitic_type: ParasiticType | None = None
+    heading_path: tuple[str, ...] = ()
+    continues_from: ParsedElement | None = None
+    linked_ref: str | None = None
+    linked_to: ParsedElement | None = None
     is_comment: bool = False
+
+    @property
+    def own_furniture(self) -> ParasiticType | None:
+        """What docling's labels and layers alone say about the element.
+
+        Returns:
+            ParasiticType | None: The kind of furniture, hidden content or comment, or
+                None when the element is part of the document.
+        """
+        if self.label in _PARASITIC_LABELS:
+            return _PARASITIC_LABELS[self.label]
+        if self.is_comment:
+            return ParasiticType.COMMENT
+        # #ASSUME: data-integrity: docling's Word backend files footnotes and
+        # endnotes, which the author wrote, with the headers and footers.
+        # #VERIFY: recheck when docling-serve is upgraded.
+        if self.label == "footnote" and self.layer == "furniture":
+            return None
+        return _PARASITIC_LAYERS.get(self.layer)
 
     @property
     def is_parasitic(self) -> bool:
@@ -60,15 +97,7 @@ class ParsedElement:
         Returns:
             bool: True for page furniture, hidden content and comments.
         """
-        # #ASSUME: data-integrity: docling's Word backend files footnotes and
-        # endnotes, which the author wrote, with the headers and footers.
-        # #VERIFY: recheck when docling-serve is upgraded.
-        footnote = self.label == "footnote" and self.layer == "furniture"
-        return (
-            self.is_comment
-            or self.label in _PARASITIC_LABELS
-            or (self.layer in _PARASITIC_LAYERS and not footnote)
-        )
+        return self.parasitic_type is not None or self.own_furniture is not None
 
 
 @dataclass(slots=True)
@@ -84,6 +113,9 @@ class ParsedPage:
         layout_confidence (float | None): docling's layout score.
         ocr_confidence (float | None): docling's OCR score.
         parse_confidence (float | None): docling's text layer score.
+        reading_order_confidence (float | None): How far the order can be trusted.
+        engine_order_suspect (bool): docling misread the layout, so its order is not
+            kept.
     """
 
     page_number: int
@@ -94,6 +126,8 @@ class ParsedPage:
     layout_confidence: float | None = None
     ocr_confidence: float | None = None
     parse_confidence: float | None = None
+    reading_order_confidence: float | None = None
+    engine_order_suspect: bool = False
 
 
 @dataclass(slots=True)

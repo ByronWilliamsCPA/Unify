@@ -1,0 +1,515 @@
+{
+  "schema_version": "1.1.0",
+  "document_id": "annual-report",
+  "trace_id": "example-document-trace",
+  "source_track": "document",
+  "processing_status": "complete",
+  "created_at": "2026-01-01T00:00:00Z",
+  "metadata": {
+    "processing_tier": "standard",
+    "requested_tier": "standard",
+    "page_count": 2,
+    "layout_confidence": 0.8884644482816968,
+    "ocr_applied": false,
+    "source": {
+      "file_name": "annual-report.pdf",
+      "mime_type": "application/pdf",
+      "uri": "gs://rag-pipeline-dev/example-document-trace/00-source/annual-report.pdf"
+    },
+    "quality": {
+      "pre_ocr_risk": 0.119,
+      "degradation_score": 0.965,
+      "structural_complexity_score": 0.35,
+      "text_layer_quality": 0.98,
+      "audio_snr_db": null
+    },
+    "engine_options": {
+      "do_ocr": "false",
+      "force_ocr": "false",
+      "do_table_structure": "true",
+      "do_code_enrichment": "false",
+      "do_formula_enrichment": "false",
+      "ocr_preset": "rapidocr",
+      "table_mode": "fast"
+    },
+    "halt_reason": null,
+    "unify_version": "0.4.0"
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "status": "ok",
+      "width": 612.0,
+      "height": 792.0,
+      "elements": [
+        {
+          "element_id": "p1-e1",
+          "element_type": "PageHeader",
+          "source_label": "page_header",
+          "text": "ACME Annual Report - Confidential",
+          "bbox": {
+            "left": 72.0,
+            "top": 30.255999999999972,
+            "right": 197.82400000000007,
+            "bottom": 37.65599999999995
+          },
+          "reading_order": 1,
+          "heading_level": null,
+          "is_parasitic": true,
+          "parasitic_type": "page_header",
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/0"
+        },
+        {
+          "element_id": "p1-e2",
+          "element_type": "SectionHeader",
+          "source_label": "section_header",
+          "text": "1. Overview",
+          "bbox": {
+            "left": 72.0,
+            "top": 139.94799999999998,
+            "right": 149.826,
+            "bottom": 152.89800000000002
+          },
+          "reading_order": 2,
+          "heading_level": 1,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/1"
+        },
+        {
+          "element_id": "p1-e3",
+          "element_type": "Text",
+          "source_label": "text",
+          "text": "LEFT Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad.",
+          "bbox": {
+            "left": 72.0,
+            "top": 162.81999999999994,
+            "right": 290.00000000000006,
+            "bottom": 376.07
+          },
+          "reading_order": 3,
+          "heading_level": null,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [
+            "1. Overview"
+          ],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/2"
+        },
+        {
+          "element_id": "p1-e4",
+          "element_type": "SectionHeader",
+          "source_label": "section_header",
+          "text": "Depot Performance Report",
+          "bbox": {
+            "left": 191.48399999999998,
+            "top": 71.07600000000002,
+            "right": 420.51599999999996,
+            "bottom": 87.726
+          },
+          "reading_order": 4,
+          "heading_level": 1,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/3"
+        },
+        {
+          "element_id": "p1-e5",
+          "element_type": "SectionHeader",
+          "source_label": "section_header",
+          "text": "2. Outlook",
+          "bbox": {
+            "left": 322.0,
+            "top": 139.94799999999998,
+            "right": 390.46000000000004,
+            "bottom": 152.89800000000002
+          },
+          "reading_order": 5,
+          "heading_level": 1,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/4"
+        },
+        {
+          "element_id": "p1-e6",
+          "element_type": "Text",
+          "source_label": "text",
+          "text": "RIGHT Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad. Quarterly revenue rose because the northern region opened two new depots and shortened delivery times. Managers expect the trend to continue while fuel prices stay stable and demand remains broad.",
+          "bbox": {
+            "left": 322.0,
+            "top": 162.81999999999994,
+            "right": 540.0,
+            "bottom": 376.07
+          },
+          "reading_order": 6,
+          "heading_level": null,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [
+            "2. Outlook"
+          ],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/5"
+        },
+        {
+          "element_id": "p1-e7",
+          "element_type": "PageFooter",
+          "source_label": "page_footer",
+          "text": "Page 1",
+          "bbox": {
+            "left": 293.324,
+            "top": 756.256,
+            "right": 318.67599999999993,
+            "bottom": 763.656
+          },
+          "reading_order": 7,
+          "heading_level": null,
+          "is_parasitic": true,
+          "parasitic_type": "page_number",
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/6"
+        }
+      ],
+      "reading_order_confidence": 0.9,
+      "layout_confidence": 0.9377948471478054,
+      "ocr_confidence": null,
+      "parse_confidence": 1.0
+    },
+    {
+      "page_number": 2,
+      "status": "ok",
+      "width": 612.0,
+      "height": 792.0,
+      "elements": [
+        {
+          "element_id": "p2-e1",
+          "element_type": "PageHeader",
+          "source_label": "page_header",
+          "text": "ACME Annual Report - Confidential",
+          "bbox": {
+            "left": 72.0,
+            "top": 30.255999999999972,
+            "right": 197.82400000000007,
+            "bottom": 37.65599999999995
+          },
+          "reading_order": 1,
+          "heading_level": null,
+          "is_parasitic": true,
+          "parasitic_type": "page_header",
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/7"
+        },
+        {
+          "element_id": "p2-e2",
+          "element_type": "Table",
+          "source_label": "table",
+          "text": "| Region | Q1 | Q2 | Q3 |\n| --- | --- | --- | --- |\n| North | 10 | 12 | 15 |\n| South | 8 | 9 | 7 |\n| East | 5 | 6 | 6 |",
+          "bbox": {
+            "left": 99.31473541259766,
+            "top": 147.04579162597656,
+            "right": 460.6930847167969,
+            "bottom": 220.4957733154297
+          },
+          "reading_order": 2,
+          "heading_level": null,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [
+            "2. Outlook"
+          ],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": {
+            "num_rows": 4,
+            "num_cols": 4,
+            "cells": [
+              {
+                "row": 0,
+                "col": 0,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "Region",
+                "is_header": false
+              },
+              {
+                "row": 0,
+                "col": 1,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "Q1",
+                "is_header": false
+              },
+              {
+                "row": 0,
+                "col": 2,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "Q2",
+                "is_header": false
+              },
+              {
+                "row": 0,
+                "col": 3,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "Q3",
+                "is_header": false
+              },
+              {
+                "row": 1,
+                "col": 0,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "North",
+                "is_header": false
+              },
+              {
+                "row": 1,
+                "col": 1,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "10",
+                "is_header": false
+              },
+              {
+                "row": 1,
+                "col": 2,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "12",
+                "is_header": false
+              },
+              {
+                "row": 1,
+                "col": 3,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "15",
+                "is_header": false
+              },
+              {
+                "row": 2,
+                "col": 0,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "South",
+                "is_header": false
+              },
+              {
+                "row": 2,
+                "col": 1,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "8",
+                "is_header": false
+              },
+              {
+                "row": 2,
+                "col": 2,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "9",
+                "is_header": false
+              },
+              {
+                "row": 2,
+                "col": 3,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "7",
+                "is_header": false
+              },
+              {
+                "row": 3,
+                "col": 0,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "East",
+                "is_header": false
+              },
+              {
+                "row": 3,
+                "col": 1,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "5",
+                "is_header": false
+              },
+              {
+                "row": 3,
+                "col": 2,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "6",
+                "is_header": false
+              },
+              {
+                "row": 3,
+                "col": 3,
+                "row_span": 1,
+                "col_span": 1,
+                "text": "6",
+                "is_header": false
+              }
+            ]
+          },
+          "audio_fields": null,
+          "docling_ref": "#/tables/0"
+        },
+        {
+          "element_id": "p2-e3",
+          "element_type": "Text",
+          "source_label": "text",
+          "text": "Table 1: Revenue by region, in millions.",
+          "bbox": {
+            "left": 100.0,
+            "top": 232.82000000000005,
+            "right": 275.07000000000005,
+            "bottom": 242.07000000000005
+          },
+          "reading_order": 3,
+          "heading_level": null,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [
+            "2. Outlook"
+          ],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/8"
+        },
+        {
+          "element_id": "p2-e4",
+          "element_type": "Text",
+          "source_label": "text",
+          "text": "Closing remarks follow the table and end the document.",
+          "bbox": {
+            "left": 78.0,
+            "top": 268.82000000000005,
+            "right": 324.7800000000001,
+            "bottom": 278.07000000000005
+          },
+          "reading_order": 4,
+          "heading_level": null,
+          "is_parasitic": false,
+          "parasitic_type": null,
+          "heading_path": [
+            "2. Outlook"
+          ],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/9"
+        },
+        {
+          "element_id": "p2-e5",
+          "element_type": "PageFooter",
+          "source_label": "page_footer",
+          "text": "Page 2",
+          "bbox": {
+            "left": 293.324,
+            "top": 756.256,
+            "right": 318.67599999999993,
+            "bottom": 763.656
+          },
+          "reading_order": 5,
+          "heading_level": null,
+          "is_parasitic": true,
+          "parasitic_type": "page_number",
+          "heading_path": [],
+          "continues_from": null,
+          "linked_to": null,
+          "ocr_engine_provenance": "text-layer",
+          "confidence": null,
+          "table": null,
+          "audio_fields": null,
+          "docling_ref": "#/texts/10"
+        }
+      ],
+      "reading_order_confidence": 1.0,
+      "layout_confidence": 0.8391340494155883,
+      "ocr_confidence": null,
+      "parse_confidence": 1.0
+    }
+  ],
+  "warnings": [
+    {
+      "code": "ROUTING_PARAM_NOT_APPLIED",
+      "message": "Routing parameter pipeline was not applied: the processing tier decides the pipeline.",
+      "page_number": null,
+      "element_id": null
+    },
+    {
+      "code": "ROUTING_PARAM_NOT_APPLIED",
+      "message": "Routing parameter psm was not applied: docling-serve has no field for the page segmentation mode.",
+      "page_number": null,
+      "element_id": null
+    },
+    {
+      "code": "ROUTING_PARAM_NOT_APPLIED",
+      "message": "Routing parameter page_batch_size was not applied: docling-serve batches pages by its own settings.",
+      "page_number": null,
+      "element_id": null
+    }
+  ]
+}

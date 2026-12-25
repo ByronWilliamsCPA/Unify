@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI
 from foundry_unify import __version__
 from foundry_unify.adapters.docling_client import open_docling_client
 from foundry_unify.adapters.factory import open_store
-from foundry_unify.api import documents, health
+from foundry_unify.api import documents, health, metrics
 from foundry_unify.api.errors import ERROR_HANDLERS
 from foundry_unify.api.security import require_api_key
 from foundry_unify.core.config import get_settings
@@ -71,6 +71,8 @@ def create_app(
     )
     key = settings.api_key
     app.include_router(health.router)
+    if settings.metrics_enabled:
+        app.include_router(metrics.router)
     app.include_router(
         documents.router,
         dependencies=None if key is None else [Depends(require_api_key(key))],

@@ -76,6 +76,7 @@ class Settings(BaseSettings):
         allowed_environments (Environments): Pipeline environments this deployment
             will read and write. Comma separated in the environment.
         docs_enabled (bool): Serve the interactive API docs and OpenAPI schema.
+        metrics_enabled (bool): Serve ``GET /metrics``, without authentication.
         max_request_bytes (int): Largest accepted request body.
         max_concurrent_documents (int): Documents processed at once per process.
         max_parallel_pages (int): Page images converted at once per document.
@@ -93,6 +94,9 @@ class Settings(BaseSettings):
         docling_max_attempts (int): Tries per HTTP exchange on transient failures.
             Status and result requests also wait out a short outage.
         max_docling_response_bytes (int): Largest accepted conversion result.
+        vlm_enabled (bool): Run the VLM pipeline for documents that ask for a VLM
+            tier. docling-serve needs the VLM models installed.
+        vlm_preset (str | None): VLM model preset; docling-serve's default if unset.
         audio_snr_warning_db (float): Below this, audio gets a quality warning.
     """
 
@@ -118,6 +122,7 @@ class Settings(BaseSettings):
         default=("dev", "staging", "prod"), min_length=1
     )
     docs_enabled: bool = True
+    metrics_enabled: bool = False
     max_request_bytes: int = Field(default=64 * 1024, ge=1024)
     max_concurrent_documents: int = Field(default=2, ge=1)
     max_parallel_pages: int = Field(default=4, ge=1)
@@ -140,6 +145,8 @@ class Settings(BaseSettings):
     docling_poll_interval_seconds: float = Field(default=2.0, gt=0)
     docling_max_attempts: int = Field(default=3, ge=1)
     max_docling_response_bytes: int = Field(default=64 * 1024 * 1024, ge=1)
+    vlm_enabled: bool = False
+    vlm_preset: str | None = None
 
     audio_snr_warning_db: float = 10.0
 

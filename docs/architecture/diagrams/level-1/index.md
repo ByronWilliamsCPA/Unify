@@ -109,9 +109,10 @@ Verified against `src/foundry_unify/` in this repository.
 | `contracts/` models, storage adapters (GCS and local), docling-serve client | Built (B1) |
 | Source selection, routing parameters, DOM assembly, audio normalizer | Built (B1) |
 | `POST /v1/process`, `GET /v1/status/{trace_id}`, health routes, app factory | Built (B1) |
-| Tier selection | Only `standard` runs; other requests fall back with a warning |
-| Geometric reading order, furniture detection (B2) | Specified, not built |
-| Specialist OCR, mitigation hooks, VLM tiers (B3, B4) | Specified, not built |
+| Tier selection | `standard`, or `vlm_assisted` when enabled; other requests fall back with a warning |
+| Geometric reading order, furniture detection, heading paths, caption links (B2) | Built |
+| `vlm_assisted` with fallback, metrics (B4) | Built, off by default |
+| Specialist OCR, mitigation hooks, `vlm_validated` (B3, B4) | Specified, not built |
 
 The package has `api/`, `contracts/`, `adapters/`, `routing/`, `processing/`, `service.py` and `app.py`.
 Wire-level contracts are in `docs/development/RAG Pipeline/` in

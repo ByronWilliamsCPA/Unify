@@ -3,7 +3,7 @@
 # UV uses standard PEP 621 pyproject.toml format with uv.lock for reproducible builds.
 [project]
 name = "foundry-unify"
-version = "0.3.1"
+version = "0.4.0"
 description = "OCR orchestration and layout analysis service for the Foundry RAG pipeline"
 authors = [
     {name = "Byron Williams", email = "byronawilliams@gmail.com"}
@@ -34,6 +34,8 @@ dependencies = [
     # Adapters: docling-serve over HTTP and Google Cloud Storage
     "httpx>=0.27.0",
     "google-cloud-storage>=3.0.0",
+    # Metrics, served on /metrics when enabled
+    "prometheus-client>=0.21",
     # Cross-Version Compatibility Dependencies
     # =========================================
     # This template targets Python 3.11-3.15. Add version-specific dependencies

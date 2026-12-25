@@ -45,8 +45,11 @@ Prepare-Doc or Prepare-Audio wrote for a trace into one `DoclingDOM.json` that C
 - **Audio** transcripts are reordered into speaker turns in time order, with timing and speaker on every
   element. No conversion service is called.
 
-Status and plans are in the [project plan](docs/planning/PROJECT-PLAN.md). The reading-order check, header and
-footer detection by repetition, VLM tiers and specialist OCR engines are not built yet.
+Every page carries a reading-order confidence, and headers, footers and page numbers are flagged, so that Chunk
+can leave them out. The output format is published as
+[JSON Schema with examples](docs/schemas/). Status and plans are in the
+[project plan](docs/planning/PROJECT-PLAN.md). Specialist OCR engines and the `vlm_validated` tier are not built
+yet.
 
 > The upstream services do not yet write everything their contracts describe. Unify accepts what Prepare-Doc
 > writes today. No producer writes `TranscriptMetadata.json` yet, so the audio track is tested on fixtures only.

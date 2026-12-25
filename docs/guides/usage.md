@@ -46,6 +46,17 @@ written, which can take minutes for a long document.
 
 A request that fails writes nothing, so an earlier good result stays in place.
 
+## Read the output
+
+The format is published as
+[JSON Schema](https://github.com/ByronWilliamsCPA/Unify/blob/main/docs/schemas/doclingdom.schema.json), with an
+example for each track beside it. A consumer should:
+
+- leave out elements with `is_parasitic: true`,
+- treat a page with a low `reading_order_confidence` with care,
+- use `heading_path` for context, `continues_from` to join a paragraph cut by a page break, and `linked_to` to
+  keep a caption with its table or picture.
+
 ## Ask for the status
 
 ```bash

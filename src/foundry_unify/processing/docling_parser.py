@@ -890,6 +890,13 @@ class _DocumentReader:
             ref for ref, node in self._nodes.items() if node.label == "comment_section"
         ]
         self._comments = {node.ref for node in _walk(self._nodes, sections, set())}
+        # docling may list a caption before its table, so the links are read first.
+        self._owners = {
+            ref: owner.ref
+            for owner in self._nodes.values()
+            if owner.label in _TABLE_LABELS | _PICTURE_LABELS
+            for ref in owner.links("captions", "footnotes")
+        }
         self._visited: set[str] = set()
         self._blank_count = 0
         self._column_pages: set[int] = set()
@@ -1065,6 +1072,10 @@ class _DocumentReader:
         )
         if table is not None or text or not swallowed:
             self._place(node, text, table)
+        else:
+            # Columns read as a table: the order docling found on this page is off.
+            for position in self._positions(node):
+                self._page(position.page_number).engine_order_suspect = True
         return nested
 
     def _note_columns(self, recovered: Sequence[_Node]) -> None:
@@ -1170,6 +1181,7 @@ class _DocumentReader:
                     or None,
                     table=table,
                     is_comment=is_comment,
+                    linked_ref=self._owners.get(node.ref),
                 )
             )
             self._current_page = number
