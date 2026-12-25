@@ -28,17 +28,18 @@ on:
         default: 'false'
         type: string
 
-# Cancel in-progress runs for the same branch
-concurrency:
-  group: mutation-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
   mutation:
     name: Mutation Testing
+    # The called workflow requests pull-requests: write. A caller that grants less makes
+    # the whole run a startup_failure with no job and no message, even though
+    # post-pr-comment is off. Every scheduled run failed that way after 2026-06-14.
+    permissions:
+      contents: read
+      pull-requests: write
     uses: ByronWilliamsCPA/.github/.github/workflows/python-mutation.yml@74cfc8e9d1ea1f6babc40bea102b3071af620942 # v11.0.1
     with:
       no-build: false  # hatchling build backend: editable install must build

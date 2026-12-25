@@ -264,7 +264,7 @@ class SSRFPreventionMiddleware(BaseHTTPMiddleware):
     BLOCKED_HOSTS: set[str] = {
         "localhost",
         "127.0.0.1",
-        "0.0.0.0",
+        "0.0.0.0",  # nosec B104 - a host to refuse, nothing binds to it
         # AWS/Azure metadata endpoints (shared IP)
         "169.254.169.254",
         "fd00:ec2::254",

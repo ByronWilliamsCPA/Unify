@@ -67,7 +67,7 @@ repos:
         # traverses fetched remote branches in the local object store, producing
         # false positives from unmerged branches. Staged-file scanning is the
         # correct scope for a pre-commit hook; git history scanning belongs in CI.
-        entry: bash -c 'command -v trufflehog >/dev/null 2>&1 && (git diff --cached -z --diff-filter=d --name-only 2>/dev/null | xargs -0 -r trufflehog filesystem --fail --no-update --results=verified,unknown) || echo "TruffleHog not installed - skipping secret scan"'
+        entry: bash -c 'set -o pipefail; if ! command -v trufflehog >/dev/null 2>&1; then echo "TruffleHog not installed - skipping secret scan"; exit 0; fi; git diff --cached -z --diff-filter=d --name-only | xargs -0 -r trufflehog filesystem --fail --no-update --results=verified,unknown'
         language: system
         pass_filenames: false
         stages: [pre-commit]
@@ -167,7 +167,7 @@ repos:
       - id: qlty-check
         name: Qlty Code Quality Check (changed files)
         entry: >-
-          bash -c "command -v qlty >/dev/null 2>&1 && qlty check --filter=diff || echo 'Qlty not installed - skipping (install: curl https://qlty.sh | bash)'"
+          bash -c "if ! command -v qlty >/dev/null 2>&1; then echo 'Qlty not installed - skipping (install: curl https://qlty.sh | bash)'; exit 0; fi; qlty check --filter=diff"
         language: system
         types: [file]
         pass_filenames: false
@@ -177,7 +177,7 @@ repos:
       - id: qlty-full
         name: Qlty Full Quality Check (all files)
         entry: >-
-          bash -c "command -v qlty >/dev/null 2>&1 && qlty check src/ || echo 'Qlty not installed - skipping'"
+          bash -c "if ! command -v qlty >/dev/null 2>&1; then echo 'Qlty not installed - skipping'; exit 0; fi; qlty check src/"
         language: system
         pass_filenames: false
         stages: [pre-push]

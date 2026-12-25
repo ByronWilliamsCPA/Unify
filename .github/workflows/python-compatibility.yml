@@ -50,4 +50,7 @@ jobs:
       coverage-report: false
       fail-fast: false
       timeout-minutes: 30
+      # The org default skips the matrix after 14 quiet days and still reports success.
+      # New interpreter and dependency releases are the reason the schedule exists.
+      skip-schedule-if-idle-days: 0
     secrets: inherit

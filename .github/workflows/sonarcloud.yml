@@ -47,8 +47,10 @@ jobs:
 
       - name: Check for SONAR_TOKEN
         id: check
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          if [ -n "${{ secrets.SONAR_TOKEN }}" ]; then
+          if [ -n "$SONAR_TOKEN" ]; then
             echo "has-token=true" >> $GITHUB_OUTPUT
             echo "::notice::SONAR_TOKEN is configured. SonarCloud analysis will run."
           else
@@ -97,9 +99,9 @@ jobs:
 
       - name: Install UV
         if: steps.check-code.outputs.has-code == 'true'
-        run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.cargo/bin" >> $GITHUB_PATH
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+        with:
+          enable-cache: true
 
       - name: Install dependencies
         if: steps.check-code.outputs.has-code == 'true'

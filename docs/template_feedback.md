@@ -42,6 +42,69 @@ When working on this project, if you discover any issue that originates from the
 
 <!-- Add your feedback below this line -->
 
+### Checks that report success without checking anything
+
+- **Priority**: Critical
+- **Category**: CI/CD / Security
+- **Discovered**: 2026-12-25
+
+**Issue**: Several generated gates cannot fail, or do not run:
+
+- The `trufflehog`, `qlty-check` and `qlty-full` hooks use `command -v tool && scan || echo "not installed"`. When the
+  scan finds a problem it exits non-zero, so the `echo` runs and the hook passes with "not installed".
+- `fips-compatibility.yml` reads `$?` after `script | tee`, which is the exit code of `tee`.
+- `mutation-testing.yml` calls a reusable workflow that requests `pull-requests: write` from a caller that grants only
+  `contents: read`. GitHub rejects the run before any job exists, so nothing is reported. It failed this way for six
+  months.
+- `[tool.mutmut]` uses mutmut 2 keys. mutmut 3 crashes on them. `.mutmut_config` is not read by any version.
+- `python-compatibility.yml` leaves the org default `skip-schedule-if-idle-days: 14`, so the weekly matrix is skipped,
+  and shown as passed, in exactly the quiet periods it is there for.
+- `security-analysis.yml` passes `run-codeql: true`, but the org workflow starts no CodeQL job.
+
+**Context**: Found by planting a violation for each gate and reading the run logs, instead of reading the configuration.
+
+**Suggested Fix**: Test the tool with `if ! command -v`, use `${PIPESTATUS[0]}`, grant the permissions the reusable
+workflow asks for, use mutmut 3 keys and drop `.mutmut_config`, set the idle limit to 0, and ship a `codeql.yml` or
+start the job in the org workflow. Add a template test that plants a violation for each gate and expects a failure.
+
+**Affected Files**: `.pre-commit-config.yaml`, `.github/workflows/fips-compatibility.yml`,
+`.github/workflows/mutation-testing.yml`, `.github/workflows/python-compatibility.yml`,
+`.github/workflows/security-analysis.yml`, `pyproject.toml`, `.mutmut_config`
+
+### SLSA provenance is attached to the wrong release
+
+- **Priority**: High
+- **Category**: CI/CD / Security
+- **Discovered**: 2026-12-25
+
+**Issue**: `slsa-provenance.yml` runs after every push to main and picks the newest release when it finds no tag for the
+commit. A later push that released nothing therefore replaced the provenance of v0.1.2 and v0.1.3 with the hashes of
+different builds. `gh release view` still shows a provenance file, but verification of those two releases fails.
+
+**Context**: Found by comparing each `multiple.intoto.jsonl` with the digests of the assets beside it.
+
+**Suggested Fix**: Attest only when a tag points at the commit that was built, compare the artifact with the published
+asset digests first, and skip the job otherwise.
+
+**Affected Files**: `.github/workflows/slsa-provenance.yml`
+
+### Released packages always carry version 0.1.0
+
+- **Priority**: High
+- **Category**: CI/CD
+- **Discovered**: 2026-12-25
+
+**Issue**: The release job runs `uv build` first and `semantic-release version --no-commit` afterwards. The computed
+version reaches the git tag but never the package, so six releases ship different files named `foundry_unify-0.1.0`.
+
+**Context**: Found by listing the assets of every release. A version derived from the tag does not help, because the
+tag does not exist yet when the package is built.
+
+**Suggested Fix**: In the org workflow, compute the version first, write it to `pyproject.toml` in the job, then build.
+Until then this project sets the version by hand in each pull request that releases.
+
+**Affected Files**: org `python-release.yml`, `pyproject.toml`
+
 ### Phantom CLI tests reference a non-existent `cli` module
 
 - **Priority**: High
