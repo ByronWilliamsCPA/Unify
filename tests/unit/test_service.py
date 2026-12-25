@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -741,6 +742,63 @@ def test_environment_that_is_not_served_is_refused_before_storage(
 
     assert processing.value.error_code == ErrorCode.ENVIRONMENT_NOT_ALLOWED
     assert asking.value.error_code == ErrorCode.ENVIRONMENT_NOT_ALLOWED
+
+
+def _failure_lines(service: DocumentService) -> list[str]:
+    lines = service.metrics.render().decode().splitlines()
+    return sorted(line for line in lines if line.startswith("unify_failures_total{"))
+
+
+def _failures(code: str, count: float = 1.0) -> str:
+    labels = f'error_code="{code}",source_track="document"'
+    return f"unify_failures_total{{{labels}}} {count}"
+
+
+def test_requests_refused_at_admission_are_counted_as_failures(
+    tmp_path: Path,
+) -> None:
+    refused: list[str | None] = []
+
+    class AskingAgain(FakeConverter):
+        def convert(
+            self, file_name: str, content: bytes, options: ConversionOptions
+        ) -> ConvertResponse:
+            for trace_id in ("t-1", "t-2"):
+                with pytest.raises(ProjectBaseError) as caught:
+                    harness.service.process(replace(job(), trace_id=trace_id))
+                refused.append(caught.value.error_code)
+            return super().convert(file_name, content, options)
+
+    harness = Harness(tmp_path, AskingAgain(), max_concurrent_documents=1)
+    harness.put_born_digital()
+
+    harness.process()
+
+    assert refused == ["ALREADY_PROCESSING", "SERVICE_BUSY"]
+    assert _failure_lines(harness.service) == [
+        _failures("ALREADY_PROCESSING"),
+        _failures("SERVICE_BUSY"),
+    ]
+
+
+def test_a_request_for_another_environment_is_counted_as_a_failure(
+    tmp_path: Path,
+) -> None:
+    harness = Harness(tmp_path, allowed_environments=("staging",))
+
+    with pytest.raises(AuthorizationError):
+        harness.process()
+
+    assert _failure_lines(harness.service) == [_failures("ENVIRONMENT_NOT_ALLOWED")]
+
+
+def test_a_failure_of_an_admitted_job_is_counted_once(harness: Harness) -> None:
+    harness.put_born_digital(FAILURE)
+
+    with pytest.raises(ValidationError):
+        harness.process()
+
+    assert _failure_lines(harness.service) == [_failures("CONVERSION_FAILED")]
 
 
 def test_unknown_trace_has_no_status(harness: Harness) -> None:

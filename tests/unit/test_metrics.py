@@ -56,6 +56,18 @@ def test_failures_are_counted_by_code():
     )
 
 
+def test_vlm_fallbacks_are_counted_by_reason():
+    metrics = Metrics()
+
+    metrics.vlm_fallback(ErrorCode.DOCLING_REJECTED)
+    metrics.vlm_fallback("failed_pages")
+    metrics.vlm_fallback("failed_pages")
+
+    lines = _lines(metrics)
+    assert 'unify_vlm_fallbacks_total{reason="DOCLING_REJECTED"} 1.0' in lines
+    assert 'unify_vlm_fallbacks_total{reason="failed_pages"} 2.0' in lines
+
+
 def test_a_stage_is_timed_even_when_it_raises():
     metrics = Metrics()
 

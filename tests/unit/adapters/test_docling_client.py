@@ -17,7 +17,7 @@ from foundry_unify.adapters.docling_client import (
 )
 from foundry_unify.core.config import Settings
 from foundry_unify.core.errors import ErrorCode
-from foundry_unify.core.exceptions import APIError
+from foundry_unify.core.exceptions import APIError, ConversionTaskError
 from foundry_unify.routing.conversion import ConversionOptions
 from tests.support.fixtures import load_json
 
@@ -221,6 +221,13 @@ class TestConversion:
         fields = fields_of(server.requests[0])
         assert fields["pipeline"] == ["vlm"]
         assert fields["vlm_pipeline_preset"] == ["model-x"]
+
+    def test_form_names_the_default_preset_when_none_is_configured(
+        self, server, make_client
+    ):
+        convert(make_client(), options=ConversionOptions(pipeline="vlm"))
+
+        assert fields_of(server.requests[0])["vlm_pipeline_preset"] == ["default"]
 
     def test_exactly_one_file_is_sent_in_the_files_field(self, server, make_client):
         convert(make_client())
@@ -534,6 +541,18 @@ class TestLostAndFailedTasks:
         assert error.error_code == ErrorCode.DOCLING_UNAVAILABLE
         assert server.count("submit") == 2
         assert server.count("result") == 0
+
+    @pytest.mark.parametrize(
+        ("route", "step"), [("poll", task("failure")), ("poll", reply(404))]
+    )
+    def test_task_that_did_not_run_is_told_apart_from_an_outage(
+        self, server, make_client, route, step
+    ):
+        server.scripts[route] = [step]
+        assert isinstance(failure_of(make_client()), ConversionTaskError)
+
+        server.scripts["submit"] = [httpx.ConnectError]
+        assert not isinstance(failure_of(make_client()), ConversionTaskError)
 
     def test_second_attempt_can_succeed(self, server, make_client):
         server.scripts["poll"] = [task("failure"), task()]

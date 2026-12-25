@@ -31,6 +31,7 @@ from foundry_unify.contracts.values import text_or_none
 from foundry_unify.core.errors import ErrorCode, policy_for
 from foundry_unify.core.exceptions import (
     AuthorizationError,
+    ConversionTaskError,
     ProjectBaseError,
     ResourceNotFoundError,
     ValidationError,
@@ -55,7 +56,12 @@ from foundry_unify.routing.docling_options import (
     map_routing_params,
 )
 from foundry_unify.routing.source_planner import StageListing, plan_conversion
-from foundry_unify.routing.tier_router import select_tier, use_vlm, vlm_failed
+from foundry_unify.routing.tier_router import (
+    keep_vlm,
+    select_tier,
+    use_vlm,
+    vlm_failed,
+)
 from foundry_unify.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -78,8 +84,8 @@ logger = get_logger(__name__)
 _METADATA_NAMES: Final = ("DocumentMetadata.json", "metadata.json")
 _TRANSCRIPT_NAME: Final = "TranscriptMetadata.json"
 _OUTPUT_NAME: Final = "DoclingDOM.json"
-# Failures of a VLM run that the standard pipeline may well not have. An unreachable
-# docling-serve is not one of them.
+# Failures of a VLM run that the standard pipeline may well not have, besides a
+# ConversionTaskError. An unreachable docling-serve is not one of them.
 _VLM_FAILURES: Final = frozenset(
     {
         ErrorCode.CONVERSION_FAILED,
@@ -123,18 +129,28 @@ class DocumentService:
     def process(self, job: ProcessingJob) -> ProcessingOutcome:
         """Build a document's DoclingDOM and write it. Blocks until done.
 
-        Failures surface as the exceptions of
-        :mod:`foundry_unify.core.exceptions`, each with an ``ErrorCode``.
-
         Args:
             job (ProcessingJob): What to process.
 
         Returns:
             ProcessingOutcome: Where the DOM is and how complete it is.
+
+        Raises:
+            ProjectBaseError: The job was refused or failed. It is one of the
+                exceptions of :mod:`foundry_unify.core.exceptions`, each with an
+                ``ErrorCode``.
         """
-        self._require_allowed(job.env)
-        with self._jobs.track(job):
-            return self._run(job)
+        admitted = False
+        try:
+            self._require_allowed(job.env)
+            with self._jobs.track(job):
+                admitted = True
+                return self._run(job)
+        except ProjectBaseError as exc:
+            # _run counts its own failures. This counts the requests it never got.
+            if not admitted:
+                self.metrics.failure(job.source_track, policy_for(exc.error_code)[0])
+            raise
 
     def status(self, env: Environment, trace_id: str) -> JobStatus | None:
         """Report what is known about a trace.
@@ -331,26 +347,108 @@ class DocumentService:
         Returns:
             tuple[ParsedDocument, ConversionPlan]: The pages, and the plan that
                 produced them.
-
-        Raises:
-            ProjectBaseError: A failure that the standard pipeline would share, or
-                one of the standard run itself.
         """
         if self._settings.vlm_enabled and plan.requested_tier is not (
             ProcessingTier.STANDARD
         ):
             vlm = use_vlm(plan, self._settings.vlm_preset)
-            try:
-                parsed = _merge(self._convert(vlm.units), page_total)
-            except ProjectBaseError as exc:
-                if exc.error_code not in _VLM_FAILURES:
-                    raise
-            else:
-                if all(p.status is not PageStatus.FAILED for p in parsed.pages):
-                    return parsed, vlm
-            logger.warning("vlm_fallback", requested=plan.requested_tier.value)
-            plan = vlm_failed(plan)
+            if vlm.tier is ProcessingTier.VLM_ASSISTED:
+                return self._run_vlm(vlm, plan, page_total)
+            plan = vlm  # The format has no VLM pipeline.
         return _merge(self._convert(plan.units), page_total), plan
+
+    def _run_vlm(
+        self,
+        vlm: ConversionPlan,
+        standard: ConversionPlan,
+        page_total: int | None,
+    ) -> tuple[ParsedDocument, ConversionPlan]:
+        """Run the VLM pipeline; a failed run is replaced by a standard one.
+
+        Args:
+            vlm (ConversionPlan): The plan for the VLM pipeline.
+            standard (ConversionPlan): The plan for the standard tier.
+            page_total (int | None): Number of pages the producer reported.
+
+        Returns:
+            tuple[ParsedDocument, ConversionPlan]: The pages, and the plan that
+                produced them.
+
+        Raises:
+            ProjectBaseError: A failure that the standard pipeline would share.
+        """
+        try:
+            parsed = _merge(self._convert(vlm.units), page_total)
+        except ProjectBaseError as exc:
+            failed_task = isinstance(exc, ConversionTaskError)
+            if not failed_task and exc.error_code not in _VLM_FAILURES:
+                raise
+            code = policy_for(exc.error_code)[0]
+            self.metrics.vlm_fallback(code)
+            # details may also hold the server's response text, which is not logged.
+            logger.warning(
+                "vlm_fallback",
+                requested=standard.requested_tier.value,
+                error_code=code.value,
+                status_code=exc.details.get("status_code"),
+            )
+        else:
+            return self._complete_vlm(parsed, vlm, standard, page_total)
+        # Outside the handler, so a failure of this run is not chained to the VLM one.
+        plan = vlm_failed(standard)
+        return _merge(self._convert(plan.units), page_total), plan
+
+    def _complete_vlm(
+        self,
+        parsed: ParsedDocument,
+        vlm: ConversionPlan,
+        standard: ConversionPlan,
+        page_total: int | None,
+    ) -> tuple[ParsedDocument, ConversionPlan]:
+        """Try the standard pipeline too if the VLM result leaves something out.
+
+        A result that lost a page, or has no text at all, is replaced only by a
+        standard result that covers more of the document, as ``_coverage`` counts it.
+
+        Args:
+            parsed (ParsedDocument): What the VLM pipeline returned.
+            vlm (ConversionPlan): The plan that produced it.
+            standard (ConversionPlan): The plan for the standard tier.
+            page_total (int | None): Number of pages the producer reported.
+
+        Returns:
+            tuple[ParsedDocument, ConversionPlan]: The better pages, and the plan
+                that produced them.
+
+        Raises:
+            ProjectBaseError: One of the standard run, when the VLM result cannot
+                stand in for it.
+        """
+        lost = any(page.status is PageStatus.FAILED for page in parsed.pages)
+        with_text, converted = _coverage(parsed)
+        if with_text and not lost:
+            return parsed, vlm
+        reason = "failed_pages" if lost else "no_text"
+        self.metrics.vlm_fallback(reason)
+        logger.warning(
+            "vlm_fallback", requested=standard.requested_tier.value, reason=reason
+        )
+        try:
+            other = _merge(self._convert(standard.units), page_total)
+        except ProjectBaseError as exc:
+            # #CRITICAL: data-integrity: writing a VLM result with lost pages ends
+            # the retries and may replace a complete DOM of an earlier attempt.
+            # #VERIFY: keep it only when a retry cannot change the standard failure.
+            if not converted or policy_for(exc.error_code)[1].retryable:
+                raise
+            return parsed, keep_vlm(vlm)
+        if _coverage(other) <= (with_text, converted):
+            return parsed, vlm
+        message = (
+            "The standard pipeline recovered more pages than the VLM pipeline; the "
+            "standard tier ran."
+        )
+        return other, vlm_failed(standard, message)
 
     def _list_stage(self, job: ProcessingJob, stage: Stage) -> StageListing:
         """List what is stored for one stage of the job's trace."""
@@ -558,6 +656,27 @@ def _merge(parts: Sequence[ParsedDocument], page_total: int | None) -> ParsedDoc
             error_code=ErrorCode.CONVERSION_FAILED,
         )
     return parsed
+
+
+def _coverage(parsed: ParsedDocument) -> tuple[int, int]:
+    """Measure how much of a document a conversion got, to compare two of them.
+
+    Text comes first: a page holding only pictures or furniture has nothing to read,
+    as when conversions are merged. It still counts for more than a lost page.
+
+    Args:
+        parsed (ParsedDocument): A merged conversion.
+
+    Returns:
+        tuple[int, int]: Pages with text that is part of the document, then pages
+            that are neither blank nor lost. Larger is better.
+    """
+    with_text = sum(
+        any(e.text.strip() and not e.is_parasitic for e in page.elements)
+        for page in parsed.pages
+    )
+    converted = sum(page.status is PageStatus.OK for page in parsed.pages)
+    return with_text, converted
 
 
 def _engine_options(options: ConversionOptions) -> dict[str, str | list[str]]:

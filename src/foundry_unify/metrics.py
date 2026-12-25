@@ -14,6 +14,7 @@ from prometheus_client import CollectorRegistry, Counter, Histogram, generate_la
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import Literal
 
     from foundry_unify.contracts.output import DoclingDOM, SourceTrack
     from foundry_unify.core.errors import ErrorCode
@@ -37,6 +38,12 @@ class Metrics:
             "unify_failures",
             "Requests that wrote nothing",
             ["source_track", "error_code"],
+            registry=self._registry,
+        )
+        self._vlm_fallbacks = Counter(
+            "unify_vlm_fallbacks",
+            "VLM runs after which the standard pipeline was tried",
+            ["reason"],
             registry=self._registry,
         )
         self._pages = Counter(
@@ -104,6 +111,17 @@ class Metrics:
             code (ErrorCode): Why it failed.
         """
         self._failures.labels(source_track, code.value).inc()
+
+    def vlm_fallback(
+        self, reason: ErrorCode | Literal["failed_pages", "no_text"]
+    ) -> None:
+        """Count a VLM run that was not good enough to stand on its own.
+
+        Args:
+            reason (ErrorCode | Literal["failed_pages", "no_text"]): The error of the
+                run, or what its result lacked.
+        """
+        self._vlm_fallbacks.labels(str(reason)).inc()
 
     def render(self) -> bytes:
         """Render every metric in the Prometheus text format.

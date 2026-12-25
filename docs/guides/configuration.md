@@ -56,8 +56,8 @@ allowed environment's bucket, and to replace an existing `DoclingDOM.json`.
 | `FOUNDRY_UNIFY_DOCLING_POLL_INTERVAL_SECONDS` | `2` | Pause between status polls. |
 | `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` | `3` | Tries per exchange on transient failures. See below. |
 | `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` | `67108864` | Largest conversion result. See [Memory](#memory). |
-| `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for documents that ask for a VLM tier. |
-| `FOUNDRY_UNIFY_VLM_PRESET` | unset | VLM model preset; docling-serve's default if unset. |
+| `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for PDF and image files that ask for a VLM tier; other formats run `standard`. A failed VLM run falls back to `standard`. One that loses a page or reads no text also runs `standard`, which is used only if it gets more of the document. Such a request takes the time of both runs. |
+| `FOUNDRY_UNIFY_VLM_PRESET` | unset | VLM model preset. If unset, Unify asks for `default`, which is docling-serve's `DOCLING_SERVE_DEFAULT_VLM_PRESET`. |
 
 docling-serve is told to stop after 90% of the time left for a file. A file it cannot finish in that fails with
 `DOCLING_TIMEOUT` and nothing is written, so that pages cut off by the limit never replace a complete result. Raise

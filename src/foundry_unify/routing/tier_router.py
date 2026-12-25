@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from pathlib import PurePosixPath
+from typing import TYPE_CHECKING, Final
 
 from foundry_unify.contracts.output import (
     ProcessingTier,
@@ -14,6 +15,17 @@ from foundry_unify.contracts.output import (
 if TYPE_CHECKING:
     from foundry_unify.contracts.document import DocumentMetadata
     from foundry_unify.routing.conversion import ConversionPlan
+
+IMAGE_SUFFIXES: Final = frozenset(
+    {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
+)
+"""Suffixes of the raster images that can be converted."""
+# #ASSUME: external resources: docling-serve runs its VLM pipeline for PDF and image
+# input only. Office and web formats keep their own parser whatever is asked for.
+# The format is told by the suffix, so a PDF stored without one runs standard.
+# #VERIFY: recheck when docling-serve is upgraded.
+_VLM_SUFFIXES: Final = IMAGE_SUFFIXES | {".pdf"}
+_VLM_FAILED: Final = "The VLM pipeline failed; the standard tier ran."
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,8 +81,19 @@ def use_vlm(plan: ConversionPlan, preset: str | None) -> ConversionPlan:
         preset (str | None): VLM preset of the deployment.
 
     Returns:
-        ConversionPlan: The same files, converted with the VLM pipeline.
+        ConversionPlan: The same files, converted with the VLM pipeline. When one of
+            them has a format without that pipeline, the standard plan with a warning
+            that says so.
     """
+    # The options of a plan are recorded once for the whole document, so either every
+    # file gets the VLM pipeline or none does.
+    suffixes = {PurePosixPath(unit.source.name).suffix.lower() for unit in plan.units}
+    if not suffixes <= _VLM_SUFFIXES:
+        message = (
+            f"Tier {plan.requested_tier.value} has no VLM pipeline for this file "
+            "format; the standard tier ran."
+        )
+        return _with_fallback(plan, message)
     warnings = tuple(
         w for w in plan.warnings if w.code is not WarningCode.TIER_FALLBACK
     )
@@ -90,19 +113,40 @@ def use_vlm(plan: ConversionPlan, preset: str | None) -> ConversionPlan:
     )
 
 
-def vlm_failed(plan: ConversionPlan) -> ConversionPlan:
-    """Say in a standard plan that the VLM pipeline was tried and failed.
+def vlm_failed(plan: ConversionPlan, message: str = _VLM_FAILED) -> ConversionPlan:
+    """Say in a standard plan why it stands in for the VLM pipeline.
 
     Args:
-        plan (ConversionPlan): The standard plan about to run instead.
+        plan (ConversionPlan): The standard plan whose result is used.
+        message (str): What happened to the VLM run.
 
     Returns:
         ConversionPlan: The plan with the reason for the fallback.
     """
+    return _with_fallback(plan, message)
+
+
+def keep_vlm(plan: ConversionPlan) -> ConversionPlan:
+    """Say in a VLM plan that the standard pipeline could not improve on it.
+
+    Args:
+        plan (ConversionPlan): The VLM plan whose result is used.
+
+    Returns:
+        ConversionPlan: The plan with a warning about the failed standard run.
+    """
+    warning = ProcessingWarning(
+        code=WarningCode.CONVERSION_ERROR,
+        message="The standard pipeline failed; the VLM result was kept as it is.",
+    )
+    return replace(plan, warnings=(*plan.warnings, warning))
+
+
+def _with_fallback(plan: ConversionPlan, message: str) -> ConversionPlan:
+    """Replace a plan's tier warnings with one that gives this reason."""
     warnings = tuple(
         w for w in plan.warnings if w.code is not WarningCode.TIER_FALLBACK
     )
-    message = "The VLM pipeline failed; the standard tier ran."
     return replace(plan, warnings=(*warnings, _fallback(message)))
 
 
