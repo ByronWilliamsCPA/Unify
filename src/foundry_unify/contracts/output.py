@@ -189,11 +189,15 @@ class LayoutElement(OutputModel):
         ),
     )
     parasitic_type: ParasiticType | None = Field(
-        default=None, description="Why the element is furniture."
+        default=None,
+        description="Why the element is parasitic. Null when it is not.",
     )
     heading_path: list[str] = Field(
         default_factory=list,
-        description="Texts of the headings above the element, outermost first.",
+        description=(
+            "Texts of the headings above the element, outermost first. Documents "
+            "only; see audio_fields for a transcript."
+        ),
     )
     continues_from: str | None = Field(
         default=None,

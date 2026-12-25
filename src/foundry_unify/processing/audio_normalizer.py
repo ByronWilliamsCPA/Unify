@@ -26,6 +26,7 @@ from foundry_unify.contracts.output import (
     ElementType,
     LayoutElement,
     PageDOM,
+    ParasiticType,
     ProcessingWarning,
     WarningCode,
 )
@@ -785,6 +786,9 @@ def _element(number: int, draft: _Draft) -> LayoutElement:
         reading_order=number,
         heading_level=draft.heading_level,
         is_parasitic=node is not None and node.is_furniture,
+        parasitic_type=(
+            ParasiticType.OTHER if node is not None and node.is_furniture else None
+        ),
         ocr_engine_provenance=draft.engine,
         confidence=draft.audio.confidence,
         audio_fields=draft.audio,

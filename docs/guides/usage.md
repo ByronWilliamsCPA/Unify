@@ -52,10 +52,13 @@ The format is published as
 [JSON Schema](https://github.com/ByronWilliamsCPA/Unify/blob/main/docs/schemas/doclingdom.schema.json), with an
 example for each track beside it. A consumer should:
 
-- leave out elements with `is_parasitic: true`,
-- treat a page with a low `reading_order_confidence` with care,
+- leave out elements with `is_parasitic: true`; `parasitic_type` says why,
+- treat a page with a low `reading_order_confidence` with care, and do not read null as a high one: it means the order
+  was not measured,
 - use `heading_path` for context, `continues_from` to join a paragraph cut by a page break, and `linked_to` to
-  keep a caption with its table or picture.
+  keep a caption with its table or picture. The three are filled for documents; a transcript's context is in
+  `audio_fields`,
+- accept unknown fields, warning codes and parasitic types, which a later minor version may add.
 
 ## Ask for the status
 

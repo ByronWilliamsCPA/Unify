@@ -1,7 +1,6 @@
 {
   "$defs": {
     "AudioFields": {
-      "additionalProperties": false,
       "description": "Timing and speaker data, present only on the audio track.",
       "properties": {
         "start_ms": {
@@ -103,7 +102,6 @@
       "type": "object"
     },
     "BoundingBox": {
-      "additionalProperties": false,
       "description": "Element position in PDF points, measured from the page's top-left corner.",
       "properties": {
         "left": {
@@ -133,7 +131,6 @@
       "type": "object"
     },
     "DocumentQuality": {
-      "additionalProperties": false,
       "description": "Upstream quality signals, carried so Chunk can score trust from one file.\n\nPrepare-Doc's two degradation scales disagree about which end is good, so\n``degradation_score`` is passed through for inspection and never routed on.",
       "properties": {
         "pre_ocr_risk": {
@@ -232,7 +229,6 @@
       "type": "string"
     },
     "LayoutElement": {
-      "additionalProperties": false,
       "description": "One element on a page.",
       "properties": {
         "element_id": {
@@ -307,10 +303,10 @@
             }
           ],
           "default": null,
-          "description": "Why the element is furniture."
+          "description": "Why the element is parasitic. Null when it is not."
         },
         "heading_path": {
-          "description": "Texts of the headings above the element, outermost first.",
+          "description": "Texts of the headings above the element, outermost first. Documents only; see audio_fields for a transcript.",
           "items": {
             "type": "string"
           },
@@ -416,7 +412,6 @@
       "type": "object"
     },
     "PageDOM": {
-      "additionalProperties": false,
       "description": "One page. A failed page stays in the list so page numbers remain true.",
       "properties": {
         "page_number": {
@@ -538,23 +533,11 @@
       "type": "string"
     },
     "ParasiticType": {
-      "description": "Why an element is no part of what the document says.",
-      "enum": [
-        "page_header",
-        "page_footer",
-        "page_number",
-        "watermark",
-        "stamp",
-        "signature",
-        "comment",
-        "hidden",
-        "other_furniture"
-      ],
+      "description": "Why an element is no part of what the document says. Known values: page_header, page_footer, page_number, watermark, stamp, signature, comment, hidden, other_furniture. Readers accept others.",
       "title": "ParasiticType",
       "type": "string"
     },
     "ProcessingMetadata": {
-      "additionalProperties": false,
       "description": "How the DOM was produced.",
       "properties": {
         "processing_tier": {
@@ -667,7 +650,6 @@
       "type": "string"
     },
     "ProcessingWarning": {
-      "additionalProperties": false,
       "description": "A non-fatal condition found while building the DOM.",
       "properties": {
         "code": {
@@ -711,7 +693,6 @@
       "type": "object"
     },
     "SourceInfo": {
-      "additionalProperties": false,
       "description": "Where the content came from.",
       "properties": {
         "file_name": {
@@ -755,7 +736,6 @@
       "type": "object"
     },
     "TableCell": {
-      "additionalProperties": false,
       "description": "One logical table cell, listed once even when it spans rows or columns.",
       "properties": {
         "row": {
@@ -799,7 +779,6 @@
       "type": "object"
     },
     "TableStructure": {
-      "additionalProperties": false,
       "description": "Recovered table grid. The element's ``text`` holds a Markdown rendering.",
       "properties": {
         "num_rows": {
@@ -828,30 +807,11 @@
       "type": "object"
     },
     "WarningCode": {
-      "description": "Conditions a consumer may want to act on without failing the document.",
-      "enum": [
-        "AUDIO_QUALITY_LOW",
-        "AUDIO_QUALITY_UNKNOWN",
-        "BLANK_ELEMENTS_DROPPED",
-        "CONVERSION_ERROR",
-        "DOCUMENT_ID_MISMATCH",
-        "LOW_READING_ORDER_CONFIDENCE",
-        "PAGE_COUNT_MISMATCH",
-        "PAGE_FAILED",
-        "PAGE_IMAGES_INCOMPLETE",
-        "PAGE_TEXT_REDUCED",
-        "READING_ORDER_UNRELIABLE",
-        "ROUTING_PARAM_NOT_APPLIED",
-        "TABLE_MAY_BE_TEXT_COLUMNS",
-        "TIER_FALLBACK",
-        "TIMING_MISSING",
-        "UNKNOWN_ELEMENT_TYPE"
-      ],
+      "description": "Conditions a consumer may want to act on without failing the document. Known values: AUDIO_QUALITY_LOW, AUDIO_QUALITY_UNKNOWN, BLANK_ELEMENTS_DROPPED, CONVERSION_ERROR, DOCUMENT_ID_MISMATCH, LOW_READING_ORDER_CONFIDENCE, PAGE_COUNT_MISMATCH, PAGE_FAILED, PAGE_IMAGES_INCOMPLETE, PAGE_TEXT_REDUCED, READING_ORDER_UNRELIABLE, ROUTING_PARAM_NOT_APPLIED, TABLE_MAY_BE_TEXT_COLUMNS, TIER_FALLBACK, TIMING_MISSING, UNKNOWN_ELEMENT_TYPE. Readers accept others.",
       "title": "WarningCode",
       "type": "string"
     }
   },
-  "additionalProperties": false,
   "description": "The document written to ``03-docling-dom/DoclingDOM.json``.",
   "properties": {
     "schema_version": {

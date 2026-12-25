@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `DoclingDOM.json` schema 1.1.0, published as JSON Schema with an example for each track. Files of 1.0.0 stay
   valid.
-- Reading order checked against the page geometry, with a confidence for every page. It replaces docling's order for
+- Reading order checked against the page geometry, with a confidence where element positions allow. It replaces docling's order for
   right-to-left documents and on pages where columns were read as a table.
 - Headers, footers and page numbers that repeat across pages are flagged, with `parasitic_type`. Watermark, stamp
   and signature boxes from Prepare-Doc are used when present.

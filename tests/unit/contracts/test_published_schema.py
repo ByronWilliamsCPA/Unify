@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,15 @@ def test_each_example_is_a_current_dom(name: str):
 
     assert dom.schema_version == SCHEMA_VERSION
     assert dom.pages
+
+
+def test_the_published_schema_takes_what_a_later_minor_version_adds():
+    schema = json.loads(TARGET.read_text(encoding="utf-8"))
+
+    assert '"additionalProperties": false' not in TARGET.read_text(encoding="utf-8")
+    for name in ("ParasiticType", "WarningCode"):
+        assert "enum" not in schema["$defs"][name]
+        assert "Known values: " in schema["$defs"][name]["description"]
 
 
 def test_a_dom_written_by_schema_1_0_0_is_still_read():

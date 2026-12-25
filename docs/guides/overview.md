@@ -15,7 +15,7 @@ OCR orchestration and layout analysis service for the Foundry RAG pipeline
 
 - One output shape for scanned, born-digital and spoken sources
 - Page status and warnings, so a lost page is visible downstream
-- A reading-order check with a confidence for every page
+- A reading-order check, with a confidence for pages whose elements have positions
 - Headers, footers and page numbers flagged; headings and page breaks recorded
 - Google Cloud Storage and local directory backends
 - API key, required with cloud storage, and an allow-list of environments
