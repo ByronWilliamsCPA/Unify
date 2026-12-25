@@ -1,0 +1,886 @@
+{
+ "document": {
+  "filename": "book.xlsx",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "book",
+   "origin": {
+    "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "binary_hash": 11861918663572509561,
+    "filename": "book.xlsx",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/groups/0"
+     },
+     {
+      "$ref": "#/groups/1"
+     },
+     {
+      "$ref": "#/groups/2"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [
+    {
+     "self_ref": "#/groups/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/tables/0"
+      },
+      {
+       "$ref": "#/texts/1"
+      },
+      {
+       "$ref": "#/pictures/0"
+      }
+     ],
+     "content_layer": "body",
+     "meta": null,
+     "name": "Sales",
+     "label": "sheet"
+    },
+    {
+     "self_ref": "#/groups/1",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/0"
+      }
+     ],
+     "content_layer": "notes",
+     "meta": null,
+     "name": "comment-Sales-A2",
+     "label": "comment_section"
+    },
+    {
+     "self_ref": "#/groups/2",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/tables/1"
+      }
+     ],
+     "content_layer": "invisible",
+     "meta": null,
+     "name": "Hidden",
+     "label": "sheet"
+    }
+   ],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/groups/1"
+     },
+     "children": [],
+     "content_layer": "notes",
+     "meta": null,
+     "label": "text",
+     "prov": [],
+     "orig": "[author: R]: Cell remark, internal.",
+     "text": "[author: R]: Cell remark, internal.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "caption",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 0.0,
+        "t": 5.0,
+        "r": 1.0,
+        "b": 6.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        10
+       ]
+      }
+     ],
+     "orig": "Units sold",
+     "text": "Units sold",
+     "formatting": null,
+     "hyperlink": null
+    }
+   ],
+   "pictures": [
+    {
+     "self_ref": "#/pictures/0",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": {
+      "summary": null,
+      "language": null,
+      "entities": null,
+      "keywords": null,
+      "topics": null,
+      "description": null,
+      "classification": {
+       "predictions": [
+        {
+         "confidence": null,
+         "created_by": null,
+         "class_name": "bar_chart"
+        }
+       ]
+      },
+      "molecule": null,
+      "tabular_chart": {
+       "confidence": null,
+       "created_by": null,
+       "title": null,
+       "chart_data": {
+        "table_cells": [
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "Q1",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 0,
+          "end_row_offset_idx": 1,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "Q2",
+          "column_header": true,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "East",
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "19.2",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 1,
+          "end_row_offset_idx": 2,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "22.3",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 0,
+          "end_col_offset_idx": 1,
+          "text": "West",
+          "column_header": false,
+          "row_header": true,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 1,
+          "end_col_offset_idx": 2,
+          "text": "21.4",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         },
+         {
+          "bbox": null,
+          "row_span": 1,
+          "col_span": 1,
+          "start_row_offset_idx": 2,
+          "end_row_offset_idx": 3,
+          "start_col_offset_idx": 2,
+          "end_col_offset_idx": 3,
+          "text": "28.6",
+          "column_header": false,
+          "row_header": false,
+          "row_section": false,
+          "fillable": false
+         }
+        ],
+        "num_rows": 3,
+        "num_cols": 3,
+        "orientation": "rot_0",
+        "grid": [
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "Q1",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 0,
+           "end_row_offset_idx": 1,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "Q2",
+           "column_header": true,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ],
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "East",
+           "column_header": false,
+           "row_header": true,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "19.2",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 1,
+           "end_row_offset_idx": 2,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "22.3",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ],
+         [
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 0,
+           "end_col_offset_idx": 1,
+           "text": "West",
+           "column_header": false,
+           "row_header": true,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 1,
+           "end_col_offset_idx": 2,
+           "text": "21.4",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          },
+          {
+           "bbox": null,
+           "row_span": 1,
+           "col_span": 1,
+           "start_row_offset_idx": 2,
+           "end_row_offset_idx": 3,
+           "start_col_offset_idx": 2,
+           "end_col_offset_idx": 3,
+           "text": "28.6",
+           "column_header": false,
+           "row_header": false,
+           "row_section": false,
+           "fillable": false
+          }
+         ]
+        ]
+       }
+      },
+      "code": null
+     },
+     "label": "picture",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 0.0,
+        "t": 5.0,
+        "r": 1.0,
+        "b": 6.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [
+      {
+       "$ref": "#/texts/1"
+      }
+     ],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "annotations": []
+    }
+   ],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 0.0,
+        "t": 0.0,
+        "r": 3.0,
+        "b": 3.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "comments": [
+      {
+       "$ref": "#/texts/0",
+       "range": null
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Region",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "Q1",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "Q2",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "East",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "19.2",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "22.3",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 2,
+        "end_row_offset_idx": 3,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "West",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 2,
+        "end_row_offset_idx": 3,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "21.4",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 2,
+        "end_row_offset_idx": 3,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "28.6",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       }
+      ],
+      "num_rows": 3,
+      "num_cols": 3,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Region",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "Q1",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "Q2",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "East",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "19.2",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "22.3",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 2,
+         "end_row_offset_idx": 3,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "West",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 2,
+         "end_row_offset_idx": 3,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "21.4",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 2,
+         "end_row_offset_idx": 3,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "28.6",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    },
+    {
+     "self_ref": "#/tables/1",
+     "parent": {
+      "$ref": "#/groups/2"
+     },
+     "children": [],
+     "content_layer": "invisible",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 0.0,
+        "t": 0.0,
+        "r": 1.0,
+        "b": 1.0,
+        "coord_origin": "TOPLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": null,
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "secret",
+        "column_header": true,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       }
+      ],
+      "num_rows": 1,
+      "num_cols": 1,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": null,
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "secret",
+         "column_header": true,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 3.0,
+      "height": 6.0
+     },
+     "image": null,
+     "page_no": 1
+    },
+    "2": {
+     "size": {
+      "width": 1.0,
+      "height": 1.0
+     },
+     "image": null,
+     "page_no": 2
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 0.023564643999634427,
+ "confidence": {
+  "parse_score": null,
+  "layout_score": null,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": null,
+  "low_score": null,
+  "mean_grade": "unspecified",
+  "low_grade": "unspecified",
+  "pages": {}
+ }
+}

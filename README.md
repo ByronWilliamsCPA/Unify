@@ -36,184 +36,115 @@ This repository is **Unify**, stage 3 of the Foundry pipeline. The Python packag
 
 ## Overview
 
-Unify (package `foundry_unify`) is, for now, the foundation library for an OCR orchestration and layout
-analysis service that will sit in front of the Foundry RAG pipeline. The OCR
-orchestration logic is still on the roadmap; what currently ships in
-`src/foundry_unify/` is the production scaffolding the orchestrator will be
-built on top of:
+Unify (package `foundry_unify`) is stage 3 of the Foundry RAG pipeline: an HTTP service that turns what
+Prepare-Doc or Prepare-Audio wrote for a trace into one `DoclingDOM.json` that Chunk reads.
 
-- **FastAPI security middleware** (`foundry_unify.middleware.security`) —
-  OWASP-aligned security headers, in-memory rate limiting with burst control,
-  CORS, trusted-host, and an SSRF prevention middleware that blocks private
-  IPs, cloud metadata endpoints, and dangerous URL schemes.
-- **Request correlation middleware** (`foundry_unify.middleware.correlation`) —
-  propagates `X-Correlation-ID` / `X-Request-ID` / `X-Trace-ID` / `X-Span-ID`
-  via `contextvars`, with a structlog processor to add the IDs to every log
-  record.
-- **Structured logging** (`foundry_unify.utils.logging`) — structlog setup with
-  rich console output for development and JSON output for production, plus a
-  `log_performance` helper.
-- **Pydantic Settings** (`foundry_unify.core.config`) — environment-driven
-  configuration loaded from `FOUNDRY_UNIFY_*` variables.
-- **Centralised exception hierarchy** (`foundry_unify.core.exceptions`) —
-  typed errors (`ValidationError`, `AuthenticationError`, `APIError`, etc.)
-  with `to_dict()` for safe JSON responses.
-- **Kubernetes health endpoints** (`foundry_unify.api.health`) — `/health/live`,
-  `/health/ready`, `/health/startup` FastAPI router ready to mount.
+- **Documents** are converted by a separate [docling-serve](https://github.com/docling-project/docling-serve)
+  instance. Unify picks the files to convert, maps Prepare-Doc's routing parameters, merges the results and
+  records which pages failed.
+- **Audio** transcripts are reordered into speaker turns in time order, with timing and speaker on every
+  element. No conversion service is called.
+
+Status and plans are in the [project plan](docs/planning/PROJECT-PLAN.md). The reading-order check, header and
+footer detection by repetition, VLM tiers and specialist OCR engines are not built yet.
+
+> The upstream services do not yet write everything their contracts describe. Unify accepts what Prepare-Doc
+> writes today. No producer writes `TranscriptMetadata.json` yet, so the audio track is tested on fixtures only.
 
 ## Where this fits in the Foundry pipeline
 
-**Unify** is stage 3. It takes Prepare-Doc's `DocumentMetadata.json` and corrected pages (or Prepare-Audio's `TranscriptMetadata.json`), runs OCR through docling-serve for documents, and writes one `DoclingDOM.json` for Chunk. Specialist OCR engines come later.
-
-The pipeline runs Ingest, then Prepare-Doc or Prepare-Audio, then Unify, then Chunk, and ends at chunks. Embedding,
-vector storage, and search belong to the application that consumes the chunks, not to the pipeline. See
-[Pipeline Level 0 architecture](docs/architecture/pipeline-level-0.md) for the full picture and the
-[Level 1 architecture](docs/architecture/diagrams/level-1/index.md) for Unify's planned design and build status.
-
-## Features
-
-Built (in `src/foundry_unify/`):
-
-- **Security middleware**: OWASP-style headers for FastAPI
-- **Correlation middleware**: request and trace ID propagation
-- **Structured logging**: structlog with correlation IDs
-- **Exception hierarchy**: centralised, context-carrying exceptions
-
-Specified, not yet built:
-
-- **OCR orchestration** through docling-serve
-- **DoclingDOM.json output** for the Chunk stage
-
-See the [Level 1 architecture](docs/architecture/diagrams/level-1/index.md) for design and build status.
+The pipeline runs Ingest, then Prepare-Doc or Prepare-Audio, then Unify, then Chunk, and ends at chunks.
+Embedding, vector storage and search belong to the application that consumes the chunks. See the
+[Level 0](docs/architecture/pipeline-level-0.md) and [Level 1](docs/architecture/diagrams/level-1/index.md)
+architecture pages.
 
 ## Quick Start
 
 ### Prerequisites
 
-- Python 3.10 to 3.14 (`requires-python = ">=3.10,<3.15"`; tested with 3.12)
-- [UV](https://docs.astral.sh/uv/) for dependency management
+- Python 3.11 or newer (`requires-python = ">=3.11,<3.16"`)
+- [UV](https://docs.astral.sh/uv/)
+- Docker, for the compose setup
 
-**Install UV**:
+### Run with Docker Compose
+
+This starts Unify on the local storage backend next to a pinned docling-serve:
 
 ```bash
-# macOS and Linux
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-# Or with pip/pipx
-pip install uv
-# or
-pipx install uv
+docker compose up -d --build
+curl http://127.0.0.1:8000/health/ready
 ```
 
-### Installation
+The header of [docker-compose.yml](docker-compose.yml) shows how to copy upstream artifacts into the storage
+volume.
 
-Foundry Unify is not yet published to PyPI. Install from source:
-
-```bash
-# Using uv (recommended)
-uv add git+https://github.com/ByronWilliamsCPA/Unify.git
-# or, for the FastAPI middleware stack:
-uv add "foundry-unify[api] @ git+https://github.com/ByronWilliamsCPA/Unify.git"
-
-# Using pip
-pip install git+https://github.com/ByronWilliamsCPA/Unify.git
-pip install "foundry-unify[api] @ git+https://github.com/ByronWilliamsCPA/Unify.git"
-```
-
-For local development, clone the repository and install all extras:
+### Run from source
 
 ```bash
-git clone https://github.com/ByronWilliamsCPA/Unify.git
-cd Unify
-
-# Install dependencies (includes dev tools - REQUIRED for development)
 uv sync --all-extras
-
-# Setup pre-commit hooks (required)
-uv run pre-commit install
+mkdir -p var/storage
+FOUNDRY_UNIFY_STORAGE_BACKEND=local uv run uvicorn foundry_unify.main:app --port 8000
 ```
 
-### Basic Usage
+Documents also need docling-serve at `FOUNDRY_UNIFY_DOCLING_SERVE_URL` (default `http://localhost:5001`).
 
-Wire the middleware, logging, and health endpoints into a FastAPI app
-(requires the `[api]` extra):
+### API
 
-```python
-from fastapi import FastAPI
+| Route | Purpose |
+|-------|---------|
+| `POST /v1/process` | Process one trace and wait for the result. |
+| `GET /v1/status/{trace_id}?env=dev` | `processing`, `completed` or `failed`. |
+| `GET /health`, `GET /health/live` | Liveness: answers from the process alone. |
+| `GET /health/ready` | Storage and docling-serve: `ok`, `degraded` or `unavailable`. |
 
-from foundry_unify.api.health import router as health_router
-from foundry_unify.core.config import settings
-from foundry_unify.middleware import (
-    CorrelationMiddleware,
-    add_security_middleware,
-)
-from foundry_unify.utils.logging import get_logger, setup_logging
-
-# Configure structured logging (JSON in production, rich console in dev).
-setup_logging(
-    level=settings.log_level,
-    json_logs=settings.json_logs,
-    include_timestamp=settings.include_timestamp,
-    include_correlation=True,
-)
-logger = get_logger(__name__)
-
-app = FastAPI(title="foundry-unify")
-
-# Correlation must be added first so subsequent middleware can log with IDs.
-app.add_middleware(CorrelationMiddleware)
-
-# Security headers, CORS, rate limiting, SSRF prevention.
-add_security_middleware(
-    app,
-    enable_https_redirect=False,         # Set True behind TLS-terminating proxies.
-    enable_rate_limiting=True,
-    enable_ssrf_prevention=True,
-    allowed_origins=["https://example.com"],
-    allowed_hosts=["api.example.com"],
-    rate_limit_rpm=100,
-)
-
-# Kubernetes probes at /health/live, /health/ready, /health/startup.
-app.include_router(health_router)
-
-
-@app.get("/")
-async def root() -> dict[str, str]:
-    logger.info("root_called")
-    return {"status": "ok"}
+```bash
+curl -X POST http://127.0.0.1:8000/v1/process \
+  -H 'Content-Type: application/json' \
+  -H "X-API-Key: $FOUNDRY_UNIFY_API_KEY" \
+  -d '{"trace_id": "trace-001", "document_id": "doc_001", "source_track": "document", "env": "dev"}'
 ```
 
-Raise typed exceptions from the centralised hierarchy:
+```json
+{
+  "trace_id": "trace-001",
+  "document_id": "doc_001",
+  "output_path": "gs://rag-pipeline-dev/trace-001/03-docling-dom/DoclingDOM.json",
+  "processing_tier": "standard",
+  "processing_status": "complete"
+}
+```
 
-```python
-from foundry_unify.core.exceptions import ValidationError
+Errors have one shape: `{error_code, trace_id, message, retryable, correlation_id}`. The codes and their HTTP
+statuses are listed in [core/errors.py](src/foundry_unify/core/errors.py).
 
-raise ValidationError(
-    "Invalid email format",
-    field="email",
-    value="not-an-email",
-)
-# ValidationError.to_dict() -> JSON-serialisable error payload.
+### Storage layout
+
+```text
+{bucket}/{trace_id}/
+  00-source/         original upload
+  01-preprocessed/   DocumentMetadata.json and corrected page images (document track)
+  02-transcribed/    TranscriptMetadata.json (audio track)
+  03-docling-dom/    DoclingDOM.json (written by Unify)
 ```
 
 ### Configuration
 
-Settings load from environment variables with the `FOUNDRY_UNIFY_` prefix
-(see `src/foundry_unify/core/config.py`). All variables are optional.
+Settings come from environment variables with the `FOUNDRY_UNIFY_` prefix, or a `.env` file.
+[.env.example](.env.example) lists them all. The ones most deployments set:
 
-| Variable | Type | Default | Description |
-|----------|------|---------|-------------|
-| `FOUNDRY_UNIFY_LOG_LEVEL` | `DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL` | `INFO` | Application log level. |
-| `FOUNDRY_UNIFY_JSON_LOGS` | bool | `false` | Emit JSON logs (production) instead of rich console output. |
-| `FOUNDRY_UNIFY_INCLUDE_TIMESTAMP` | bool | `true` | Include ISO-8601 timestamps in log records. |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FOUNDRY_UNIFY_API_KEY` | unset | When set, `/v1` requires it in `X-API-Key`. Set it in every shared environment; with the `gcs` backend the service does not start without it. |
+| `FOUNDRY_UNIFY_ALLOW_UNAUTHENTICATED` | `false` | `true` starts the `gcs` backend without a key. |
+| `FOUNDRY_UNIFY_ALLOWED_ENVIRONMENTS` | `dev,staging,prod` | Environments this deployment may read and write. |
+| `FOUNDRY_UNIFY_STORAGE_BACKEND` | `gcs` | `gcs` or `local`. |
+| `FOUNDRY_UNIFY_GCS_BUCKET_TEMPLATE` | `rag-pipeline-{env}` | Bucket name. |
+| `FOUNDRY_UNIFY_DOCLING_SERVE_URL` | `http://localhost:5001` | docling-serve base URL. |
+| `FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` | `300` | Time limit for one converted file. |
+| `FOUNDRY_UNIFY_MAX_CONCURRENT_DOCUMENTS` | `2` | More requests get 503 with `Retry-After`. |
+| `FOUNDRY_UNIFY_LOG_LEVEL` | `INFO` | Log level. |
 
-`Settings` is a `pydantic_settings.BaseSettings` subclass and also reads from
-a `.env` file when one is present. Extra unrecognised variables are ignored
-(`extra="ignore"`).
+Run one replica: the job registry that answers `processing` and `failed` is held in memory.
 
 ## Supply Chain Security
 
@@ -576,28 +507,26 @@ qlty check --plugin osv_scanner
 
 ```text
 Unify/
-├── src/foundry_unify/     # Main package
-│   ├── api/                              # Health router (not mounted)
-│   ├── core/                             # Config and exceptions
-│   ├── middleware/                       # Security and correlation
-│   └── utils/                            # Logging (financial.py is a placeholder)
-├── tests/                                # Test suite
-│   ├── unit/                             # Unit tests
-│   └── integration/                      # Integration tests
-├── docs/                                 # Documentation
-│   ├── ADRs/                             # Architecture Decision Records
-│   ├── planning/                         # Project planning docs
-│   └── guides/                           # User guides
-├── pyproject.toml                        # Dependencies & tool config
-├── README.md                             # This file
-├── CONTRIBUTING.md                       # Contribution guidelines
-└── LICENSE                               # License
+├── src/foundry_unify/
+│   ├── api/            # /v1 routes, health, error bodies, API key
+│   ├── adapters/       # Storage (GCS, local) and the docling-serve client
+│   ├── contracts/      # Input models and the DoclingDOM schema
+│   ├── processing/     # docling output and transcripts to DoclingDOM
+│   ├── routing/        # Which files to convert, with which options
+│   ├── middleware/     # Correlation id, security headers, body limit
+│   ├── core/           # Settings, error codes, exceptions
+│   ├── service.py      # One document end to end
+│   └── app.py          # Application factory (main.py is the ASGI entry)
+├── tests/              # Unit and integration tests with recorded fixtures
+├── docs/               # Documentation and planning
+├── Dockerfile
+└── docker-compose.yml
 ```
 
 ## Documentation
 
 - **[CONTRIBUTING.md](CONTRIBUTING.md)**: How to contribute to the project
-- **[docs/ADRs/README.md](docs/ADRs/README.md)**: Architecture Decision Records documentation
+- **[docs/planning/adr/README.md](docs/planning/adr/README.md)**: Architecture Decision Records
 - **[docs/planning/project-plan-template.md](docs/planning/project-plan-template.md)**: Project planning guide
 
 ### Writing Documentation
@@ -605,7 +534,7 @@ Unify/
 - Use Markdown for all documentation
 - Include code examples for clarity
 - Update README.md when adding major features
-- Maintain architecture documentation (see [docs/ADRs/](docs/ADRs/))
+- Record architecture decisions in [docs/planning/adr/](docs/planning/adr/README.md)
 
 ## Testing
 

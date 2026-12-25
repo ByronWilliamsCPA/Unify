@@ -1,0 +1,389 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 7.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 35.16261144174844,
+    "silence_ratio": 0.16399286987522282,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.30078125,
+    "rms_level_db": -18.20255171089413,
+    "duration_seconds": 7.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.9385026737967914,
+    "quality_level": "excellent",
+    "warnings": [],
+    "speech_ratio": 0.836
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.9375,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "full_text": "First point.     Second point. Untimed remark. Closing point.",
+    "utterances": [
+      {
+        "start_ms": 0,
+        "end_ms": 1500,
+        "text": "First point.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.95
+      },
+      {
+        "start_ms": 1600,
+        "end_ms": 2400,
+        "text": "   ",
+        "speaker_id": "speaker_1",
+        "confidence": 0.4
+      },
+      {
+        "start_ms": 2600,
+        "end_ms": 3900,
+        "text": "Second point.",
+        "speaker_id": "speaker_1",
+        "confidence": 0.93
+      },
+      {
+        "start_ms": 4000,
+        "end_ms": 5000,
+        "text": "Untimed remark.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.9
+      },
+      {
+        "start_ms": 5200,
+        "end_ms": 6400,
+        "text": "Closing point.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.97
+      }
+    ]
+  },
+  "speakers": [
+    {
+      "id": "speaker_0",
+      "label": "Speaker 1",
+      "speaking_time_seconds": 3.7
+    },
+    {
+      "id": "speaker_1",
+      "label": "Speaker 2",
+      "speaking_time_seconds": 2.1
+    }
+  ],
+  "docling_document": {
+    "schema_name": "DoclingDocument",
+    "version": "1.10.0",
+    "name": "audio_transcript",
+    "furniture": {
+      "self_ref": "#/furniture",
+      "children": [],
+      "content_layer": "furniture",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "body": {
+      "self_ref": "#/body",
+      "children": [
+        {
+          "$ref": "#/texts/0"
+        },
+        {
+          "$ref": "#/texts/4"
+        },
+        {
+          "$ref": "#/texts/7"
+        },
+        {
+          "$ref": "#/texts/8"
+        },
+        {
+          "$ref": "#/texts/10"
+        },
+        {
+          "$ref": "#/texts/11"
+        }
+      ],
+      "content_layer": "body",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "groups": [],
+    "texts": [
+      {
+        "self_ref": "#/texts/0",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          },
+          {
+            "$ref": "#/texts/3"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 0,
+          "audio__duration_ms": 3700,
+          "audio__utterance_count": 3
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 1",
+        "text": "Speaker 1",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/1",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "0d1f741e-fe80-470d-bb53-9d755d4b9fc8",
+          "audio__start_ms": 0,
+          "audio__end_ms": 1500,
+          "audio__confidence": 0.95,
+          "audio__playback_url": "#t=0,1.5",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "First point.",
+        "text": "First point."
+      },
+      {
+        "self_ref": "#/texts/2",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "3b15400b-a503-4f08-9c0d-11634dd997a2",
+          "audio__confidence": 0.9,
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Untimed remark.",
+        "text": "Untimed remark."
+      },
+      {
+        "self_ref": "#/texts/3",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "97caf79e-f0ae-4cc1-b302-8987da487a5b",
+          "audio__start_ms": 5200,
+          "audio__end_ms": 6400,
+          "audio__confidence": 0.97,
+          "audio__playback_url": "#t=5.2,6.4",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Closing point.",
+        "text": "Closing point."
+      },
+      {
+        "self_ref": "#/texts/4",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/5"
+          },
+          {
+            "$ref": "#/texts/6"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 1,
+          "audio__duration_ms": 2099,
+          "audio__utterance_count": 2
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 2",
+        "text": "Speaker 2",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/5",
+        "parent": {
+          "$ref": "#/texts/4"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "227d0402-08f9-40eb-8a16-e4d222a1dd27",
+          "audio__start_ms": 1600,
+          "audio__end_ms": 2400,
+          "audio__confidence": 0.4,
+          "audio__playback_url": "#t=1.6,2.4",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "   ",
+        "text": "   "
+      },
+      {
+        "self_ref": "#/texts/6",
+        "parent": {
+          "$ref": "#/texts/4"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "98dccdac-a90d-4b5b-9630-76b41b3d0280",
+          "audio__start_ms": 2600,
+          "audio__end_ms": 3900,
+          "audio__confidence": 0.93,
+          "audio__playback_url": "#t=2.6,3.9",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Second point.",
+        "text": "Second point."
+      },
+      {
+        "self_ref": "#/texts/7",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Speaker 3",
+        "label": "section_header",
+        "text": "Speaker 3",
+        "level": 1,
+        "meta": {
+          "audio__speaker_id": 2,
+          "audio__duration_ms": 0,
+          "audio__utterance_count": 0
+        }
+      },
+      {
+        "self_ref": "#/texts/8",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/9"
+          }
+        ],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Unknown Speaker",
+        "label": "section_header",
+        "text": "Unknown Speaker",
+        "level": 1,
+        "meta": {
+          "audio__speaker_id": "unknown",
+          "audio__utterance_count": 1
+        }
+      },
+      {
+        "self_ref": "#/texts/9",
+        "parent": {
+          "$ref": "#/texts/8"
+        },
+        "children": [],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Unattributed aside.",
+        "label": "paragraph",
+        "text": "Unattributed aside.",
+        "meta": {
+          "audio__start_ms": 2450,
+          "audio__end_ms": 2550,
+          "audio__confidence": 0.5,
+          "audio__speaker_id": "unknown",
+          "audio__playback_url": "#t=2.45,2.55"
+        }
+      },
+      {
+        "self_ref": "#/texts/10",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Item with a label Unify does not know.",
+        "label": "future_label",
+        "text": "Item with a label Unify does not know.",
+        "meta": {}
+      },
+      {
+        "self_ref": "#/texts/11",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/12"
+          }
+        ],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Summary",
+        "label": "section_header",
+        "text": "Summary",
+        "level": 1,
+        "meta": {
+          "is_summary": true
+        }
+      },
+      {
+        "self_ref": "#/texts/12",
+        "parent": {
+          "$ref": "#/texts/11"
+        },
+        "children": [],
+        "content_layer": "body",
+        "prov": [],
+        "orig": "Contract-style summary held in the DOM.",
+        "label": "paragraph",
+        "text": "Contract-style summary held in the DOM.",
+        "meta": {}
+      }
+    ],
+    "pictures": [],
+    "tables": [],
+    "key_value_items": [],
+    "form_items": [],
+    "pages": {},
+    "_audio_processor": {
+      "speaker_count": 2,
+      "utterance_count": 5,
+      "total_duration_ms": 0
+    }
+  }
+}

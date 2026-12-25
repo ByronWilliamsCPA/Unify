@@ -11,20 +11,50 @@ tags:
 
 Complete API documentation for Foundry Unify.
 
-> Status: only the scaffolding modules below are documented. The OCR orchestration API is specified, not built.
+The HTTP routes are described in the [usage guide](guides/usage.md). A running service also serves its OpenAPI
+schema at `/openapi.json` and an interactive page at `/docs`.
 
-## Core Module
+## Service
 
-::: foundry_unify.core.config
+::: foundry_unify.app
     options:
       show_root_heading: true
       members_order: source
 
-## Utils Module
+::: foundry_unify.service
+    options:
+      show_root_heading: true
+      members_order: source
 
-### Logging
+## Output schema
 
-::: foundry_unify.utils.logging
+::: foundry_unify.contracts.output
+    options:
+      show_root_heading: true
+      members_order: source
+
+## Input models
+
+::: foundry_unify.contracts.document
+    options:
+      show_root_heading: true
+      members_order: source
+
+::: foundry_unify.contracts.audio
+    options:
+      show_root_heading: true
+      members_order: source
+
+## Errors
+
+::: foundry_unify.core.errors
+    options:
+      show_root_heading: true
+      members_order: source
+
+## Settings
+
+::: foundry_unify.core.config
     options:
       show_root_heading: true
       members_order: source

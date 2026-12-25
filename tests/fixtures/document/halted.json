@@ -1,0 +1,30 @@
+{
+  "_provenance": {
+    "base": "HAND-BUILT in full. No upstream code emits a halted record and the upstream model rejects this document. Sources: prepare-doc-primary-workflow-detailed.puml:58-60 and foundry-unify-team-handoff.md:290",
+    "hand_added": [
+      "*"
+    ],
+    "shape": "num_pages 0 and pages [] are assumptions"
+  },
+  "schema_version": "2.0.0",
+  "document_id": "locked-contract",
+  "trace_id": "550e8400-e29b-41d4-a716-446655440000",
+  "source_track": "document",
+  "file_name": "locked-contract.pdf",
+  "source_mime": "application/pdf",
+  "document_type": "pdf",
+  "document_class": "encrypted",
+  "file_format": "pdf",
+  "num_pages": 0,
+  "pdf_type": "image_only",
+  "processing_status": "halted",
+  "failure_reason": "encryption_locked",
+  "routing_decision": "manual_review",
+  "errors": [],
+  "processing_version": {
+    "pipeline_version": "1.0.0",
+    "thresholds": {},
+    "timestamp": "2026-05-05T12:00:00"
+  },
+  "pages": []
+}

@@ -20,12 +20,20 @@ status.
 
 ## Summary
 
-Unify (package `foundry_unify`) is designed as a layered, Protocol-based service. It takes Prepare-Doc's
-`DocumentMetadata.json` and corrected pages, or Prepare-Audio's `TranscriptMetadata.json`, runs OCR through
-docling-serve for documents, and writes one `DoclingDOM.json` for Chunk. The approved design is the
-[Foundry Unify design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md). Today `src/foundry_unify/` contains only template infrastructure: `core/`
-(settings, exceptions), `middleware/` (security, correlation), `api/health.py` (not mounted), and `utils/` (logging).
-The OCR orchestration layers are not built.
+Unify (package `foundry_unify`) is a layered service. It reads Prepare-Doc's `DocumentMetadata.json` or
+Prepare-Audio's `TranscriptMetadata.json`, converts documents through docling-serve, and writes one
+`DoclingDOM.json` for Chunk. The approved design is the
+[Foundry Unify design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md);
+the places where this project departs from it are listed in the [project plan](../planning/PROJECT-PLAN.md).
+
+| Package | Responsibility |
+| --- | --- |
+| `contracts/` | Input models that tolerate the real producers, and the output schema |
+| `adapters/` | All I/O: object storage and the docling-serve client, behind Protocols |
+| `routing/` | Which files to convert and with which options |
+| `processing/` | docling output and transcripts to pages and elements |
+| `service.py` | One document end to end; job registry |
+| `api/`, `middleware/`, `app.py` | HTTP routes, error bodies, request limits |
 
 ## Design Principles
 
@@ -47,4 +55,4 @@ See `pyproject.toml` for the complete dependency list.
 
 ## Architecture Decision Records
 
-See the [ADRs directory](../ADRs/README.md) for documented architecture decisions.
+See the [architecture decision records](../planning/adr/README.md).

@@ -1,0 +1,1148 @@
+{
+ "document": {
+  "filename": "two_column_running_heads.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "two_column_running_heads",
+   "furniture": {
+    "self_ref": "#/furniture",
+    "children": [],
+    "content_layer": "furniture",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "children": [
+     {
+      "$ref": "#/texts/0"
+     },
+     {
+      "$ref": "#/texts/1"
+     },
+     {
+      "$ref": "#/texts/2"
+     },
+     {
+      "$ref": "#/texts/3"
+     },
+     {
+      "$ref": "#/texts/4"
+     },
+     {
+      "$ref": "#/texts/5"
+     },
+     {
+      "$ref": "#/texts/6"
+     },
+     {
+      "$ref": "#/texts/7"
+     },
+     {
+      "$ref": "#/texts/8"
+     },
+     {
+      "$ref": "#/texts/9"
+     },
+     {
+      "$ref": "#/texts/10"
+     },
+     {
+      "$ref": "#/texts/11"
+     },
+     {
+      "$ref": "#/texts/12"
+     },
+     {
+      "$ref": "#/texts/13"
+     },
+     {
+      "$ref": "#/texts/14"
+     },
+     {
+      "$ref": "#/texts/15"
+     },
+     {
+      "$ref": "#/texts/16"
+     },
+     {
+      "$ref": "#/texts/17"
+     },
+     {
+      "$ref": "#/texts/18"
+     },
+     {
+      "$ref": "#/texts/19"
+     },
+     {
+      "$ref": "#/texts/20"
+     },
+     {
+      "$ref": "#/texts/21"
+     },
+     {
+      "$ref": "#/texts/22"
+     },
+     {
+      "$ref": "#/texts/23"
+     },
+     {
+      "$ref": "#/texts/24"
+     },
+     {
+      "$ref": "#/texts/25"
+     },
+     {
+      "$ref": "#/texts/26"
+     },
+     {
+      "$ref": "#/texts/27"
+     },
+     {
+      "$ref": "#/texts/28"
+     },
+     {
+      "$ref": "#/texts/29"
+     },
+     {
+      "$ref": "#/texts/30"
+     },
+     {
+      "$ref": "#/texts/31"
+     },
+     {
+      "$ref": "#/texts/32"
+     },
+     {
+      "$ref": "#/texts/33"
+     }
+    ],
+    "content_layer": "body",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 61.2,
+        "t": 768.24,
+        "r": 367.2,
+        "b": 752.4,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        23
+       ]
+      }
+     ],
+     "orig": "Acme Annual Report 2024",
+     "text": "Acme Annual Report 2024"
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "section_header",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 689.04,
+        "r": 563.0400000000001,
+        "b": 657.36,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        7
+       ]
+      }
+     ],
+     "orig": "Results",
+     "text": "Results",
+     "level": 1
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 293.76,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 0 of page 1.",
+     "text": "Left column paragraph 0 of page 1."
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 475.2,
+        "r": 293.76,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 1 of page 1.",
+     "text": "Left column paragraph 1 of page 1."
+    },
+    {
+     "self_ref": "#/texts/4",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 316.79999999999995,
+        "r": 293.76,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 2 of page 1.",
+     "text": "Left column paragraph 2 of page 1."
+    },
+    {
+     "self_ref": "#/texts/5",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "footnote",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 118.80000000000001,
+        "r": 293.76,
+        "b": 102.96000000000001,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        19
+       ]
+      }
+     ],
+     "orig": "1 See the appendix.",
+     "text": "1 See the appendix."
+    },
+    {
+     "self_ref": "#/texts/6",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 318.24,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 0 of page 1. Costs rose sharply.1",
+     "text": "Right column paragraph 0 of page 1. Costs rose sharply.1"
+    },
+    {
+     "self_ref": "#/texts/7",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 318.24,
+        "t": 475.2,
+        "r": 563.0400000000001,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 1 of page 1.",
+     "text": "Right column paragraph 1 of page 1."
+    },
+    {
+     "self_ref": "#/texts/8",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 318.24,
+        "t": 316.79999999999995,
+        "r": 563.0400000000001,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 2 of page 1.",
+     "text": "Right column paragraph 2 of page 1."
+    },
+    {
+     "self_ref": "#/texts/9",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 275.40000000000003,
+        "t": 39.60000000000004,
+        "r": 336.6,
+        "b": 23.76000000000002,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        11
+       ]
+      }
+     ],
+     "orig": "Page 1 of 4",
+     "text": "Page 1 of 4"
+    },
+    {
+     "self_ref": "#/texts/10",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 61.2,
+        "t": 768.24,
+        "r": 367.2,
+        "b": 752.4,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        23
+       ]
+      }
+     ],
+     "orig": "Acme Annual Report 2024",
+     "text": "Acme Annual Report 2024"
+    },
+    {
+     "self_ref": "#/texts/11",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 293.76,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 0 of page 2.",
+     "text": "Left column paragraph 0 of page 2."
+    },
+    {
+     "self_ref": "#/texts/12",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 48.96,
+        "t": 475.2,
+        "r": 293.76,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 1 of page 2.",
+     "text": "Left column paragraph 1 of page 2."
+    },
+    {
+     "self_ref": "#/texts/13",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 48.96,
+        "t": 316.79999999999995,
+        "r": 293.76,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 2 of page 2.",
+     "text": "Left column paragraph 2 of page 2."
+    },
+    {
+     "self_ref": "#/texts/14",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 318.24,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 0 of page 2. Costs rose sharply.1",
+     "text": "Right column paragraph 0 of page 2. Costs rose sharply.1"
+    },
+    {
+     "self_ref": "#/texts/15",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 318.24,
+        "t": 475.2,
+        "r": 563.0400000000001,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 1 of page 2.",
+     "text": "Right column paragraph 1 of page 2."
+    },
+    {
+     "self_ref": "#/texts/16",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 318.24,
+        "t": 316.79999999999995,
+        "r": 563.0400000000001,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 2 of page 2.",
+     "text": "Right column paragraph 2 of page 2."
+    },
+    {
+     "self_ref": "#/texts/17",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 275.40000000000003,
+        "t": 39.60000000000004,
+        "r": 336.6,
+        "b": 23.76000000000002,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        11
+       ]
+      }
+     ],
+     "orig": "Page 2 of 4",
+     "text": "Page 2 of 4"
+    },
+    {
+     "self_ref": "#/texts/18",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 61.2,
+        "t": 768.24,
+        "r": 367.2,
+        "b": 752.4,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        23
+       ]
+      }
+     ],
+     "orig": "Acme Annual Report 2024",
+     "text": "Acme Annual Report 2024"
+    },
+    {
+     "self_ref": "#/texts/19",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 293.76,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 0 of page 3.",
+     "text": "Left column paragraph 0 of page 3."
+    },
+    {
+     "self_ref": "#/texts/20",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 48.96,
+        "t": 475.2,
+        "r": 293.76,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 1 of page 3.",
+     "text": "Left column paragraph 1 of page 3."
+    },
+    {
+     "self_ref": "#/texts/21",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 48.96,
+        "t": 316.79999999999995,
+        "r": 293.76,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 2 of page 3.",
+     "text": "Left column paragraph 2 of page 3."
+    },
+    {
+     "self_ref": "#/texts/22",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 318.24,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 0 of page 3. Costs rose sharply.1",
+     "text": "Right column paragraph 0 of page 3. Costs rose sharply.1"
+    },
+    {
+     "self_ref": "#/texts/23",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 318.24,
+        "t": 475.2,
+        "r": 563.0400000000001,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 1 of page 3.",
+     "text": "Right column paragraph 1 of page 3."
+    },
+    {
+     "self_ref": "#/texts/24",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 318.24,
+        "t": 316.79999999999995,
+        "r": 563.0400000000001,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 2 of page 3.",
+     "text": "Right column paragraph 2 of page 3."
+    },
+    {
+     "self_ref": "#/texts/25",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 275.40000000000003,
+        "t": 39.60000000000004,
+        "r": 336.6,
+        "b": 23.76000000000002,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        11
+       ]
+      }
+     ],
+     "orig": "Page 3 of 4",
+     "text": "Page 3 of 4"
+    },
+    {
+     "self_ref": "#/texts/26",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 61.2,
+        "t": 768.24,
+        "r": 367.2,
+        "b": 752.4,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        23
+       ]
+      }
+     ],
+     "orig": "Acme Annual Report 2024",
+     "text": "Acme Annual Report 2024"
+    },
+    {
+     "self_ref": "#/texts/27",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 293.76,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 0 of page 4.",
+     "text": "Left column paragraph 0 of page 4."
+    },
+    {
+     "self_ref": "#/texts/28",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 48.96,
+        "t": 475.2,
+        "r": 293.76,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 1 of page 4.",
+     "text": "Left column paragraph 1 of page 4."
+    },
+    {
+     "self_ref": "#/texts/29",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 48.96,
+        "t": 316.79999999999995,
+        "r": 293.76,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        34
+       ]
+      }
+     ],
+     "orig": "Left column paragraph 2 of page 4.",
+     "text": "Left column paragraph 2 of page 4."
+    },
+    {
+     "self_ref": "#/texts/30",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 318.24,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 491.04,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 0 of page 4. Costs rose sharply.1",
+     "text": "Right column paragraph 0 of page 4. Costs rose sharply.1"
+    },
+    {
+     "self_ref": "#/texts/31",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 318.24,
+        "t": 475.2,
+        "r": 563.0400000000001,
+        "b": 332.63999999999993,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 1 of page 4.",
+     "text": "Right column paragraph 1 of page 4."
+    },
+    {
+     "self_ref": "#/texts/32",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 318.24,
+        "t": 316.79999999999995,
+        "r": 563.0400000000001,
+        "b": 174.23999999999998,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        35
+       ]
+      }
+     ],
+     "orig": "Right column paragraph 2 of page 4.",
+     "text": "Right column paragraph 2 of page 4."
+    },
+    {
+     "self_ref": "#/texts/33",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 275.40000000000003,
+        "t": 39.60000000000004,
+        "r": 336.6,
+        "b": 23.76000000000002,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        11
+       ]
+      }
+     ],
+     "orig": "Page 4 of 4",
+     "text": "Page 4 of 4"
+    }
+   ],
+   "pictures": [],
+   "tables": [],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 1
+    },
+    "2": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 2
+    },
+    "3": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 3
+    },
+    "4": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 4
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 1.23,
+ "timings": {},
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.9,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.95,
+  "low_score": 0.9,
+  "mean_grade": "excellent",
+  "low_grade": "excellent",
+  "pages": {
+   "1": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "2": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "3": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "4": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,639 @@
+{
+  "_provenance": {
+    "base": "Every key not listed in hand_added was dumped by the upstream Pydantic models (image-preprocessing-detector eba4da1) via model_dump_json; dqs, pre_ocr_risk, ocr_routing_recommendation and docling_params came from the upstream functions. Values are synthetic.",
+    "hand_added": [
+      "schema_version",
+      "trace_id",
+      "source_track",
+      "quality_assessment",
+      "processing_recommendation",
+      "pages[].dimensions",
+      "pages[].corrected_image_path",
+      "pages[].corrections_applied",
+      "pages[].layout_attributes",
+      "pages[].detected_elements",
+      "pages[].parasitic_summary"
+    ],
+    "shape": "upstream model plus prose contract v2.0.0 overlay; no upstream code emits the hand_added keys. dqs.degradation_score uses the producer polarity (1 = pristine); quality_assessment.degradation_score uses the contract polarity (higher = worse)"
+  },
+  "document_id": "doc_20260505_120000_001",
+  "file_name": "signed-invoice-scan.pdf",
+  "source_mime": "application/pdf",
+  "document_type": "pdf",
+  "num_pages": 2,
+  "upscaling": {
+    "success": true,
+    "output_path": "/tmp/data_ingestor_upscaled/example_upscaled.pdf",
+    "processing_time": 1.37,
+    "before_size": 6312454,
+    "after_size": 25246206,
+    "size_increase_ratio": 4.0,
+    "pages_processed": 2,
+    "error_message": null
+  },
+  "pdf_type": "image_only",
+  "languages": [
+    "en"
+  ],
+  "has_non_latin": false,
+  "pre_ocr_risk": 0.639,
+  "dqs": {
+    "degradation_score": 0.565,
+    "structural_complexity_score": 0.55
+  },
+  "ocr_routing_recommendation": "vision_structured",
+  "page_layout_summary": [
+    {
+      "page_number": 1,
+      "layout_type": "single_column",
+      "has_tables": true,
+      "has_figures": false,
+      "has_dense_math": false,
+      "has_handwriting": true,
+      "has_list_items": false,
+      "has_headers_footers": true,
+      "fuzzy_scan": false,
+      "watermark": true,
+      "colorful_background": false,
+      "complexity_score": 0.55,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "table_complexity": {
+        "has_borders": false,
+        "estimated_rows": 12,
+        "estimated_columns": 6,
+        "has_merged_cells": true,
+        "complexity_score": 0.7
+      },
+      "handwriting_score": 0.0,
+      "handwriting_assessment": {
+        "presence": 2,
+        "legibility": 3,
+        "content_type": "mixed",
+        "presence_score": 0.42,
+        "legibility_score": 0.55,
+        "presence_confidence": 0.9,
+        "legibility_confidence": 0.8,
+        "content_type_confidence": 0.75,
+        "detection_method": "siglip2"
+      },
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    },
+    {
+      "page_number": 2,
+      "layout_type": "single_column",
+      "has_tables": false,
+      "has_figures": false,
+      "has_dense_math": true,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": false,
+      "fuzzy_scan": false,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.45,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    }
+  ],
+  "capture_method": "scanner_flatbed",
+  "capture_method_confidence": 0.93,
+  "script_detection": {
+    "script_instances": [],
+    "dominant_script": "Latn",
+    "dominant_confidence": 0.97,
+    "script_distribution": {
+      "Latn": 1.0
+    },
+    "is_multilingual": false,
+    "unique_scripts": [
+      "Latn"
+    ],
+    "detection_method": "aggregated",
+    "page_count": 2,
+    "region_count": 0
+  },
+  "text_layer_skip_ocr": false,
+  "degradation_severity": "simple",
+  "docling_params": {
+    "pipeline": "vlm",
+    "ocr_enabled": true,
+    "ocr_force": false,
+    "ocr_engine": "rapidocr",
+    "psm": 6,
+    "tables_enabled": true,
+    "table_mode": "accurate",
+    "enrich_code": false,
+    "enrich_formula": false,
+    "page_batch_size": 4
+  },
+  "recommended_psm": 6,
+  "vlm_escalation_reasons": [
+    "handwriting_detected"
+  ],
+  "processing_version": {
+    "pipeline_version": "1.0.0",
+    "thresholds": {
+      "blur": 0.5,
+      "skew": 0.5,
+      "contrast": 0.5
+    },
+    "timestamp": "2026-05-05T12:00:00"
+  },
+  "pages": [
+    {
+      "page_index": 0,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 300,
+      "dpi_effective": 300,
+      "detected_issues": [
+        {
+          "type": "skew",
+          "confidence": 0.85,
+          "severity": "medium",
+          "metrics": {
+            "angle_deg": 2.5
+          }
+        }
+      ],
+      "planned_actions": [
+        {
+          "action": "deskew",
+          "params": {
+            "angle": 2.5
+          },
+          "confidence": 0.85,
+          "reason": "Detected skew of 2.5 degrees"
+        }
+      ],
+      "elements": [
+        {
+          "id": "page_0_elem_001",
+          "category": "page_header",
+          "bbox": [
+            300,
+            90,
+            1950,
+            60
+          ],
+          "confidence": 0.93,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_002",
+          "category": "text",
+          "bbox": [
+            300,
+            300,
+            1950,
+            700
+          ],
+          "confidence": 0.95,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_003",
+          "category": "table",
+          "bbox": [
+            300,
+            1100,
+            1950,
+            900
+          ],
+          "confidence": 0.92,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_004",
+          "category": "handwriting",
+          "bbox": [
+            1500,
+            2600,
+            700,
+            200
+          ],
+          "confidence": 0.85,
+          "attributes": {
+            "handwriting_prob": 0.92
+          },
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_005",
+          "category": "page_footer",
+          "bbox": [
+            1200,
+            3150,
+            150,
+            50
+          ],
+          "confidence": 0.9,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [
+        {
+          "script": "Latn",
+          "confidence": 0.97,
+          "language_code": "en"
+        }
+      ],
+      "transform_history": [
+        {
+          "action": "deskew",
+          "params": {
+            "angle": 2.5
+          },
+          "started_at": "2026-05-05T12:00:00",
+          "finished_at": "2026-05-05T12:00:00",
+          "status": "success"
+        }
+      ],
+      "dimensions": {
+        "width_px": 2550,
+        "height_px": 3300,
+        "dpi": 300
+      },
+      "corrected_image_path": "page_0000.png",
+      "corrections_applied": [
+        "deskew"
+      ],
+      "layout_attributes": {
+        "layout_type": "single_column",
+        "num_columns": 1,
+        "has_tables": true,
+        "has_figures": false,
+        "has_dense_math": false,
+        "has_handwriting": true,
+        "has_code": false,
+        "structural_complexity": 0.55
+      },
+      "detected_elements": [
+        {
+          "element_id": "page_0_elem_001",
+          "element_type": "page_header",
+          "bbox": [
+            300,
+            90,
+            1950,
+            60
+          ],
+          "bbox_normalized": [
+            0.118,
+            0.027,
+            0.765,
+            0.018
+          ],
+          "detection_confidence": 0.93,
+          "classifications": {
+            "is_parasitic": true,
+            "parasitic_type": "page_header",
+            "ocr_action": "metadata_only",
+            "specialist_needed": false
+          }
+        },
+        {
+          "element_id": "page_0_elem_002",
+          "element_type": "text",
+          "bbox": [
+            300,
+            300,
+            1950,
+            700
+          ],
+          "bbox_normalized": [
+            0.118,
+            0.091,
+            0.765,
+            0.212
+          ],
+          "detection_confidence": 0.95,
+          "classifications": {
+            "is_handwritten": false,
+            "handwriting_confidence": 0.02,
+            "complexity": "clean_print",
+            "specialist_needed": false
+          }
+        },
+        {
+          "element_id": "page_0_elem_003",
+          "element_type": "table",
+          "bbox": [
+            300,
+            1100,
+            1950,
+            900
+          ],
+          "bbox_normalized": [
+            0.118,
+            0.333,
+            0.765,
+            0.273
+          ],
+          "detection_confidence": 0.92,
+          "classifications": {
+            "table_type": "financial",
+            "complexity": "merged_cells",
+            "has_merged_cells": true,
+            "appears_numeric": true,
+            "specialist_needed": true,
+            "recommended_specialist": "structeqtable",
+            "validate_calculations": true
+          }
+        },
+        {
+          "element_id": "page_0_elem_004",
+          "element_type": "handwriting",
+          "bbox": [
+            1500,
+            2600,
+            700,
+            200
+          ],
+          "bbox_normalized": [
+            0.588,
+            0.788,
+            0.275,
+            0.061
+          ],
+          "detection_confidence": 0.85,
+          "classifications": {
+            "is_handwritten": true,
+            "handwriting_confidence": 0.92,
+            "specialist_needed": true,
+            "recommended_specialist": "trocr"
+          }
+        },
+        {
+          "element_id": "page_0_elem_005",
+          "element_type": "page_footer",
+          "bbox": [
+            1200,
+            3150,
+            150,
+            50
+          ],
+          "bbox_normalized": [
+            0.471,
+            0.955,
+            0.059,
+            0.015
+          ],
+          "detection_confidence": 0.9,
+          "classifications": {
+            "is_parasitic": true,
+            "parasitic_type": "page_footer",
+            "ocr_action": "metadata_only",
+            "specialist_needed": false
+          }
+        },
+        {
+          "element_id": "page_0_elem_006",
+          "element_type": "watermark",
+          "bbox": [
+            500,
+            900,
+            1500,
+            1500
+          ],
+          "bbox_normalized": [
+            0.196,
+            0.273,
+            0.588,
+            0.455
+          ],
+          "detection_confidence": 0.78,
+          "classifications": {
+            "is_parasitic": true,
+            "parasitic_type": "text_watermark",
+            "ocr_action": "skip"
+          }
+        },
+        {
+          "element_id": "page_0_elem_007",
+          "element_type": "stamp",
+          "bbox": [
+            1900,
+            2300,
+            400,
+            250
+          ],
+          "bbox_normalized": [
+            0.745,
+            0.697,
+            0.157,
+            0.076
+          ],
+          "detection_confidence": 0.74,
+          "classifications": {
+            "is_parasitic": true,
+            "parasitic_type": "stamp",
+            "ocr_action": "metadata_only"
+          }
+        },
+        {
+          "element_id": "page_0_elem_008",
+          "element_type": "signature",
+          "bbox": [
+            1500,
+            2850,
+            700,
+            150
+          ],
+          "bbox_normalized": [
+            0.588,
+            0.864,
+            0.275,
+            0.045
+          ],
+          "detection_confidence": 0.8,
+          "classifications": {
+            "is_parasitic": false,
+            "ocr_action": "flag_only"
+          }
+        }
+      ],
+      "parasitic_summary": {
+        "has_watermark": true,
+        "has_header": true,
+        "has_footer": true,
+        "watermark_type": "text_watermark",
+        "parasitic_element_ids": [
+          "page_0_elem_001",
+          "page_0_elem_005",
+          "page_0_elem_006",
+          "page_0_elem_007"
+        ]
+      }
+    },
+    {
+      "page_index": 1,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 300,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_1_elem_001",
+          "category": "formula",
+          "bbox": [
+            600,
+            800,
+            1200,
+            200
+          ],
+          "confidence": 0.88,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_1_elem_002",
+          "category": "text",
+          "bbox": [
+            300,
+            1100,
+            1950,
+            1500
+          ],
+          "confidence": 0.94,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": [],
+      "dimensions": {
+        "width_px": 2550,
+        "height_px": 3300,
+        "dpi": 300
+      },
+      "corrected_image_path": "page_0001.png",
+      "corrections_applied": [],
+      "layout_attributes": {
+        "layout_type": "single_column",
+        "num_columns": 1,
+        "has_tables": false,
+        "has_figures": false,
+        "has_dense_math": true,
+        "has_handwriting": false,
+        "has_code": false,
+        "structural_complexity": 0.45
+      },
+      "detected_elements": [
+        {
+          "element_id": "page_1_elem_001",
+          "element_type": "formula",
+          "bbox": [
+            600,
+            800,
+            1200,
+            200
+          ],
+          "bbox_normalized": [
+            0.235,
+            0.242,
+            0.471,
+            0.061
+          ],
+          "detection_confidence": 0.88,
+          "classifications": {
+            "formula_type": "block_equation",
+            "complexity": "multi_line",
+            "specialist_needed": true,
+            "recommended_specialist": "texify"
+          }
+        },
+        {
+          "element_id": "page_1_elem_002",
+          "element_type": "text",
+          "bbox": [
+            300,
+            1100,
+            1950,
+            1500
+          ],
+          "bbox_normalized": [
+            0.118,
+            0.333,
+            0.765,
+            0.455
+          ],
+          "detection_confidence": 0.94,
+          "classifications": {
+            "is_handwritten": false,
+            "handwriting_confidence": 0.01,
+            "complexity": "clean_print",
+            "specialist_needed": false
+          }
+        }
+      ],
+      "parasitic_summary": {
+        "has_watermark": false,
+        "has_header": false,
+        "has_footer": false,
+        "parasitic_element_ids": []
+      }
+    }
+  ],
+  "schema_version": "2.0.0",
+  "trace_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "source_track": "document",
+  "quality_assessment": {
+    "degradation_score": 0.435,
+    "structural_complexity_score": 0.55,
+    "pre_ocr_risk": 0.639
+  },
+  "processing_recommendation": {
+    "tier": "vlm_assisted",
+    "tier_confidence": 0.85,
+    "vlm_validation": {
+      "recommended": true,
+      "reasons": [
+        "has_tables",
+        "has_handwriting"
+      ],
+      "estimated_benefit": "medium",
+      "priority_elements": [
+        "table",
+        "handwriting"
+      ]
+    },
+    "specialist_routing": {
+      "tables": "structeqtable",
+      "formulas": "texify",
+      "handwriting": "trocr"
+    }
+  }
+}

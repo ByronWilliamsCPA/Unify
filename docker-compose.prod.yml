@@ -1,55 +1,33 @@
-# Production overrides for docker-compose.yml
-# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-
-version: '3.9'
+# Production overrides: Google Cloud Storage instead of the local volume.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Run one replica only: running and failed jobs are remembered in memory.
+# On a host with an attached service account, remove both "secrets" blocks and
+# GOOGLE_APPLICATION_CREDENTIALS: the client finds the account by itself.
 
 services:
   app:
-    # Production image (pre-built)
-    # image: ghcr.io/ByronWilliamsCPA/foundry_unify:${VERSION:-latest}
-
-    # Don't mount source code in production
-    volumes: []
-
+    image: ${FOUNDRY_UNIFY_IMAGE:?set FOUNDRY_UNIFY_IMAGE to the image to deploy}
+    build: !reset null
+    volumes: !reset []
     environment:
-      ENVIRONMENT: production
-      JSON_LOGS: "true"
-      LOG_LEVEL: ${LOG_LEVEL:-WARNING}
+      FOUNDRY_UNIFY_STORAGE_BACKEND: gcs
+      FOUNDRY_UNIFY_LOCAL_STORAGE_ROOT: !reset null
+      FOUNDRY_UNIFY_GCS_BUCKET_TEMPLATE: ${FOUNDRY_UNIFY_GCS_BUCKET_TEMPLATE:-}
+      FOUNDRY_UNIFY_ALLOWED_ENVIRONMENTS: ${FOUNDRY_UNIFY_ALLOWED_ENVIRONMENTS:?name the environments this deployment serves, such as prod}
+      FOUNDRY_UNIFY_API_KEY: ${FOUNDRY_UNIFY_API_KEY:?set the key that callers must send}
+      FOUNDRY_UNIFY_DOCS_ENABLED: "false"
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/gcp_credentials
+      # The storage client would otherwise read bucket metadata in the background,
+      # which a role limited to objects refuses.
+      DISABLE_GCS_PYTHON_CLIENT_OTEL_BUCKET_METADATA: "true"
+    secrets:
+      - gcp_credentials
+    # Sized for the default limits; see the Memory section of the configuration guide.
+    mem_limit: 4g
 
-    # Production replicas (for load balancing)
-    deploy:
-      replicas: ${REPLICAS:-2}
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.5'
-          memory: 256M
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-        window: 120s
-      update_config:
-        parallelism: 1
-        delay: 10s
-        failure_action: rollback
-        order: start-first
-
-# =============================================================================
-# Production Usage
-# =============================================================================
-# 1. Set environment variables in .env file or export them:
-#    export DB_PASSWORD=secure-production-password
-#    export SENTRY_DSN=your-sentry-dsn
-#    export VERSION=v1.0.0
-#
-# 2. Start services:
-#    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-#
-# 3. Scale application:
-#    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d --scale app=3
-#
-# 4. Monitor:
-#    docker-compose -f docker-compose.yml -f docker-compose.prod.yml logs -f
+secrets:
+  gcp_credentials:
+    # The file must be readable by uid 65532, the user in the container.
+    file: ${GOOGLE_APPLICATION_CREDENTIALS:?set the path of a service account key file}

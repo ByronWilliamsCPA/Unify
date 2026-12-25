@@ -1,0 +1,228 @@
+{
+  "_provenance": {
+    "base": "Every key not listed in hand_added was dumped by the upstream Pydantic models (image-preprocessing-detector eba4da1) via model_dump_json; dqs, pre_ocr_risk, ocr_routing_recommendation and docling_params came from the upstream functions. Values are synthetic.",
+    "hand_added": [],
+    "known_upstream_bug": "docling_params.pipeline is vlm with reason low_dqs_degradation_* BECAUSE this page is pristine: the router reads degradation_score with inverted polarity. A correct consumer should still pick the standard tier here",
+    "shape": "upstream-model only: no schema_version, trace_id, source_track, processing_recommendation or processing_status"
+  },
+  "document_id": "annual-report",
+  "file_name": "annual-report.pdf",
+  "source_mime": "application/pdf",
+  "document_type": "pdf",
+  "num_pages": 2,
+  "pdf_type": "born_digital",
+  "languages": [
+    "en"
+  ],
+  "has_non_latin": false,
+  "pre_ocr_risk": 0.119,
+  "dqs": {
+    "degradation_score": 0.965,
+    "structural_complexity_score": 0.35
+  },
+  "ocr_routing_recommendation": "vision_structured",
+  "page_layout_summary": [
+    {
+      "page_number": 1,
+      "layout_type": "single_column",
+      "has_tables": false,
+      "has_figures": false,
+      "has_dense_math": false,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": false,
+      "fuzzy_scan": false,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.15,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    },
+    {
+      "page_number": 2,
+      "layout_type": "single_column",
+      "has_tables": true,
+      "has_figures": false,
+      "has_dense_math": false,
+      "has_handwriting": false,
+      "has_list_items": false,
+      "has_headers_footers": true,
+      "fuzzy_scan": false,
+      "watermark": false,
+      "colorful_background": false,
+      "complexity_score": 0.35,
+      "has_shadows": false,
+      "shadow_score": 0.0,
+      "shadow_severity": "none",
+      "has_warping": false,
+      "warping_score": 0.0,
+      "has_code": false,
+      "code_confidence": 0.0,
+      "table_complexity": {
+        "has_borders": true,
+        "estimated_rows": 8,
+        "estimated_columns": 4,
+        "has_merged_cells": false,
+        "complexity_score": 0.3
+      },
+      "handwriting_score": 0.0,
+      "orientation_angle": 0,
+      "orientation_confidence": 1.0,
+      "orientation_corrected": false,
+      "degradations": []
+    }
+  ],
+  "capture_method": "born_digital",
+  "capture_method_confidence": 0.99,
+  "script_detection": {
+    "script_instances": [],
+    "dominant_script": "Latn",
+    "dominant_confidence": 0.99,
+    "script_distribution": {
+      "Latn": 1.0
+    },
+    "is_multilingual": false,
+    "unique_scripts": [
+      "Latn"
+    ],
+    "detection_method": "aggregated",
+    "page_count": 2,
+    "region_count": 0
+  },
+  "text_layer_quality": 0.98,
+  "text_layer_skip_ocr": true,
+  "degradation_severity": "simple",
+  "docling_params": {
+    "pipeline": "vlm",
+    "ocr_enabled": false,
+    "ocr_force": false,
+    "ocr_engine": "rapidocr",
+    "psm": 6,
+    "tables_enabled": true,
+    "table_mode": "fast",
+    "enrich_code": false,
+    "enrich_formula": false,
+    "page_batch_size": 4
+  },
+  "recommended_psm": 6,
+  "vlm_escalation_reasons": [
+    "low_dqs_degradation_0.96"
+  ],
+  "processing_version": {
+    "pipeline_version": "1.0.0",
+    "thresholds": {
+      "blur": 0.5,
+      "skew": 0.5,
+      "contrast": 0.5
+    },
+    "timestamp": "2026-05-05T12:00:00"
+  },
+  "pages": [
+    {
+      "page_index": 0,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 72,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_0_elem_001",
+          "category": "title",
+          "bbox": [
+            300,
+            300,
+            1950,
+            120
+          ],
+          "confidence": 0.97,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_0_elem_002",
+          "category": "text",
+          "bbox": [
+            300,
+            480,
+            1950,
+            900
+          ],
+          "confidence": 0.96,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": []
+    },
+    {
+      "page_index": 1,
+      "width_px": 2550,
+      "height_px": 3300,
+      "dpi_input": 72,
+      "dpi_effective": 300,
+      "detected_issues": [],
+      "planned_actions": [],
+      "elements": [
+        {
+          "id": "page_1_elem_001",
+          "category": "text",
+          "bbox": [
+            300,
+            300,
+            1950,
+            600
+          ],
+          "confidence": 0.96,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_1_elem_002",
+          "category": "table",
+          "bbox": [
+            300,
+            1000,
+            1950,
+            800
+          ],
+          "confidence": 0.94,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        },
+        {
+          "id": "page_1_elem_003",
+          "category": "page_footer",
+          "bbox": [
+            1200,
+            3150,
+            150,
+            50
+          ],
+          "confidence": 0.91,
+          "attributes": {},
+          "quality_issues": [],
+          "needs_correction": false
+        }
+      ],
+      "languages": [],
+      "transform_history": []
+    }
+  ]
+}

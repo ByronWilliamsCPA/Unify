@@ -11,26 +11,20 @@ tags:
 
 OCR orchestration and layout analysis service for the Foundry RAG pipeline
 
+Unify reads what Prepare-Doc or Prepare-Audio wrote for a trace and writes one `DoclingDOM.json` for Chunk.
+Documents are converted by docling-serve; audio transcripts are rebuilt into speaker turns.
+
 ## Quick Start
 
 ```bash
-# Install the package
-pip install foundry-unify
-
-# Or install with development dependencies
-uv sync --all-extras
+git clone https://github.com/ByronWilliamsCPA/Unify
+cd Unify
+docker compose up -d --build
+curl http://127.0.0.1:8000/health/ready
 ```
 
-## Features
-
-> Status: OCR orchestration and DoclingDOM output are specified, not built; see the
-> [Level 1 architecture](architecture/diagrams/level-1/index.md). The list covers the project scaffolding.
-
-- Python 3.10 to 3.14 support (tested on 3.12)
-- Type-safe with BasedPyright strict mode
-- Comprehensive test coverage
-- Structured logging with structlog
-- Docker support
+See the [usage guide](guides/usage.md) for requests and the [configuration guide](guides/configuration.md) for
+settings.
 
 ## Documentation
 

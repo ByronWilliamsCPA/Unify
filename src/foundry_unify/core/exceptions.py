@@ -61,7 +61,7 @@ class ProjectBaseError(Exception):
     ) -> None:
         super().__init__(message)
         self.message = message
-        self.details = details or {}
+        self.details = dict(details or {})
         self.error_code = error_code
 
     def to_dict(self) -> dict[str, Any]:
@@ -125,7 +125,7 @@ class ValidationError(ProjectBaseError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if field:
             details["field"] = field
         if value is not None:
@@ -168,7 +168,7 @@ class ResourceNotFoundError(ProjectBaseError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if resource_type:
             details["resource_type"] = resource_type
         if resource_id:
@@ -231,7 +231,7 @@ class AuthorizationError(ProjectBaseError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if required_permission:
             details["required_permission"] = required_permission
         if resource:
@@ -268,10 +268,10 @@ class ExternalServiceError(ProjectBaseError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if service_name:
             details["service_name"] = service_name
-        if status_code:
+        if status_code is not None:
             details["status_code"] = status_code
         super().__init__(
             message, details=details, error_code=error_code or "EXTERNAL_SERVICE_ERROR"
@@ -310,8 +310,8 @@ class APIError(ExternalServiceError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
-        if retry_after:
+        details = dict(details or {})
+        if retry_after is not None:
             details["retry_after"] = retry_after
         super().__init__(
             message,
@@ -351,7 +351,7 @@ class DatabaseError(ExternalServiceError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if operation:
             details["operation"] = operation
         if table:
@@ -393,7 +393,7 @@ class BusinessLogicError(ProjectBaseError):
         details: dict[str, Any] | None = None,
         error_code: str | None = None,
     ) -> None:
-        details = details or {}
+        details = dict(details or {})
         if rule:
             details["rule"] = rule
         if context:

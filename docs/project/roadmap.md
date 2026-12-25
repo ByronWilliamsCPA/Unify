@@ -9,49 +9,21 @@ tags:
   - roadmap
 ---
 
-Development roadmap for Foundry Unify.
+Unify turns documents and transcripts into one `DoclingDOM.json` for the next stage of the Foundry pipeline. It is built
+in phases.
 
-## Current Version
+| Phase | What it adds | Status |
+| --- | --- | --- |
+| B0 | Repaired dependencies and required checks | Done |
+| B1 | Documents through docling-serve and transcripts without OCR, behind one HTTP API | In progress |
+| B2 | Checked reading order with a confidence score; headers, footers and stamps flagged | Planned |
+| B3 | Repaired tables and pictures, linked captions and footnotes, specialist engines | Planned |
+| B4 | VLM processing for difficult documents, metrics, production limits | Planned |
 
-**v0.1.0** - Initial release
+There are no dates. Some phases wait for the services before and after Unify.
 
-## Planned Features
+- [Project plan](../planning/PROJECT-PLAN.md): tasks, acceptance criteria, risks and open questions
+- [Development roadmap](../planning/roadmap.md): why the phases are in this order
+- [Changelog](changelog.md): what has been released
 
-### Phase 1: Foundation
-
-- [x] Core project structure
-- [x] Type-safe configuration
-- [x] Structured logging
-- [x] Test infrastructure
-
-### Phase 2: Enhancement
-
-- [ ] Additional features (TBD)
-- [ ] Performance optimizations
-- [ ] Extended documentation
-
-### Phase 3: Production Ready
-
-- [ ] Stability improvements
-- [ ] Security hardening
-- [ ] Production deployment guides
-
-## Release Schedule
-
-Releases follow [Semantic Versioning](https://semver.org/):
-
-- **Major** (x.0.0): Breaking changes
-- **Minor** (0.x.0): New features
-- **Patch** (0.0.x): Bug fixes
-
-## Contributing
-
-See the [Contributing Guide](../development/contributing.md) to help shape the roadmap.
-
-## Detailed Planning
-
-For detailed project planning documents, see:
-
-- [Project Vision](../planning/project-vision.md)
-- [Technical Spec](../planning/tech-spec.md)
-- [Development Roadmap](../planning/roadmap.md)
+Want to help? Start with the [contributing guide](../development/contributing.md).

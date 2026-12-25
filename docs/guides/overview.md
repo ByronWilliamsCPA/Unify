@@ -13,21 +13,13 @@ OCR orchestration and layout analysis service for the Foundry RAG pipeline
 
 ## Key Features
 
-> Status: OCR orchestration and DoclingDOM output are specified, not built. See the
-> [Level 1 architecture](../architecture/diagrams/level-1/index.md). The items below describe the project tooling.
+- One output shape for scanned, born-digital and spoken sources
+- Page status and warnings, so a lost page is visible downstream
+- Google Cloud Storage and local directory backends
+- API key, required with cloud storage, and an allow-list of environments
 
-### Modern Python Development
-
-- **Python 3.10 to 3.14** (tested on 3.12) with full type annotations
-- **UV** for fast dependency management
-- **Ruff** for linting and formatting
-- **BasedPyright** for strict type checking
-
-### Quality Assurance
-
-- **pytest** with comprehensive coverage
-- **Pre-commit hooks** for automated checks
-- **GitHub Actions** CI/CD pipeline
+The reading-order check, header and footer detection by repetition, VLM tiers and specialist engines are planned,
+not built. See the [project plan](../planning/PROJECT-PLAN.md).
 
 ## Getting Started
 

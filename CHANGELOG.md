@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+The first release that does the work of pipeline stage 3.
+
+### Added
+
+- HTTP service: `POST /v1/process`, `GET /v1/status/{trace_id}`, liveness and readiness routes, optional API key and
+  an allow-list of environments.
+- Document track: conversion through docling-serve's task routes, mapping of Prepare-Doc's routing parameters, merge
+  of the original file with corrected page images, failed and blank page reporting, and repair of multi-column text
+  that docling read as an empty table (KI-002).
+- Formatted paragraphs, list items and headings of office, HTML and Markdown files are one element each; formulas
+  inside prose are wrapped in `$...$`. Numbers in office charts are kept. Reviewer comments and hidden source comments
+  are marked `is_parasitic`; speaker notes and footnotes are part of the document.
+- Coordinates are PDF points, also for slide decks. Spreadsheets report no page size or boxes.
+- Audio track: speaker turns rebuilt in time order from the transcript, with timing and speaker on every element.
+- `DoclingDOM.json` schema 1.0.0.
+- Storage on Google Cloud Storage or a local directory. With cloud storage the service does not start without
+  `FOUNDRY_UNIFY_API_KEY`, unless `FOUNDRY_UNIFY_ALLOW_UNAUTHENTICATED=true`.
+- Container image and compose files; docling-serve pinned to 1.43.0. The production compose file gives the service
+  4 GiB, sized for the default limits.
+
+### Changed
+
+- **Breaking:** `foundry_unify.middleware.security` and `foundry_unify.middleware.correlation` are replaced by
+  `middleware.request_context` and `middleware.body_limit`. The service takes no URL and serves one internal caller,
+  so SSRF filtering, rate limiting, CORS and host checks were removed.
+- **Breaking:** settings are read with `get_settings()`; the module-level `settings` object is gone.
+- The package version now follows the release. Earlier releases were all built as 0.1.0.
+
 ### Removed
 
 - Unused dependencies that carried every open advisory: the `ml` extra (torch, torchvision, scikit-learn,

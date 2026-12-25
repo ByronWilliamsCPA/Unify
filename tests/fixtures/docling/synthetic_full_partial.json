@@ -1,0 +1,392 @@
+{
+  "document": {
+    "filename": "sample-partial.pdf",
+    "md_content": null,
+    "json_content": {
+      "schema_name": "DoclingDocument",
+      "version": "1.13.0",
+      "name": "sample-partial",
+      "origin": {
+        "mimetype": "application/pdf",
+        "binary_hash": 1234567890123456789,
+        "filename": "sample-partial.pdf",
+        "uri": null
+      },
+      "furniture": {
+        "self_ref": "#/furniture",
+        "parent": null,
+        "children": [],
+        "content_layer": "furniture",
+        "meta": null,
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "body": {
+        "self_ref": "#/body",
+        "parent": null,
+        "children": [
+          {
+            "$ref": "#/texts/0"
+          },
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          },
+          {
+            "$ref": "#/texts/3"
+          },
+          {
+            "$ref": "#/texts/4"
+          },
+          {
+            "$ref": "#/texts/5"
+          },
+          {
+            "$ref": "#/texts/6"
+          },
+          {
+            "$ref": "#/texts/7"
+          }
+        ],
+        "content_layer": "body",
+        "meta": null,
+        "name": "_root_",
+        "label": "unspecified"
+      },
+      "groups": [],
+      "texts": [
+        {
+          "self_ref": "#/texts/0",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "furniture",
+          "meta": null,
+          "label": "page_header",
+          "prov": [
+            {
+              "page_no": 1,
+              "bbox": {
+                "l": 72.0,
+                "t": 761.7,
+                "r": 152.5,
+                "b": 754.3,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                20
+              ]
+            }
+          ],
+          "orig": "Sample Survey Report",
+          "text": "Sample Survey Report",
+          "formatting": null,
+          "hyperlink": null
+        },
+        {
+          "self_ref": "#/texts/1",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "meta": null,
+          "label": "section_header",
+          "prov": [
+            {
+              "page_no": 1,
+              "bbox": {
+                "l": 72.0,
+                "t": 722.0,
+                "r": 134.0,
+                "b": 709.0,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                9
+              ]
+            }
+          ],
+          "orig": "Section 1",
+          "text": "Section 1",
+          "formatting": null,
+          "hyperlink": null,
+          "level": 1
+        },
+        {
+          "self_ref": "#/texts/2",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "meta": null,
+          "label": "text",
+          "prov": [
+            {
+              "page_no": 1,
+              "bbox": {
+                "l": 72.0,
+                "t": 694.0,
+                "r": 500.0,
+                "b": 680.0,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                63
+              ]
+            }
+          ],
+          "orig": "Body text of page 1, which was processed before the time limit.",
+          "text": "Body text of page 1, which was processed before the time limit.",
+          "formatting": null,
+          "hyperlink": null
+        },
+        {
+          "self_ref": "#/texts/3",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "furniture",
+          "meta": null,
+          "label": "page_footer",
+          "prov": [
+            {
+              "page_no": 1,
+              "bbox": {
+                "l": 285.5,
+                "t": 35.7,
+                "r": 326.5,
+                "b": 28.3,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                11
+              ]
+            }
+          ],
+          "orig": "Page 1 of 3",
+          "text": "Page 1 of 3",
+          "formatting": null,
+          "hyperlink": null
+        },
+        {
+          "self_ref": "#/texts/4",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "furniture",
+          "meta": null,
+          "label": "page_header",
+          "prov": [
+            {
+              "page_no": 2,
+              "bbox": {
+                "l": 72.0,
+                "t": 761.7,
+                "r": 152.5,
+                "b": 754.3,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                20
+              ]
+            }
+          ],
+          "orig": "Sample Survey Report",
+          "text": "Sample Survey Report",
+          "formatting": null,
+          "hyperlink": null
+        },
+        {
+          "self_ref": "#/texts/5",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "meta": null,
+          "label": "section_header",
+          "prov": [
+            {
+              "page_no": 2,
+              "bbox": {
+                "l": 72.0,
+                "t": 722.0,
+                "r": 134.0,
+                "b": 709.0,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                9
+              ]
+            }
+          ],
+          "orig": "Section 2",
+          "text": "Section 2",
+          "formatting": null,
+          "hyperlink": null,
+          "level": 1
+        },
+        {
+          "self_ref": "#/texts/6",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "body",
+          "meta": null,
+          "label": "text",
+          "prov": [
+            {
+              "page_no": 2,
+              "bbox": {
+                "l": 72.0,
+                "t": 694.0,
+                "r": 500.0,
+                "b": 680.0,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                63
+              ]
+            }
+          ],
+          "orig": "Body text of page 2, which was processed before the time limit.",
+          "text": "Body text of page 2, which was processed before the time limit.",
+          "formatting": null,
+          "hyperlink": null
+        },
+        {
+          "self_ref": "#/texts/7",
+          "parent": {
+            "$ref": "#/body"
+          },
+          "children": [],
+          "content_layer": "furniture",
+          "meta": null,
+          "label": "page_footer",
+          "prov": [
+            {
+              "page_no": 2,
+              "bbox": {
+                "l": 285.5,
+                "t": 35.7,
+                "r": 326.5,
+                "b": 28.3,
+                "coord_origin": "BOTTOMLEFT"
+              },
+              "charspan": [
+                0,
+                11
+              ]
+            }
+          ],
+          "orig": "Page 2 of 3",
+          "text": "Page 2 of 3",
+          "formatting": null,
+          "hyperlink": null
+        }
+      ],
+      "pictures": [],
+      "tables": [],
+      "key_value_items": [],
+      "form_items": [],
+      "pages": {
+        "1": {
+          "size": {
+            "width": 612.0,
+            "height": 792.0
+          },
+          "image": null,
+          "page_no": 1
+        },
+        "2": {
+          "size": {
+            "width": 612.0,
+            "height": 792.0
+          },
+          "image": null,
+          "page_no": 2
+        },
+        "3": {
+          "size": {
+            "width": 0.0,
+            "height": 0.0
+          },
+          "image": null,
+          "page_no": 3
+        }
+      }
+    },
+    "html_content": null,
+    "text_content": null,
+    "doctags_content": null,
+    "doclang_content": null
+  },
+  "status": "partial_success",
+  "errors": [
+    {
+      "component_type": "pipeline",
+      "module_name": "StandardPdfPipeline",
+      "error_message": "document timeout exceeded",
+      "category": "timeout",
+      "page_no": 3
+    },
+    {
+      "component_type": "pipeline",
+      "module_name": "StandardPdfPipeline",
+      "error_message": "Pipeline stage timeout: processed 2/3 pages successfully, 1 pages failed or incomplete.",
+      "category": "timeout",
+      "page_no": null
+    }
+  ],
+  "processing_time": 6.44,
+  "timings": {},
+  "confidence": {
+    "parse_score": 1.0,
+    "layout_score": 0.9912000000000001,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9956,
+    "low_score": 0.9916400000000001,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {
+      "1": {
+        "parse_score": 1.0,
+        "layout_score": 0.9919,
+        "table_score": null,
+        "ocr_score": null,
+        "mean_score": 0.99595,
+        "low_score": 0.992305,
+        "mean_grade": "excellent",
+        "low_grade": "excellent",
+        "pages": {}
+      },
+      "2": {
+        "parse_score": 1.0,
+        "layout_score": 0.9905,
+        "table_score": null,
+        "ocr_score": null,
+        "mean_score": 0.99525,
+        "low_score": 0.990975,
+        "mean_grade": "excellent",
+        "low_grade": "excellent",
+        "pages": {}
+      }
+    }
+  }
+}

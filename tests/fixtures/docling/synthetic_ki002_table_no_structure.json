@@ -1,0 +1,343 @@
+{
+ "document": {
+  "filename": "ki002_table_no_structure.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "ki002_table_no_structure",
+   "furniture": {
+    "self_ref": "#/furniture",
+    "children": [],
+    "content_layer": "furniture",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "children": [
+     {
+      "$ref": "#/texts/0"
+     },
+     {
+      "$ref": "#/tables/0"
+     },
+     {
+      "$ref": "#/texts/5"
+     }
+    ],
+    "content_layer": "body",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [
+    {
+     "self_ref": "#/groups/0",
+     "parent": {
+      "$ref": "#/tables/0"
+     },
+     "children": [
+      {
+       "$ref": "#/texts/1"
+      },
+      {
+       "$ref": "#/texts/2"
+      },
+      {
+       "$ref": "#/texts/3"
+      },
+      {
+       "$ref": "#/texts/4"
+      }
+     ],
+     "content_layer": "body",
+     "name": "rich_cell_group_1_0_0",
+     "label": "unspecified"
+    }
+   ],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "section_header",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 61.2,
+        "t": 752.4,
+        "r": 550.8000000000001,
+        "b": 720.72,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        8
+       ]
+      }
+     ],
+     "orig": "Findings",
+     "text": "Findings",
+     "level": 1
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 293.76,
+        "b": 451.44000000000005,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        55
+       ]
+      }
+     ],
+     "orig": "Left column text 0 that was swallowed by the table box.",
+     "text": "Left column text 0 that was swallowed by the table box."
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 435.6,
+        "r": 293.76,
+        "b": 253.44000000000005,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        55
+       ]
+      }
+     ],
+     "orig": "Left column text 1 that was swallowed by the table box.",
+     "text": "Left column text 1 that was swallowed by the table box."
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 318.24,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 451.44000000000005,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column text 0 that was swallowed by the table box.",
+     "text": "Right column text 0 that was swallowed by the table box."
+    },
+    {
+     "self_ref": "#/texts/4",
+     "parent": {
+      "$ref": "#/groups/0"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 318.24,
+        "t": 435.6,
+        "r": 563.0400000000001,
+        "b": 253.44000000000005,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        56
+       ]
+      }
+     ],
+     "orig": "Right column text 1 that was swallowed by the table box.",
+     "text": "Right column text 1 that was swallowed by the table box."
+    },
+    {
+     "self_ref": "#/texts/5",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 198.0,
+        "r": 563.0400000000001,
+        "b": 118.80000000000001,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        18
+       ]
+      }
+     ],
+     "orig": "Closing paragraph.",
+     "text": "Closing paragraph."
+    }
+   ],
+   "pictures": [],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [
+      {
+       "$ref": "#/groups/0"
+      }
+     ],
+     "content_layer": "body",
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 48.96,
+        "t": 633.6,
+        "r": 563.0400000000001,
+        "b": 237.60000000000002,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "data": {
+      "table_cells": [
+       {
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false,
+        "ref": {
+         "$ref": "#/groups/0"
+        }
+       }
+      ],
+      "num_rows": 1,
+      "num_cols": 1,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 1
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "processing_time": 1.23,
+ "timings": {},
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.9,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.95,
+  "low_score": 0.9,
+  "mean_grade": "excellent",
+  "low_grade": "excellent",
+  "pages": {
+   "1": {
+    "parse_score": 1.0,
+    "layout_score": 0.9,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.95,
+    "low_score": 0.9,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

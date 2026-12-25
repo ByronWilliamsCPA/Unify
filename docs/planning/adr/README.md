@@ -3,85 +3,39 @@ title: "Architecture Decision Records"
 schema_type: planning
 status: published
 owner: core-maintainer
-purpose: "Index and documentation for Architecture Decision Records."
+purpose: "Index of architecture decisions, and how to add one."
 tags:
-  - planning
+  - adr
   - architecture
   - decisions
+component: Context
+source: "Project initialization"
 ---
 
-This directory contains Architecture Decision Records (ADRs) for Foundry Unify.
+An Architecture Decision Record (ADR) explains one choice: what we decided, what else we considered, and what it costs
+us. This is the only ADR directory in the repository.
 
-## What Are ADRs?
+| ADR | Decision | Status | Date |
+| --- | --- | --- | --- |
+| [001](adr-001-docling-serve-async-http.md) | Convert documents through docling-serve's async HTTP API | Accepted | 2026-12-25 |
+| [002](adr-002-tolerate-the-real-producer.md) | Accept what the producers really write; the request decides identity | Accepted | 2026-12-25 |
+| [003](adr-003-doclingdom-schema.md) | DoclingDOM schema 1.0.0; null means not measured | Accepted | 2026-12-25 |
+| [004](adr-004-input-file-per-document-class.md) | Convert the original file, except for scanned pages with a corrected image | Accepted | 2026-12-25 |
+| [005](adr-005-ports-and-threads.md) | Ports and adapters, synchronous code, no docling-core at runtime | Accepted | 2026-12-25 |
+| [006](adr-006-jobs-and-idempotency.md) | In-process job registry and idempotent output | Accepted | 2026-12-25 |
+| [007](adr-007-error-codes.md) | One table of error codes, statuses and retry advice | Accepted | 2026-12-25 |
+| [008](adr-008-api-security.md) | API key, strict identifiers, no SSRF or rate-limit middleware | Accepted | 2026-12-25 |
+| [009](adr-009-layout-error-signals.md) | Detect false tables and pictures by structure, not by confidence | Accepted | 2026-12-25 |
+| [010](adr-010-audio-mapping.md) | Rebuild speaker turns from timing on the audio track | Accepted | 2026-12-25 |
 
-ADRs document significant architectural decisions along with their context and consequences. They help:
+## Add a decision
 
-- Prevent architectural drift during AI-assisted development
-- Provide rationale for technical choices
-- Enable future developers to understand why decisions were made
-- Maintain consistency across coding sessions
+Write one when a choice would be expensive to reverse, affects another team, or will be questioned later.
 
-## ADR Index
+1. Copy the newest ADR to `adr-NNN-short-title.md`, using the next number.
+2. Keep the sections Context, Decision, Alternatives considered and Consequences. One page is enough.
+3. Set the status to Proposed. Change it to Accepted when the pull request is approved.
+4. Add a row to the table above and an entry to `nav` in `mkdocs.yml`.
 
-| ADR | Title | Status | Date |
-|-----|-------|--------|------|
-| *No ADRs yet* | Generate with `/plan` command | - | - |
-
-## Creating ADRs
-
-### Automatic Generation
-
-Run `/plan <project description>` to generate initial ADRs alongside other planning documents.
-
-### Manual Creation
-
-When making a new architectural decision:
-
-```text
-Create an ADR for [decision topic].
-Use template: .claude/skills/project-planning/templates/adr-template.md
-Save to: docs/planning/adr/adr-NNN-[decision-slug].md
-```
-
-## Naming Convention
-
-ADRs follow this naming pattern:
-
-```text
-adr-NNN-short-description.md
-
-Examples:
-- adr-001-database-choice.md
-- adr-002-auth-strategy.md
-- adr-003-api-design.md
-```
-
-## When to Create an ADR
-
-Create an ADR when:
-
-- Choosing technology stack or framework
-- Deciding on architectural patterns
-- Selecting third-party services or libraries
-- Making security or performance trade-offs
-- Any decision that would be expensive to reverse
-
-## ADR Lifecycle
-
-```text
-Proposed → Accepted → [Deprecated | Superseded]
-```
-
-- **Proposed**: Under discussion
-- **Accepted**: Decision made and in use
-- **Deprecated**: No longer relevant
-- **Superseded**: Replaced by another ADR
-
-## Template Reference
-
-See `.claude/skills/project-planning/templates/adr-template.md` for the full template structure.
-
-## More Information
-
-- [Document Guide](../.claude/skills/project-planning/reference/document-guide.md)
-- [Prompting Patterns](../.claude/skills/project-planning/reference/prompting-patterns.md)
+Do not rewrite an accepted decision. Write a new ADR, set the old one to "Superseded by ADR-NNN", and link both ways. A
+decision that no longer applies and has no replacement gets the status Deprecated and one sentence that says why.

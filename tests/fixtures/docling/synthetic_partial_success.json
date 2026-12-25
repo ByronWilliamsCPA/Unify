@@ -1,0 +1,132 @@
+{
+ "document": {
+  "filename": "partial_success.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "partial_success",
+   "furniture": {
+    "self_ref": "#/furniture",
+    "children": [],
+    "content_layer": "furniture",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "children": [
+     {
+      "$ref": "#/texts/0"
+     }
+    ],
+    "content_layer": "body",
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 61.2,
+        "t": 712.8000000000001,
+        "r": 550.8000000000001,
+        "b": 396.0,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        10
+       ]
+      }
+     ],
+     "orig": "Good page.",
+     "text": "Good page."
+    }
+   ],
+   "pictures": [],
+   "tables": [],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 1
+    },
+    "2": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "page_no": 2
+    },
+    "3": {
+     "size": {
+      "width": 0.0,
+      "height": 0.0
+     },
+     "page_no": 3
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "partial_success",
+ "errors": [
+  {
+   "component_type": "pipeline",
+   "module_name": "StandardPdfPipeline",
+   "error_message": "Page 2 failed to parse.",
+   "category": "backend_failure",
+   "page_no": 2
+  },
+  {
+   "component_type": "pipeline",
+   "module_name": "StandardPdfPipeline",
+   "error_message": "Pipeline stage timeout: processed 1/3 pages successfully, 2 pages failed or incomplete.",
+   "category": "timeout",
+   "page_no": null
+  }
+ ],
+ "processing_time": 1.23,
+ "timings": {},
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.93,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.9650000000000001,
+  "low_score": 0.93,
+  "mean_grade": "excellent",
+  "low_grade": "excellent",
+  "pages": {
+   "1": {
+    "parse_score": 1.0,
+    "layout_score": 0.93,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9650000000000001,
+    "low_score": 0.93,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

@@ -11,105 +11,28 @@ component: Context
 source: "Project initialization"
 ---
 
-This directory holds planning documents for Unify (package `foundry_unify`). The generated documents below have not
-been written. The authoritative design is the approved
-[Foundry Unify design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md),
-summarized on the [Level 1 architecture](../architecture/diagrams/level-1/index.md) page.
+Planning documents for Unify (package `foundry_unify`). The approved
+[design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md)
+is the authority on intent. These documents record what this repository builds and where it differs.
 
 ## Documents
 
-| Document | Purpose | Status |
-|----------|---------|--------|
-| [project-vision.md](./project-vision.md) | What & Why | Not written; see the design spec and Level 1 page |
-| [tech-spec.md](./tech-spec.md) | How to build | Not written; see the design spec and Level 1 page |
-| [roadmap.md](./roadmap.md) | Implementation plan | Not written; see the design spec and Level 1 page |
-| [adr/](./adr/) | Architecture decisions | Not written; see the design spec and Level 1 page |
+| Document | Answers | Update it when |
+| --- | --- | --- |
+| [Project plan](PROJECT-PLAN.md) | What is done, what is next, what is blocked, what changed from the original plan | A task is merged, or a question is answered |
+| [Vision and scope](project-vision.md) | Why Unify exists and what it will not do | The scope changes |
+| [Technical specification](tech-spec.md) | How the service behaves: API, input, output, settings | Behaviour changes |
+| [Roadmap](roadmap.md) | Why the phases are in this order | A phase moves |
+| [Decision records](adr/README.md) | Why a choice was made | A decision is made or replaced |
 
-## Using Documents During Development
+`project-plan-template.md` is the empty template from the project generator. It is not part of the site.
 
-### Starting a Session
+## Rules
 
-```
-Load context from:
-- project-vision.md sections 2-3
-- adr/adr-001-*.md
-- tech-spec.md section [relevant section]
+- State facts. Mark anything inferred or assumed.
+- Check a task only when it is merged to `main`.
+- Link to code for field lists. Do not copy them.
+- When code and these documents disagree, fix one of them in the same pull request.
 
-Then implement [feature].
-```
-
-### Validating Code
-
-```
-Review this code against:
-- tech-spec.md section 6 (security)
-- adr/adr-002-*.md (relevant decision)
-
-Flag any violations.
-```
-
-### Updating Documents
-
-Update documents when:
-- **Roadmap**: After completing tasks
-- **ADR**: When making architectural decisions
-- **Tech Spec**: When architecture changes
-- **PVS**: When scope changes
-
-## Document Relationships
-
-```
-┌─────────────────────────────┐
-│   Project Vision & Scope    │  ← WHAT & WHY
-└──────────────┬──────────────┘
-               │
-               ▼
-┌─────────────────────────────┐
-│  Architecture Decisions     │  ← KEY CHOICES
-└──────────────┬──────────────┘
-               │
-               ▼
-┌─────────────────────────────┐
-│  Technical Specification    │  ← HOW
-└──────────────┬──────────────┘
-               │
-               ▼
-┌─────────────────────────────┐
-│  Development Roadmap        │  ← WHEN
-└─────────────────────────────┘
-```
-
-## CI/CD Integration Notes
-
-Planning documents are **intentionally excluded** from strict validation checks to support the `/plan` workflow:
-
-- **Front Matter Validation**: Planning docs are excluded from strict YAML front matter requirements
-- **MkDocs Validation**: Link checking is relaxed for planning directory
-- **Pre-commit Hooks**: Planning docs use simplified validation rules
-
-This allows you to:
-
-1. Generate planning documents via `/plan` command
-2. Commit them immediately to a PR
-3. Iterate on content without CI failures
-
-**First PR Workflow**:
-
-```bash
-# After project generation, create planning docs
-/plan <project description>
-
-# Commit and push (CI will pass on planning docs)
-git add docs/planning/
-git commit -m "docs: add initial project planning documents"
-git push origin docs/initial-planning
-
-# Create PR - planning doc validation is relaxed
-gh pr create --title "docs: add initial planning" --body "Initial project planning documents"
-```
-
-## More Information
-
-- Skill instructions: `.claude/skills/project-planning/SKILL.md`
-- Document templates: `.claude/skills/project-planning/templates/`
-- Detailed guidance: `.claude/skills/project-planning/reference/`
+These files are not covered by the front matter hook, which skips `docs/planning/`. They follow the same format, and
+`mkdocs build --strict` checks their links.

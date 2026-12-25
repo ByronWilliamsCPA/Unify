@@ -1,0 +1,307 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 21.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 51.93441946996642,
+    "silence_ratio": 0.2117787031528852,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.300994873046875,
+    "rms_level_db": -18.433882935398795,
+    "duration_seconds": 21.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.920582986317668,
+    "quality_level": "excellent",
+    "warnings": [],
+    "speech_ratio": 0.7882
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.9726,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "full_text": "Good morning. Let's review the storage migration plan. We have two open items before Friday. The first item is the bucket layout. It is ready for review. And the second one? The second item is the retention policy. I need one more day. Fine. Send it to me tomorrow.",
+    "utterances": [
+      {
+        "start_ms": 240,
+        "end_ms": 3120,
+        "text": "Good morning. Let's review the storage migration plan.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.9871
+      },
+      {
+        "start_ms": 3400,
+        "end_ms": 5880,
+        "text": "We have two open items before Friday.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.9764
+      },
+      {
+        "start_ms": 6100,
+        "end_ms": 9450,
+        "text": "The first item is the bucket layout. It is ready for review.",
+        "speaker_id": "speaker_1",
+        "confidence": 0.9688
+      },
+      {
+        "start_ms": 9700,
+        "end_ms": 11020,
+        "text": "And the second one?",
+        "speaker_id": "speaker_0",
+        "confidence": 0.9903
+      },
+      {
+        "start_ms": 11300,
+        "end_ms": 15860,
+        "text": "The second item is the retention policy. I need one more day.",
+        "speaker_id": "speaker_1",
+        "confidence": 0.9542
+      },
+      {
+        "start_ms": 16050,
+        "end_ms": 17920,
+        "text": "Fine. Send it to me tomorrow.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.9817
+      }
+    ]
+  },
+  "speakers": [
+    {
+      "id": "speaker_0",
+      "label": "Speaker 1",
+      "speaking_time_seconds": 8.55
+    },
+    {
+      "id": "speaker_1",
+      "label": "Speaker 2",
+      "speaking_time_seconds": 7.91
+    }
+  ],
+  "summary": "Two participants review a storage migration plan. The bucket layout is ready for review, and the retention policy will be sent tomorrow.",
+  "docling_document": {
+    "schema_name": "DoclingDocument",
+    "version": "1.10.0",
+    "name": "audio_transcript",
+    "furniture": {
+      "self_ref": "#/furniture",
+      "children": [],
+      "content_layer": "furniture",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "body": {
+      "self_ref": "#/body",
+      "children": [
+        {
+          "$ref": "#/texts/0"
+        },
+        {
+          "$ref": "#/texts/5"
+        }
+      ],
+      "content_layer": "body",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "groups": [],
+    "texts": [
+      {
+        "self_ref": "#/texts/0",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          },
+          {
+            "$ref": "#/texts/3"
+          },
+          {
+            "$ref": "#/texts/4"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 0,
+          "audio__duration_ms": 8550,
+          "audio__utterance_count": 4
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 1",
+        "text": "Speaker 1",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/1",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "a3d599da-a9de-4caa-950a-6bc057b1b261",
+          "audio__start_ms": 240,
+          "audio__end_ms": 3120,
+          "audio__confidence": 0.9871,
+          "audio__playback_url": "#t=0.24,3.12",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Good morning. Let's review the storage migration plan.",
+        "text": "Good morning. Let's review the storage migration plan."
+      },
+      {
+        "self_ref": "#/texts/2",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "8f265c50-f8c7-4da0-8b27-d7e7c30603bd",
+          "audio__start_ms": 3400,
+          "audio__end_ms": 5880,
+          "audio__confidence": 0.9764,
+          "audio__playback_url": "#t=3.4,5.88",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "We have two open items before Friday.",
+        "text": "We have two open items before Friday."
+      },
+      {
+        "self_ref": "#/texts/3",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "87db55cd-30ea-43e0-8d92-5c4cf4651655",
+          "audio__start_ms": 9700,
+          "audio__end_ms": 11020,
+          "audio__confidence": 0.9903,
+          "audio__playback_url": "#t=9.7,11.02",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "And the second one?",
+        "text": "And the second one?"
+      },
+      {
+        "self_ref": "#/texts/4",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "e9843c30-fbc5-4eb5-bfa7-99def658a60f",
+          "audio__start_ms": 16050,
+          "audio__end_ms": 17920,
+          "audio__confidence": 0.9817,
+          "audio__playback_url": "#t=16.05,17.92",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Fine. Send it to me tomorrow.",
+        "text": "Fine. Send it to me tomorrow."
+      },
+      {
+        "self_ref": "#/texts/5",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/6"
+          },
+          {
+            "$ref": "#/texts/7"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 1,
+          "audio__duration_ms": 7909,
+          "audio__utterance_count": 2
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 2",
+        "text": "Speaker 2",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/6",
+        "parent": {
+          "$ref": "#/texts/5"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "47e560bc-ee12-4e22-bb3a-37d9ee3966a8",
+          "audio__start_ms": 6100,
+          "audio__end_ms": 9450,
+          "audio__confidence": 0.9688,
+          "audio__playback_url": "#t=6.1,9.45",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "The first item is the bucket layout. It is ready for review.",
+        "text": "The first item is the bucket layout. It is ready for review."
+      },
+      {
+        "self_ref": "#/texts/7",
+        "parent": {
+          "$ref": "#/texts/5"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "0e40cb64-84ee-4191-a493-a1b7145126c1",
+          "audio__start_ms": 11300,
+          "audio__end_ms": 15860,
+          "audio__confidence": 0.9542,
+          "audio__playback_url": "#t=11.3,15.86",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "The second item is the retention policy. I need one more day.",
+        "text": "The second item is the retention policy. I need one more day."
+      }
+    ],
+    "pictures": [],
+    "tables": [],
+    "key_value_items": [],
+    "form_items": [],
+    "pages": {},
+    "_audio_processor": {
+      "speaker_count": 2,
+      "utterance_count": 6,
+      "total_duration_ms": 0
+    }
+  }
+}

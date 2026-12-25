@@ -33,7 +33,8 @@ This feedback will be shared with the template team to improve the cookiecutter 
 **Pipeline context**: Unify is stage 3 of the five-repository Foundry pipeline; see
 [docs/architecture/pipeline-level-0.md](docs/architecture/pipeline-level-0.md) and the
 [Level 1 architecture](docs/architecture/diagrams/level-1/index.md). The repo is Unify, the package is `foundry_unify`.
-Most of the OCR orchestration design is specified, not built; `src/` is template infrastructure.
+Phase B1 is built: the service converts documents and transcripts into DoclingDOM.json. Later phases are planned
+in [docs/planning/PROJECT-PLAN.md](docs/planning/PROJECT-PLAN.md).
 
 ### Technology Stack
 
@@ -421,32 +422,26 @@ docker build -t foundry_unify .  # Build production image
 
 ```text
 src/foundry_unify/
-├── __init__.py              # Package initialization
-├── api/
-│   ├── __init__.py
-│   └── health.py           # Health endpoints (exists, not mounted in any app)
-├── core/                    # Core business logic
-│   ├── __init__.py
-│   ├── config.py           # Configuration (Pydantic Settings)
-│   └── exceptions.py       # Centralized exception hierarchy
-├── middleware/              # Middleware components
-│   ├── __init__.py
-│   ├── security.py         # Security middleware (OWASP)
-│   └── correlation.py      # Request correlation/tracing
-└── utils/                   # Utilities
-    ├── __init__.py
-    ├── financial.py        # Placeholder (one-line docstring, no code)
-    └── logging.py          # Structured logging with correlation
+├── api/                     # /v1 routes, health, error bodies, API key
+├── adapters/                # Storage (GCS, local) and docling-serve client
+├── contracts/               # Input models and the DoclingDOM schema
+├── processing/              # docling output and transcripts to DoclingDOM
+├── routing/                 # Source selection and conversion options
+├── middleware/              # Request context and body size limit
+├── core/                    # Settings, error codes, exceptions
+├── utils/logging.py         # Structured logging
+├── service.py               # One document end to end
+├── jobs.py                  # In-memory job registry
+├── app.py                   # Application factory
+└── main.py                  # ASGI entry point
 
 tests/
-├── unit/                   # Unit tests (correlation, exceptions, health, security middleware)
-├── integration/            # Integration tests (test_example_integration.py)
-├── conftest.py            # Pytest fixtures
-└── test_example.py        # Example tests
+├── unit/                    # One folder per package
+├── integration/             # The HTTP API end to end with a fake converter
+├── fixtures/                # Recorded and hand-written upstream and docling JSON
+└── support/                 # Fakes (converter, GCS)
 
-docs/                       # MkDocs documentation
-├── index.md               # Home page
-└── ...                    # Additional docs
+docs/                        # MkDocs documentation; planning and ADRs in docs/planning/
 ```
 
 ---
@@ -458,7 +453,9 @@ docs/                       # MkDocs documentation
 - Configuration: Use Pydantic Settings with `.env` files
 - Logging: Structured logging via `src/foundry_unify/utils/logging.py`
 - Error Handling: Custom exceptions in `src/foundry_unify/core/exceptions.py`
-- Correlation: Request tracing via `src/foundry_unify/middleware/correlation.py`
+- Errors on the wire: codes, HTTP statuses and retry hints live in `src/foundry_unify/core/errors.py`
+- Correlation: `src/foundry_unify/middleware/request_context.py` sets `X-Correlation-ID` and the log context
+- Never log document text, file paths from upstream, or upstream error text
 ### Exception Hierarchy
 
 Use the centralized exception hierarchy for consistent error handling:
@@ -503,84 +500,17 @@ except ValidationError as e:
 | `APIError` | External API errors |
 | `DatabaseError` | Database operation errors |
 | `BusinessLogicError` | Domain rule violations |
-### Correlation ID Patterns (Observability)
+### Observability
 
-Request correlation enables distributed tracing and log correlation:
-
-```python
-from fastapi import FastAPI
-from foundry_unify.middleware import (
-    CorrelationMiddleware,
-    get_correlation_id,
-    add_security_middleware,
-)
-
-app = FastAPI()
-
-# Add correlation middleware (should be added first)
-app.add_middleware(CorrelationMiddleware)
-
-# Add security middleware
-add_security_middleware(app)
-
-@app.get("/")
-async def root():
-    # Access correlation ID anywhere in request context
-    correlation_id = get_correlation_id()
-    return {"correlation_id": correlation_id}
-```
-
-**Supported Headers**:
-
-| Header | Purpose |
-|--------|---------|
-| `X-Correlation-ID` | Primary correlation header |
-| `X-Request-ID` | Unique request identifier |
-| `X-Trace-ID` | Distributed tracing ID |
-| `X-Span-ID` | Span ID for tracing |
-
-**Log Correlation**:
-
-Logs automatically include correlation IDs when logging is configured:
+`RequestContextMiddleware` takes `X-Correlation-ID` (or `X-Request-ID`) from the request, or creates one, binds it
+to every log record of the request and returns it in the response. Work moved to another thread keeps it when run
+through `contextvars.copy_context()`.
 
 ```python
-from foundry_unify.utils.logging import setup_logging, get_logger
-
-# Enable correlation in logs
-setup_logging(level="INFO", json_logs=True, include_correlation=True)
+from foundry_unify.utils.logging import get_logger
 
 logger = get_logger(__name__)
-logger.info("Processing request")  # Includes correlation_id automatically
-```
-
-**Example JSON Log Output**:
-
-```json
-{
-  "event": "Processing request",
-  "logger": "my_module",
-  "level": "info",
-  "timestamp": "2024-01-15T10:30:00Z",
-  "correlation_id": "550e8400-e29b-41d4-a716-446655440000",
-  "request_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-}
-```
-
-**Background Jobs**:
-
-For background jobs without HTTP context, set correlation manually:
-
-```python
-from foundry_unify.middleware.correlation import (
-    set_correlation_id,
-    generate_correlation_id,
-)
-
-def process_background_job(job_id: str):
-    # Generate or use existing correlation ID
-    set_correlation_id(generate_correlation_id())
-    # All logs in this context will include the correlation ID
-    logger.info("Processing job", job_id=job_id)
+logger.info("document_processed", pages=12, tier="standard")
 ```
 
 **Docstrings** (Google Style):
@@ -606,23 +536,9 @@ def process_data(input_path: str, max_rows: int = 1000) -> dict[str, Any]:
 
 ## Configuration Management
 
-Use Pydantic Settings for environment-based configuration:
-
-```python
-from pydantic_settings import BaseSettings
-from pydantic import Field
-
-class Settings(BaseSettings):
-    project_name: str = "Foundry Unify"
-    log_level: str = Field(default="INFO", env="LOG_LEVEL")
-    debug: bool = Field(default=False, env="DEBUG")
-
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-
-settings = Settings()
-```
+All settings are in `foundry_unify.core.config.Settings` (Pydantic Settings, prefix `FOUNDRY_UNIFY_`, `.env` read).
+Read them with `get_settings()`, or pass a `Settings` object in; there is no module-level `settings`. Document a new
+setting in `.env.example` and `docs/guides/configuration.md`.
 
 ---
 

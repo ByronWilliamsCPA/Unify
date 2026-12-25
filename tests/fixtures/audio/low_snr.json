@@ -1,0 +1,218 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 9.8,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 2.1488205865224335,
+    "silence_ratio": 0.0,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.597686767578125,
+    "rms_level_db": -16.939197610715002,
+    "duration_seconds": 9.8,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.5358136764420405,
+    "quality_level": "poor",
+    "warnings": [
+      "Low signal-to-noise ratio (2.1 dB). Transcription accuracy may be reduced."
+    ],
+    "speech_ratio": 1.0
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.6262,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "full_text": "Good morning. Let's review the storage migration plan. We have two open items before Friday. The first item is the bucket layout. It is ready for review.",
+    "utterances": [
+      {
+        "start_ms": 240,
+        "end_ms": 3120,
+        "text": "Good morning. Let's review the storage migration plan.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.6371
+      },
+      {
+        "start_ms": 3400,
+        "end_ms": 5880,
+        "text": "We have two open items before Friday.",
+        "speaker_id": "speaker_0",
+        "confidence": 0.6264000000000001
+      },
+      {
+        "start_ms": 6100,
+        "end_ms": 9450,
+        "text": "The first item is the bucket layout. It is ready for review.",
+        "speaker_id": "speaker_1",
+        "confidence": 0.6188
+      }
+    ]
+  },
+  "speakers": [
+    {
+      "id": "speaker_0",
+      "label": "Speaker 1",
+      "speaking_time_seconds": 5.36
+    },
+    {
+      "id": "speaker_1",
+      "label": "Speaker 2",
+      "speaking_time_seconds": 3.35
+    }
+  ],
+  "docling_document": {
+    "schema_name": "DoclingDocument",
+    "version": "1.10.0",
+    "name": "audio_transcript",
+    "furniture": {
+      "self_ref": "#/furniture",
+      "children": [],
+      "content_layer": "furniture",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "body": {
+      "self_ref": "#/body",
+      "children": [
+        {
+          "$ref": "#/texts/0"
+        },
+        {
+          "$ref": "#/texts/3"
+        }
+      ],
+      "content_layer": "body",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "groups": [],
+    "texts": [
+      {
+        "self_ref": "#/texts/0",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/1"
+          },
+          {
+            "$ref": "#/texts/2"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 0,
+          "audio__duration_ms": 5359,
+          "audio__utterance_count": 2
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 1",
+        "text": "Speaker 1",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/1",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "fe422df1-98d0-47e3-b6af-4c287e9b95b3",
+          "audio__start_ms": 240,
+          "audio__end_ms": 3120,
+          "audio__confidence": 0.6371,
+          "audio__playback_url": "#t=0.24,3.12",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "Good morning. Let's review the storage migration plan.",
+        "text": "Good morning. Let's review the storage migration plan."
+      },
+      {
+        "self_ref": "#/texts/2",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "0c7f658c-0f2a-4c39-be00-bc41dc0c1638",
+          "audio__start_ms": 3400,
+          "audio__end_ms": 5880,
+          "audio__confidence": 0.6264,
+          "audio__playback_url": "#t=3.4,5.88",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "We have two open items before Friday.",
+        "text": "We have two open items before Friday."
+      },
+      {
+        "self_ref": "#/texts/3",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/4"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 1,
+          "audio__duration_ms": 3349,
+          "audio__utterance_count": 1
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 2",
+        "text": "Speaker 2",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/4",
+        "parent": {
+          "$ref": "#/texts/3"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "3c66d55f-c836-47ad-8df5-6ca6fff3afa1",
+          "audio__start_ms": 6100,
+          "audio__end_ms": 9450,
+          "audio__confidence": 0.6188,
+          "audio__playback_url": "#t=6.1,9.45",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "The first item is the bucket layout. It is ready for review.",
+        "text": "The first item is the bucket layout. It is ready for review."
+      }
+    ],
+    "pictures": [],
+    "tables": [],
+    "key_value_items": [],
+    "form_items": [],
+    "pages": {},
+    "_audio_processor": {
+      "speaker_count": 2,
+      "utterance_count": 3,
+      "total_duration_ms": 0
+    }
+  }
+}

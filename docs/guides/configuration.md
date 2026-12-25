@@ -9,52 +9,99 @@ tags:
   - configuration
 ---
 
-This guide covers all configuration options for Foundry Unify.
+Unify reads its settings from environment variables with the `FOUNDRY_UNIFY_` prefix, and from a `.env` file in
+the working directory. Environment variables win over the file, and an empty value counts as not set.
+[`.env.example`](https://github.com/ByronWilliamsCPA/Unify/blob/main/.env.example) lists every setting with its
+default.
 
-## Environment Variables
+## API
 
-Foundry Unify uses environment variables for configuration:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FOUNDRY_UNIFY_API_KEY` | unset | When set, `/v1` requires it in the `X-API-Key` header. Required with `gcs`. |
+| `FOUNDRY_UNIFY_ALLOW_UNAUTHENTICATED` | `false` | Start on the `gcs` backend without a key. |
+| `FOUNDRY_UNIFY_ALLOWED_ENVIRONMENTS` | `dev,staging,prod` | Environments this deployment may read and write. |
+| `FOUNDRY_UNIFY_DOCS_ENABLED` | `true` | Serve `/docs`, `/redoc` and `/openapi.json`. |
+| `FOUNDRY_UNIFY_MAX_REQUEST_BYTES` | `65536` | Largest request body. |
+| `FOUNDRY_UNIFY_MAX_CONCURRENT_DOCUMENTS` | `2` | Further requests get 503 with `Retry-After`. See [Memory](#memory). |
+| `FOUNDRY_UNIFY_MAX_PARALLEL_PAGES` | `4` | Page images converted at once per document. |
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `LOG_LEVEL` | Logging level (DEBUG, INFO, WARNING, ERROR) | `INFO` |
-| `JSON_LOGS` | Enable JSON log format | `false` |
+Without `FOUNDRY_UNIFY_API_KEY`, anyone who reaches the service can use it. Set it in every shared environment.
+With the `gcs` backend, which is the default, the service does not start without one. An empty value counts as not
+set. Set `FOUNDRY_UNIFY_ALLOW_UNAUTHENTICATED=true` only where something in front of the service controls access.
 
-## Configuration File
+## Storage
 
-Create a `.env` file in your project root:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FOUNDRY_UNIFY_STORAGE_BACKEND` | `gcs` | `gcs` or `local`. |
+| `FOUNDRY_UNIFY_GCS_BUCKET_TEMPLATE` | `rag-pipeline-{env}` | Bucket name; `{env}` comes from the request. |
+| `FOUNDRY_UNIFY_LOCAL_STORAGE_ROOT` | `var/storage` | Root of the local backend. It must exist. |
+| `FOUNDRY_UNIFY_STORAGE_TIMEOUT_SECONDS` | `60` | Time limit for one storage call. |
+| `FOUNDRY_UNIFY_MAX_METADATA_BYTES` | `16777216` | Largest upstream metadata file or transcript. |
+| `FOUNDRY_UNIFY_MAX_SOURCE_BYTES` | `134217728` | Largest source file or page image. See [Memory](#memory). |
 
-```bash
-# Logging
-LOG_LEVEL=INFO
-JSON_LOGS=false
+The GCS backend uses Application Default Credentials. It needs permission to list, read and create objects in each
+allowed environment's bucket, and to replace an existing `DoclingDOM.json`.
 
-# Add your configuration here
+## docling-serve
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FOUNDRY_UNIFY_DOCLING_SERVE_URL` | `http://localhost:5001` | Base URL. |
+| `FOUNDRY_UNIFY_DOCLING_API_KEY` | unset | Sent as `X-Api-Key`. |
+| `FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` | `300` | Time for one file from upload to result. See below. |
+| `FOUNDRY_UNIFY_DOCLING_REQUEST_TIMEOUT_SECONDS` | `60` | Time limit for one HTTP exchange. |
+| `FOUNDRY_UNIFY_DOCLING_POLL_INTERVAL_SECONDS` | `2` | Pause between status polls. |
+| `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` | `3` | Tries per exchange on transient failures. See below. |
+| `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` | `67108864` | Largest conversion result. See [Memory](#memory). |
+
+docling-serve is told to stop after 90% of the time left for a file. A file it cannot finish in that fails with
+`DOCLING_TIMEOUT` and nothing is written, so that pages cut off by the limit never replace a complete result. Raise
+`FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` for long documents: retrying alone does not help them.
+
+The limit applies to each converted file, and none applies to a whole document. A PDF is one file, so a long one needs a
+higher value. A scan converted from page images is one file per page: each page gets the full limit, and the request can
+take many times longer. Set the caller's HTTP timeout with that in mind.
+
+An upload gets at most `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` tries, because it may start a conversion. Status and
+result requests change nothing, so while docling-serve is unreachable or busy they are repeated for up to 60 s,
+which covers a restart.
+
+The client ignores proxy environment variables, so that documents cannot be rerouted through a proxy by accident.
+Unify is tested against docling-serve 1.43.0. Pin the version you deploy.
+
+The stock image ships a limited set of Tesseract language packs. For Arabic, Persian, Urdu or Hebrew documents,
+add the `ara`, `fas`, `urd` and `heb` packs to the docling-serve image.
+
+## Memory
+
+The production compose file gives the container 4 GiB (`mem_limit`). Three settings decide the peak:
+
+```text
+150 MiB + MAX_CONCURRENT_DOCUMENTS x (MAX_SOURCE_BYTES + 22 x MAX_DOCLING_RESPONSE_BYTES)
 ```
 
-## Pydantic Settings
+A document's source file stays in memory while docling-serve converts it. Parsing the result takes about 11 times the
+result's size when it is mostly tables, and about 22 times when it is mostly short pieces of text. With the defaults the
+formula gives about 3.1 GiB. It counts one conversion per document: a scan converted from page images runs
+`MAX_PARALLEL_PAGES` at once, but each image and its result cover one page. In a test with a 2 GiB limit, two documents
+at once, each with a 128 MiB source and a 63 MiB result of short text items, went over it. A larger file or result than
+the limits is refused with `ARTIFACT_TOO_LARGE`, which a retry cannot change. Before raising one of the three settings,
+or lowering `mem_limit`, work the formula again. A container that runs out of memory loses every job in progress.
 
-Configuration is managed via Pydantic Settings for type safety:
+## Logging and audio
 
-```python
-from foundry_unify.core.config import settings
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `FOUNDRY_UNIFY_LOG_LEVEL` | `INFO` | `DEBUG` to `CRITICAL`. |
+| `FOUNDRY_UNIFY_JSON_LOGS` | `false` | One JSON object per line. The container image turns this on. |
+| `FOUNDRY_UNIFY_INCLUDE_TIMESTAMP` | `true` | Add a timestamp to each record. |
+| `FOUNDRY_UNIFY_AUDIO_SNR_WARNING_DB` | `10` | Below this signal-to-noise ratio the DOM carries a warning. |
 
-# Access settings
-print(settings.log_level)
-```
+Document text is never written to the log.
 
-## Development vs Production
+## Running it
 
-### Development
-
-```bash
-LOG_LEVEL=DEBUG
-JSON_LOGS=false
-```
-
-### Production
-
-```bash
-LOG_LEVEL=INFO
-JSON_LOGS=true
-```
+Run one worker and one replica. The registry that answers `processing` and `failed` on the status route is held in
+memory, and so is the guard against processing one trace twice at once.

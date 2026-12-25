@@ -1,223 +1,130 @@
-"""Structured logging configuration using structlog and rich.
+"""Structured logging in one format for our own records and for libraries.
 
-Provides JSON-formatted logs for production environments with rich console
-output for development. All logs include contextual information for debugging
-and monitoring.
-
-Features:
-- Rich console output for development
-- JSON-formatted logs for production
-- Correlation ID support for distributed tracing
-- Performance logging helpers
-
-Note: Module named "logging" intentionally shadows stdlib for project-specific
-configuration.
+uvicorn, httpx and the Google clients log through the standard library. Their records
+go through the same processors as ours, so a JSON log stream is JSON on every line and
+every line written during a request carries its correlation id.
 """
+
+from __future__ import annotations
 
 import logging
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import structlog
-from rich.console import Console
-from rich.logging import RichHandler
-from structlog.stdlib import BoundLogger
-
-from foundry_unify.middleware.correlation import (
-    correlation_context_processor,
-)
+from structlog.stdlib import BoundLogger, ProcessorFormatter
 
 if TYPE_CHECKING:
-    from structlog.types import EventDict, Processor, WrappedLogger
+    from structlog.typing import Processor
 
-# Global console for rich output (stderr for proper output separation)
-console = Console(stderr=True)
+_SERVER_LOGGERS = ("uvicorn", "uvicorn.error", "uvicorn.access")
+
+# These write request URLs below WARNING, which contain task ids and object names, and
+# some of them add headers at DEBUG.
+_QUIET_LOGGERS = ("httpx", "httpcore", "urllib3", "google")
 
 
 def setup_logging(
-    level: str = "INFO",
-    json_logs: bool = False,
-    include_timestamp: bool = True,
-    include_correlation: bool = True,
+    level: str = "INFO", *, json_logs: bool = False, include_timestamp: bool = True
 ) -> None:
-    """Configure structured logging for the application.
+    """Send every log record to standard output through one formatter.
 
-    Sets up both standard logging and structlog with appropriate handlers
-    for the environment (JSON for production, rich console for development).
+    Calling it again replaces the earlier configuration. Handlers installed by others,
+    such as a test runner's, are left alone.
 
     Args:
-        level (str): Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL).
-            Defaults to INFO.
-        json_logs (bool): If True, output JSON logs (production mode). If False,
-            use rich console formatting (development mode). Defaults to False.
-        include_timestamp (bool): Whether to include timestamps in log output.
-            Defaults to True.
-        include_correlation (bool): Whether to include correlation IDs from request
-            context in log output. Defaults to True. Requires API framework.
-
-    Example:
-        >>> # Development setup
-        >>> setup_logging(level="DEBUG", json_logs=False)
-
-        >>> # Production setup with correlation
-        >>> setup_logging(level="INFO", json_logs=True, include_correlation=True)
+        level (str): Lowest level that is logged.
+        json_logs (bool): Emit JSON lines instead of console output.
+        include_timestamp (bool): Add a UTC timestamp to every record.
     """
-    log_level = getattr(logging, level.upper(), logging.INFO)
-
-    # Configure standard Python logging
-    logging.basicConfig(
-        format="%(message)s",
-        level=log_level,
-        handlers=[
-            (
-                RichHandler(
-                    console=console,
-                    rich_tracebacks=True,
-                    show_time=include_timestamp,
-                    show_level=True,
-                    show_path=True,
-                )
-                if not json_logs
-                else logging.StreamHandler(sys.stdout)
-            )
-        ],
-    )
-
-    # Define a no-op processor for when timestamp is disabled
-    def noop_processor(
-        _logger: "WrappedLogger",
-        _method_name: str,
-        event_dict: "EventDict",
-    ) -> "EventDict":
-        """No-op processor that passes through the event dict unchanged."""
-        return event_dict
-
-    # Configure structlog processors
-    processors: list[Processor] = [
-        structlog.stdlib.filter_by_level,
+    shared: list[Processor] = [
+        structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_logger_name,
         structlog.stdlib.add_log_level,
-        structlog.stdlib.PositionalArgumentsFormatter(),
-        (
-            structlog.processors.TimeStamper(fmt="iso")
-            if include_timestamp
-            else noop_processor
-        ),
         structlog.processors.StackInfoRenderer(),
-        structlog.processors.format_exc_info,
-        structlog.processors.UnicodeDecoder(),
     ]
-
-    # Add correlation ID processor for request tracing
-    if include_correlation:
-        # Insert after add_log_level for consistent ordering
-        processors.insert(3, correlation_context_processor)
-
-    if json_logs:
-        # Production: JSON logs for easy parsing and aggregation
-        processors.append(structlog.processors.JSONRenderer())
-    else:
-        # Development: Rich console output with colors and formatting
-        processors.append(structlog.dev.ConsoleRenderer(colors=True))
+    if include_timestamp:
+        shared.append(structlog.processors.TimeStamper(fmt="iso", utc=True))
 
     structlog.configure(
-        processors=processors,
-        context_class=dict,
+        processors=[
+            structlog.stdlib.filter_by_level,
+            *shared,
+            ProcessorFormatter.wrap_for_formatter,
+        ],
+        wrapper_class=BoundLogger,
         logger_factory=structlog.stdlib.LoggerFactory(),
-        cache_logger_on_first_use=True,
     )
+
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(
+        ProcessorFormatter(
+            foreign_pre_chain=shared,
+            processors=[
+                ProcessorFormatter.remove_processors_meta,
+                *_renderers(json_logs=json_logs),
+            ],
+        )
+    )
+    root = logging.getLogger()
+    for existing in list(root.handlers):
+        if isinstance(existing.formatter, ProcessorFormatter):
+            root.removeHandler(existing)
+    root.addHandler(handler)
+    root.setLevel(level)
+    _adopt_library_loggers()
+
+
+def _renderers(*, json_logs: bool) -> list[Processor]:
+    """Choose the last processors, which turn a record into text.
+
+    Neither choice prints local variables with a traceback. structlog's other
+    formatters do, and those variables can hold document text and credentials.
+
+    Args:
+        json_logs (bool): Whether to render JSON.
+
+    Returns:
+        list[Processor]: The rendering processors.
+    """
+    if json_logs:
+        return [
+            structlog.processors.format_exc_info,
+            structlog.processors.JSONRenderer(),
+        ]
+    return [
+        structlog.dev.ConsoleRenderer(
+            colors=sys.stdout.isatty(),
+            exception_formatter=structlog.dev.plain_traceback,
+        )
+    ]
+
+
+def _adopt_library_loggers() -> None:
+    """Route library loggers to the root handler and quieten the talkative ones."""
+    for name in _SERVER_LOGGERS:
+        logger = logging.getLogger(name)
+        # Follow our level, not the one the server set for itself.
+        logger.setLevel(logging.NOTSET)
+        # A logger that was silenced, as ``uvicorn --no-access-log`` does, has no
+        # handlers and does not propagate. It is left that way.
+        if logger.handlers:
+            logger.handlers.clear()
+            logger.propagate = True
+    for name in _QUIET_LOGGERS:
+        logger = logging.getLogger(name)
+        logger.setLevel(logging.WARNING)
+        # google-api-core stops propagation when nobody configured its logger first.
+        logger.propagate = True
 
 
 def get_logger(name: str) -> BoundLogger:
-    """Get a structured logger instance.
-
-    Creates or retrieves a structlog logger with the given name. This should
-    typically be called with __name__ to create module-specific loggers.
+    """Return a structured logger.
 
     Args:
-        name (str): Logger name (typically __name__ of the module).
+        name (str): Logger name, usually ``__name__``.
 
     Returns:
-        BoundLogger: Configured structlog logger instance.
-
-    Example:
-        >>> logger = get_logger(__name__)
-        >>> logger.info("Processing started", document_id="doc_001")
-        >>> logger.warning("Low confidence", confidence=0.45, threshold=0.5)
-        >>> logger.error("Processing failed", error="file_not_found")
+        BoundLogger: The logger.
     """
-    # Cast to BoundLogger for type checking - structlog.get_logger returns
-    # a BoundLogger when configured with stdlib LoggerFactory
-    result: BoundLogger = structlog.get_logger(name)  # pyright: ignore[reportAssignmentType]
-    return result
-
-
-def log_performance(
-    logger: BoundLogger,
-    operation: str,
-    duration_ms: float,
-    success: bool = True,
-    **context: object,
-) -> None:
-    """Log performance metrics for an operation.
-
-    Provides a standardized way to log performance data with operation name,
-    duration, success status, and additional context.
-
-    Args:
-        logger (BoundLogger): Structlog logger instance from get_logger().
-        operation (str): Name of the operation being timed.
-        duration_ms (float): Duration in milliseconds.
-        success (bool): Whether the operation succeeded. Defaults to True.
-        **context (object): Additional context key-value pairs to include in the log.
-
-    Example:
-        >>> logger = get_logger(__name__)
-        >>> log_performance(
-        ...     logger,
-        ...     operation="image_processing",
-        ...     duration_ms=42.5,
-        ...     success=True,
-        ...     image_count=10,
-        ...     output_dir="/results",
-        ... )
-    """
-    logger.info(
-        "performance",
-        operation=operation,
-        duration_ms=round(duration_ms, 2),
-        success=success,
-        **context,
-    )
-
-
-# Example usage and testing
-if __name__ == "__main__":
-    # Setup for development (rich console)
-    setup_logging(level="DEBUG", json_logs=False)
-
-    logger = get_logger(__name__)
-
-    logger.debug("Debug message", extra_field="debug_value")
-    logger.info("Processing started", document_id="doc_001", pages=10)
-    logger.warning("Low confidence detection", confidence=0.42, threshold=0.5)
-    logger.error("Failed to process", error="file_not_found", path="./missing.pdf")
-
-    log_performance(
-        logger,
-        operation="image_quality_assessment",
-        duration_ms=15.3,
-        success=True,
-        model="resnet18",
-    )
-
-    # Example of structured error logging
-    def _raise_example_error() -> None:
-        """Helper function to demonstrate error logging."""
-        error_msg = "Example error for demonstration"
-        raise ValueError(error_msg)
-
-    try:
-        _raise_example_error()
-    except Exception:
-        logger.exception("Unexpected error during processing")
+    return cast("BoundLogger", structlog.get_logger(name))

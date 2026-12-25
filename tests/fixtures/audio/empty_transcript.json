@@ -1,0 +1,188 @@
+{
+  "document_id": "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11",
+  "trace_id": "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44",
+  "source_track": "audio",
+  "source_file": "gs://rag-pipeline-dev/9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44/00-source/meeting.wav",
+  "audio_properties": {
+    "duration_seconds": 5.0,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "format": "wav"
+  },
+  "audio_quality": {
+    "snr_db": 47.53901174503304,
+    "silence_ratio": 0.7955112219451371,
+    "clipping_ratio": 0.0,
+    "peak_amplitude": 0.30078125,
+    "rms_level_db": -23.69017483453549,
+    "duration_seconds": 5.0,
+    "sample_rate": 16000,
+    "channels": 1,
+    "quality_score": 0.7016832917705735,
+    "quality_level": "good",
+    "warnings": [
+      "High silence ratio (79.6%). Consider trimming silent sections for cost savings."
+    ],
+    "speech_ratio": 0.2045
+  },
+  "deepgram_metadata": {
+    "model": "nova-2",
+    "language": "en",
+    "confidence": 0.0,
+    "processing_time_seconds": 1.84
+  },
+  "transcription": {
+    "full_text": "",
+    "utterances": [
+      {
+        "start_ms": 1000,
+        "end_ms": 1600,
+        "text": "",
+        "speaker_id": "speaker_0",
+        "confidence": 0.0
+      },
+      {
+        "start_ms": 3000,
+        "end_ms": 3400,
+        "text": "",
+        "speaker_id": "speaker_1",
+        "confidence": 0.0
+      }
+    ]
+  },
+  "speakers": [
+    {
+      "id": "speaker_0",
+      "label": "Speaker 1",
+      "speaking_time_seconds": 0.6
+    },
+    {
+      "id": "speaker_1",
+      "label": "Speaker 2",
+      "speaking_time_seconds": 0.4
+    }
+  ],
+  "docling_document": {
+    "schema_name": "DoclingDocument",
+    "version": "1.10.0",
+    "name": "audio_transcript",
+    "furniture": {
+      "self_ref": "#/furniture",
+      "children": [],
+      "content_layer": "furniture",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "body": {
+      "self_ref": "#/body",
+      "children": [
+        {
+          "$ref": "#/texts/0"
+        },
+        {
+          "$ref": "#/texts/2"
+        }
+      ],
+      "content_layer": "body",
+      "name": "_root_",
+      "label": "unspecified"
+    },
+    "groups": [],
+    "texts": [
+      {
+        "self_ref": "#/texts/0",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/1"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 0,
+          "audio__duration_ms": 600,
+          "audio__utterance_count": 1
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 1",
+        "text": "Speaker 1",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/1",
+        "parent": {
+          "$ref": "#/texts/0"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "33fff930-394f-427f-8955-a46f49606226",
+          "audio__start_ms": 1000,
+          "audio__end_ms": 1600,
+          "audio__confidence": 0.0,
+          "audio__playback_url": "#t=1,1.6",
+          "audio__speaker_id": 0
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "",
+        "text": ""
+      },
+      {
+        "self_ref": "#/texts/2",
+        "parent": {
+          "$ref": "#/body"
+        },
+        "children": [
+          {
+            "$ref": "#/texts/3"
+          }
+        ],
+        "content_layer": "body",
+        "meta": {
+          "audio__speaker_id": 1,
+          "audio__duration_ms": 399,
+          "audio__utterance_count": 1
+        },
+        "label": "section_header",
+        "prov": [],
+        "orig": "Speaker 2",
+        "text": "Speaker 2",
+        "level": 1
+      },
+      {
+        "self_ref": "#/texts/3",
+        "parent": {
+          "$ref": "#/texts/2"
+        },
+        "children": [],
+        "content_layer": "body",
+        "meta": {
+          "audio__utterance_id": "87df61b3-1f56-4901-89ee-ee00a5bb61c8",
+          "audio__start_ms": 3000,
+          "audio__end_ms": 3400,
+          "audio__confidence": 0.0,
+          "audio__playback_url": "#t=3,3.4",
+          "audio__speaker_id": 1
+        },
+        "label": "paragraph",
+        "prov": [],
+        "orig": "",
+        "text": ""
+      }
+    ],
+    "pictures": [],
+    "tables": [],
+    "key_value_items": [],
+    "form_items": [],
+    "pages": {},
+    "_audio_processor": {
+      "speaker_count": 2,
+      "utterance_count": 2,
+      "total_duration_ms": 0
+    }
+  }
+}
