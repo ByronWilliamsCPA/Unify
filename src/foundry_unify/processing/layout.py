@@ -47,6 +47,7 @@ def analyse_layout(
             page.elements,
             trust_engine=not page.engine_order_suspect,
             right_to_left=right_to_left,
+            page_size=(page.width, page.height),
         )
         page.elements = [page.elements[i] for i in order.indexes]
         page.reading_order_confidence = order.confidence

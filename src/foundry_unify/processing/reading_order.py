@@ -7,6 +7,10 @@ Titles, mid-page figures and changes in column count need no column detection.
 
 docling keeps the last word on pages it understood. The comparison with the graph gives
 a confidence, which Chunk uses to choose its fallback strategy.
+
+Known limitation: rows of labels and values on a right-to-left page, as in a form, are
+read column by column, because docling's order is not used there and the rules above do
+not know rows. Such a page only gets a lower confidence.
 """
 
 from __future__ import annotations
@@ -27,6 +31,11 @@ _SAME_COLUMN_OVERLAP = 0.10
 _VERTICAL_SLACK = 0.25
 _CONFLICT_OVERLAP = 0.50
 _INSIDE_PICTURE = 0.80
+_PAGE_SIZED = 0.80  # a picture over more of the page is a background or a frame
+_LINE_HEIGHT = 0.03  # of the page height; a taller box holds more than one line
+_SAME_LINE = 0.50
+
+PICTURE_LABELS = frozenset({"picture", "chart"})
 
 _AGREEMENT_WEIGHT = 0.5
 _DETERMINACY_WEIGHT = 0.3
@@ -65,6 +74,7 @@ def order_page(
     *,
     trust_engine: bool = True,
     right_to_left: bool = False,
+    page_size: tuple[float | None, float | None] = (None, None),
 ) -> PageOrder:
     """Order the elements of one page.
 
@@ -78,6 +88,8 @@ def order_page(
             page's layout was misread, as when text columns came back as a table.
         right_to_left (bool): The page is in a right-to-left script. docling always
             reads columns left to right, so its order is then not used either.
+        page_size (tuple[float | None, float | None]): Width and height of the page.
+            Without them no picture counts as a background and no box as one line.
 
     Returns:
         PageOrder: A permutation of the input and how far it can be trusted.
@@ -88,7 +100,13 @@ def order_page(
         groups.setdefault(group, []).append(index)
     body = groups.get("body", [])
 
-    boxes = _placed_boxes(elements, body, right_to_left=right_to_left)
+    inside = inside_pictures(elements, page_size)
+    boxes = _placed_boxes(
+        elements,
+        [i for i in body if i not in inside],
+        right_to_left=right_to_left,
+        page_size=page_size,
+    )
     trusted = trust_engine and not right_to_left
     if len(boxes) > MAX_GRAPH_ELEMENTS:
         ordered, confidence = body, None
@@ -101,6 +119,14 @@ def order_page(
             coverage=_coverage(elements, body),
             engine_order=[i for i in body if i in boxes] if trusted else None,
         )
+        boxed = [i for i in body if elements[i].box is not None]
+        if 2 * len(inside.intersection(boxed)) > len(boxed):
+            confidence = None  # most of the text was never compared
+        # #EDGE: data-integrity: label and value rows of a right-to-left page were
+        # read column by column.
+        # #VERIFY: single lines that stand side by side lower the confidence.
+        if confidence is not None and right_to_left and page_size[1]:
+            confidence = round(confidence * (1 - _in_rows(boxes, page_size[1])), 4)
     indexes = (
         *groups.get("page_header", ()),
         *ordered,
@@ -113,36 +139,97 @@ def order_page(
 _FIXED_GROUPS = frozenset({"page_header", "page_footer", "footnote"})
 
 
-def _placed_boxes(
-    elements: Sequence[ParsedElement], body: list[int], *, right_to_left: bool
-) -> dict[int, Box]:
-    """Collect the boxes that take part in ordering.
-
-    Text inside a picture follows the picture, so it would only add conflicts.
+def inside_pictures(
+    elements: Sequence[ParsedElement], page_size: tuple[float | None, float | None]
+) -> set[int]:
+    """Find the elements that lie mostly inside a picture or chart.
 
     Args:
-        elements (Sequence[ParsedElement]): All elements of the page.
-        body (list[int]): Indexes of the body elements.
-        right_to_left (bool): Mirror the boxes, so that one set of rules serves both.
+        elements (Sequence[ParsedElement]): The elements of one page.
+        page_size (tuple[float | None, float | None]): Width and height of the page. A
+            picture over most of it is a background or a frame and holds nothing.
 
     Returns:
-        dict[int, Box]: Boxes by element index.
+        set[int]: Positions of the contained elements in the input.
     """
-    boxes = {i: box for i in body if (box := elements[i].box) is not None}
-    pictures = [i for i in boxes if elements[i].label == "picture"]
-    inside = {
+    boxes = {i: e.box for i, e in enumerate(elements) if e.box is not None}
+    pictures = [
+        i
+        for i, box in boxes.items()
+        if elements[i].label in PICTURE_LABELS and not _is_backdrop(box, page_size)
+    ]
+    return {
         i
         for i, box in boxes.items()
         for p in pictures
         if i != p and _shared_area(box, boxes[p]) > _INSIDE_PICTURE * _area(box)
     }
-    placed = {i: box for i, box in boxes.items() if i not in inside}
+
+
+def _is_backdrop(box: Box, page_size: tuple[float | None, float | None]) -> bool:
+    """Whether a box covers most of the page."""
+    width, height = page_size
+    if not width or not height:
+        return False
+    return _area(box) > _PAGE_SIZED * width * height
+
+
+def _placed_boxes(
+    elements: Sequence[ParsedElement],
+    outside: list[int],
+    *,
+    right_to_left: bool,
+    page_size: tuple[float | None, float | None],
+) -> dict[int, Box]:
+    """Collect the boxes that take part in ordering.
+
+    Text inside a picture follows the picture, so it would only add conflicts. A
+    picture that covers the page is left out itself, so that its text is ordered.
+
+    Args:
+        elements (Sequence[ParsedElement]): All elements of the page.
+        outside (list[int]): Indexes of the body elements that are in no picture.
+        right_to_left (bool): Mirror the boxes, so that one set of rules serves both.
+        page_size (tuple[float | None, float | None]): Width and height of the page.
+
+    Returns:
+        dict[int, Box]: Boxes by element index.
+    """
+    boxes = {
+        i: box
+        for i in outside
+        if (box := elements[i].box) is not None
+        and not (elements[i].label in PICTURE_LABELS and _is_backdrop(box, page_size))
+    }
     if right_to_left:
         return {
             i: Box(-box.right, box.top, -box.left, box.bottom)
-            for i, box in placed.items()
+            for i, box in boxes.items()
         }
-    return placed
+    return boxes
+
+
+def _in_rows(boxes: dict[int, Box], page_height: float) -> float:
+    """Measure how many single lines stand side by side, as label and value do.
+
+    Args:
+        boxes (dict[int, Box]): Boxes by element index.
+        page_height (float): Height of the page, to tell a line from a paragraph.
+
+    Returns:
+        float: Share of the elements that share a row with one in another column.
+    """
+    tallest = _LINE_HEIGHT * page_height
+    lines = [i for i, box in boxes.items() if box.bottom - box.top <= tallest]
+    paired: set[int] = set()
+    for n, i in enumerate(lines):
+        for j in lines[n + 1 :]:
+            a, b = boxes[i], boxes[j]
+            shorter = min(a.bottom - a.top, b.bottom - b.top)
+            level = _overlap(a.top, a.bottom, b.top, b.bottom) > _SAME_LINE * shorter
+            if level and not _same_column(a, b):
+                paired |= {i, j}
+    return len(paired) / len(boxes) if boxes else 0.0
 
 
 def _build_graph(boxes: dict[int, Box]) -> _Graph:

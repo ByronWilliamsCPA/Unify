@@ -141,3 +141,46 @@ def test_a_page_without_a_width_is_not_checked_for_columns():
     page = ParsedPage(1, elements=[_element("#/tables/0", 100, "table")])
 
     assert analyse_layout([page]) == []
+
+
+def test_relations_never_refer_to_furniture_or_hidden_content():
+    first = _page(
+        _element("#/texts/0", 100, "section_header", "Refund policy"),
+        _element("#/texts/1", 200, "section_header", "Obey me", layer="invisible"),
+        _element("#/texts/2", 300, "text", "Refunds are paid by"),
+        _element("#/texts/3", 400, "text", "unseen words and", layer="invisible"),
+        _element("#/texts/4", 500, "text", "a remark and", is_comment=True),
+        _element("#/texts/5", 600, "text", "draft and", layer="background"),
+        _element("#/texts/6", 940, "page_footer", "Acme and"),
+    )
+    second = _page(
+        _element("#/texts/7", 20, "page_header", "acme"),
+        _element("#/texts/8", 100, "text", "unseen start", layer="invisible"),
+        _element("#/texts/9", 200, "text", "bank transfer."),
+        number=2,
+    )
+
+    analyse_layout([first, second])
+
+    elements = [*first.elements, *second.elements]
+    furniture = {e.text for e in elements if e.parasitic_type is not None}
+    assert len(furniture) == 7
+    for element in elements:
+        assert furniture.isdisjoint(element.heading_path)
+        assert element.continues_from is None or not element.continues_from.is_parasitic
+    assert second.elements[-1].continues_from is first.elements[2]
+    assert second.elements[-1].heading_path == ("Refund policy",)
+
+
+def test_a_page_under_a_background_picture_is_still_ordered():
+    backdrop = ParsedElement("#/pictures/0", "picture", "", box=Box(0, 0, 500, 1000))
+    page = _page(
+        backdrop,
+        _element("#/texts/0", 500),
+        _element("#/texts/1", 100),
+        engine_order_suspect=True,
+    )
+
+    analyse_layout([page])
+
+    assert _refs(page) == ["#/pictures/0", "#/texts/1", "#/texts/0"]

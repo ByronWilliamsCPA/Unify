@@ -9,12 +9,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from foundry_unify.processing.reading_order import PICTURE_LABELS, inside_pictures
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from foundry_unify.processing.parsed import ParsedElement, ParsedPage
 
 _HEADINGS = frozenset({"title", "section_header"})
+_NOT_PROSE = PICTURE_LABELS | {"footnote", "caption"}
 _SENTENCE_ENDS = (".", "!", "?", ":", ";", "\u3002", "\uff01", "\uff1f")
 _CLOSERS = "\"')]}\u201d\u2019\u00bb"
 
@@ -51,7 +54,11 @@ def link_continuations(pages: Sequence[ParsedPage]) -> None:
     """
     previous: tuple[int, ParsedElement] | None = None
     for page in pages:
-        flow = [e for e in page.elements if _in_flow(e)]
+        # The labels of a figure are read with it, but are no part of the text.
+        inside = inside_pictures(page.elements, (page.width, page.height))
+        flow = [
+            e for i, e in enumerate(page.elements) if i not in inside and _in_flow(e)
+        ]
         if (
             previous is not None
             and flow
@@ -66,7 +73,8 @@ def _in_flow(element: ParsedElement) -> bool:
     """Whether an element is part of the running text."""
     return (
         element.parasitic_type is None
-        and element.label not in {"footnote", "caption"}
+        and element.linked_to is None  # a note of a table or picture
+        and element.label not in _NOT_PROSE
         and bool(element.text.strip())
     )
 

@@ -48,11 +48,13 @@ def test_tables_and_long_texts_are_never_flagged():
     box = Box(100, 200, 200, 250)
     table = _element(box, table=TableStructure(num_rows=0, num_cols=0))
     long_text = _element(box, text="word " * 40)
-    page = _page(table, long_text)
+    # Chinese is written without spaces, so this paragraph counts as one word.
+    unspaced = _element(box, text="\u5951" * 201)
+    page = _page(table, long_text, unspaced)
 
     apply_marks([page], read_marks(_metadata(STAMP)))
 
-    assert [e.parasitic_type for e in page.elements] == [None, None]
+    assert [e.parasitic_type for e in page.elements] == [None, None, None]
 
 
 def test_an_element_already_classified_keeps_its_type():

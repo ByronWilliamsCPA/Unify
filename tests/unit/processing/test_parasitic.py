@@ -179,6 +179,108 @@ def test_elements_without_position_or_text_and_pages_without_size_are_skipped():
 
 
 @pytest.mark.parametrize(
+    ("labels", "titles"),
+    [
+        (["section_header"] * 3, ["Annex 1", "Annex 2", "Annex 3"]),
+        (["section_header"] * 3, ["Schedule A", "Schedule B", "Schedule C"]),
+        (
+            ["section_header", "text", "text"],
+            ["Schedule A", "Schedule B", "Schedule C"],
+        ),
+        (
+            ["text", "text", "section_header"],
+            ["Schedule A", "Schedule B", "Schedule C"],
+        ),
+    ],
+    ids=["number", "letter", "heading_first", "heading_last"],
+)
+def test_headings_that_differ_by_a_number_or_letter_are_not_running_titles(
+    labels, titles
+):
+    pages = document(
+        *([element(t, 2, label)] for t, label in zip(titles, labels, strict=True))
+    )
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        ["Invoice 4471", "Invoice 5120", "Invoice 6032"],
+        ["Total due 120.00", "Total due 88.50", "Total due 240.10"],
+        ["Balance carried 1200", "Balance carried 1850", "Balance carried 2100"],
+    ],
+)
+def test_data_lines_whose_numbers_do_not_follow_the_pages_are_kept(texts):
+    pages = document(*([element(text, 95)] for text in texts))
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+def test_a_line_that_gained_a_number_does_not_join_a_running_title():
+    pages = document(
+        *([element("Statement of account", 95)] for _ in range(3)),
+        [element("Statement of account 9", 95)],
+    )
+
+    mark_furniture(pages)
+
+    assert (4, "Statement of account 9") not in flagged(pages)
+
+
+def test_a_number_that_stayed_the_same_does_not_start_to_advance():
+    pages = document(
+        *([element(f"Account {n}", 95)] for n in (3, 3, 3, 6)),
+    )
+
+    mark_furniture(pages)
+
+    assert set(flagged(pages)) == {(n, "Account 3") for n in (1, 2, 3)}
+
+
+@pytest.mark.parametrize("label", ["footnote", "caption"])
+def test_footnotes_and_captions_in_a_margin_are_kept(label):
+    pages = document(
+        *([element("Source: company filings", 95, label)] for _ in range(4))
+    )
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+def test_a_long_text_without_spaces_is_not_a_running_title():
+    pages = document(*([element("\u5951" * 201, 2)] for _ in range(4)))
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+@pytest.mark.parametrize(
+    "per_page",
+    [[["12", "12", "12"]], [["12", "12"], ["13", "13"]]],
+    ids=["one_page", "two_pages"],
+)
+def test_page_numbers_need_three_pages_not_three_equal_values(per_page):
+    pages = document(
+        *(
+            [element(text, 95 - 3 * n) for n, text in enumerate(texts)]
+            for texts in per_page
+        )
+    )
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+@pytest.mark.parametrize(
     ("text", "value"),
     [
         ("12", 12),

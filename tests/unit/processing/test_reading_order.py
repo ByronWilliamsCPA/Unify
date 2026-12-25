@@ -139,9 +139,10 @@ def test_leading_element_without_a_box_stays_first():
     assert refs(elements, order_page(elements, trust_engine=False)) == "x a0 a1 a2"
 
 
-def test_text_inside_a_picture_follows_the_picture():
+@pytest.mark.parametrize("label", ["picture", "chart"])
+def test_text_inside_a_picture_follows_the_picture(label):
     elements = [
-        element("P", 10, 10, 90, 60, "picture"),
+        element("P", 10, 10, 90, 60, label),
         element("label", 20, 20, 40, 25),
         element("after", 10, 70, 90, 80),
     ]
@@ -233,3 +234,88 @@ def test_crowded_page_keeps_engine_order_without_a_score():
 
     assert order.indexes == tuple(range(MAX_GRAPH_ELEMENTS + 1))
     assert order.confidence is None
+
+
+def test_a_picture_over_the_whole_page_does_not_hide_the_order_of_its_text():
+    elements = [
+        element("P", 0, 0, 100, 100, "picture"),
+        element("a1", 10, 50, 90, 60),
+        element("a0", 10, 20, 90, 30),
+    ]
+
+    kept = order_page(elements, page_size=(100, 100))
+    redone = order_page(elements, trust_engine=False, page_size=(100, 100))
+
+    assert refs(elements, redone) == "P a0 a1"
+    assert refs(elements, kept) == "P a1 a0"
+    assert kept.confidence == pytest.approx(0.5)
+
+
+def test_no_confidence_when_most_text_lay_inside_a_picture():
+    elements = [
+        element("P", 10, 10, 90, 60, "picture"),
+        element("x", 20, 20, 30, 25),
+        element("y", 40, 20, 50, 25),
+        element("z", 60, 20, 70, 25),
+        element("after", 10, 70, 90, 80),
+    ]
+
+    order = order_page(elements, page_size=(100, 100))
+
+    assert refs(elements, order) == "P x y z after"
+    assert order.confidence is None
+
+
+def form(rows):
+    """Label and value rows of a right-to-left form, one line each."""
+    return [
+        element(f"{name}{n}", left, 10 + 10 * n, left + 30, 12 + 10 * n)
+        for n in range(rows)
+        for name, left in (("label", 60), ("value", 10))
+    ]
+
+
+def test_right_to_left_rows_that_were_read_by_column_get_a_low_confidence():
+    elements = form(3)
+
+    order = order_page(elements, right_to_left=True, page_size=(100, 100))
+
+    # Known limitation: the rows are not recognized, only doubted.
+    assert refs(elements, order) == "label0 label1 label2 value0 value1 value2"
+    assert order.confidence is not None
+    assert order.confidence < 0.5
+
+
+def test_right_to_left_rows_lower_confidence_by_their_share_of_the_page():
+    title = element("title", 10, 2, 90, 4)
+    elements = [title, *form(1)]
+
+    order = order_page(elements, right_to_left=True, page_size=(100, 100))
+
+    assert order.confidence == pytest.approx(0.3)
+
+
+@pytest.mark.parametrize(
+    ("elements", "right_to_left"),
+    [(LEFT + RIGHT, True), (form(3), False)],
+    ids=["right_to_left_paragraphs", "left_to_right_rows"],
+)
+def test_only_single_lines_on_right_to_left_pages_are_doubted(elements, right_to_left):
+    order = order_page(
+        elements,
+        trust_engine=False,
+        right_to_left=right_to_left,
+        page_size=(100, 100),
+    )
+
+    assert order.confidence == pytest.approx(0.9)
+
+
+def test_level_lines_that_share_a_column_are_not_a_row():
+    # The boxes overlap sideways, so the rules treat them as one column.
+    elements = [element("a", 10, 10, 50, 12), element("b", 45, 10, 90, 12)]
+
+    measured = order_page(elements, right_to_left=True, page_size=(100, 100))
+    unsized = order_page(elements, right_to_left=True)
+
+    assert measured.confidence == unsized.confidence

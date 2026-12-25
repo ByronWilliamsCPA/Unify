@@ -25,6 +25,8 @@ if TYPE_CHECKING:
 # paragraphs under it alone.
 _MIN_SHARED: Final = 0.5
 _MAX_WORDS: Final = 25
+# Chinese, Japanese and Thai use few spaces, so a paragraph can count as one word.
+_MAX_CHARS: Final = 200
 
 _TYPES: Final = {
     "watermark": ParasiticType.WATERMARK,
@@ -94,6 +96,7 @@ def apply_marks(pages: Sequence[ParsedPage], marks: dict[int, list[Mark]]) -> No
                 or element.parasitic_type is not None
                 or element.table is not None
                 or len(element.text.split()) > _MAX_WORDS
+                or len(element.text) > _MAX_CHARS
             ):
                 continue
             fraction = (

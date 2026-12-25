@@ -3,23 +3,24 @@
 import pytest
 
 from foundry_unify.contracts.output import ParasiticType
-from foundry_unify.processing.parsed import ParsedElement, ParsedPage
+from foundry_unify.processing.parsed import Box, ParsedElement, ParsedPage
 from foundry_unify.processing.structure import assign_heading_paths, link_continuations
 
 
-def element(text, label="text", level=None, parasitic=None):
+def element(text, label="text", level=None, parasitic=None, box=None):
     return ParsedElement(
         ref=text,
         label=label,
         text=text,
         heading_level=level,
         parasitic_type=parasitic,
+        box=box,
     )
 
 
 def pages(*per_page):
     return [
-        ParsedPage(page_number=n, elements=list(elements))
+        ParsedPage(page_number=n, width=600, height=800, elements=list(elements))
         for n, elements in enumerate(per_page, start=1)
     ]
 
@@ -119,3 +120,49 @@ def test_no_link_without_an_adjacent_paragraph(second_page):
     link_continuations([first, second_page])
 
     assert all(e.continues_from is None for e in second_page.elements)
+
+
+@pytest.mark.parametrize("caption_text", ["", "Sales by region"])
+@pytest.mark.parametrize("label", ["picture", "chart"])
+def test_a_figure_at_the_top_of_a_page_does_not_take_the_continuation(
+    label, caption_text
+):
+    document = pages(
+        [element("It was signed by")],
+        [
+            element(caption_text, label, box=Box(50, 50, 550, 300)),
+            element("axis label", box=Box(60, 270, 160, 290)),
+            element("both parties.", box=Box(50, 320, 550, 340)),
+        ],
+    )
+
+    link_continuations(document)
+
+    links = [_text_of(e.continues_from) for e in document[1].elements]
+    assert links == [None, None, "It was signed by"]
+
+
+def test_text_on_a_background_picture_is_still_linked():
+    backdrop = Box(0, 0, 600, 800)
+    document = pages(
+        [element("", "picture", box=backdrop), element("signed by", box=backdrop)],
+        [
+            element("", "picture", box=backdrop),
+            element("both parties.", box=Box(50, 100, 550, 120)),
+        ],
+    )
+
+    link_continuations(document)
+
+    assert _text_of(document[1].elements[1].continues_from) == "signed by"
+
+
+def test_a_note_of_a_table_is_not_part_of_the_running_text():
+    note = element("source: company filings")
+    note.linked_to = element("| a |", "table")
+    document = pages([element("It was signed by")], [note, element("both parties.")])
+
+    link_continuations(document)
+
+    links = [_text_of(e.continues_from) for e in document[1].elements]
+    assert links == [None, "It was signed by"]
