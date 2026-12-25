@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-25
+
+### Fixed
+
+- On Windows, local storage reported refused access instead of a missing object when the name was a directory.
+
 ## [0.3.0] - 2026-12-25
 
 The first release that does the work of pipeline stage 3.
