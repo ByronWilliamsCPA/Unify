@@ -605,6 +605,16 @@ ignore_names = [
     "setUpClass",
     "tearDownClass",
     "__*__",  # Magic methods
+    # Parameter names of the Protocol classes that describe google-cloud-storage
+    # in adapters/gcs.py. Those methods have no body, so vulture sees them unused.
+    "bucket_name",
+    "bucket_or_name",
+    "blob_name",
+    "checksum",
+    "content_type",
+    "file_obj",
+    "limits",
+    "max_results",
 ]
 
 # UV Configuration

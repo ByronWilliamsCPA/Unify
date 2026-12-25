@@ -75,12 +75,12 @@ jobs:
       - name: Run vulture
         run: |
           echo "## Dead Code Report" >> $GITHUB_STEP_SUMMARY
-          # vulture exits 1 when it finds dead code (advisory) and >=2 on
-          # usage or internal errors. A Python crash also exits 1 but leaves the
-          # report empty, so exit 1 with no report is treated as a crash too.
+          # vulture exits 0 when it finds nothing and 3 when it finds dead code
+          # (advisory). 1 (invalid input, or a Python crash) and 2 (bad
+          # arguments) mean it did not do its job.
           uv run vulture src/ --min-confidence 90 | tee vulture-report.txt
           vulture_status=${PIPESTATUS[0]}
-          if [ "$vulture_status" -ge 2 ] || { [ "$vulture_status" -eq 1 ] && [ ! -s vulture-report.txt ]; }; then
+          if [ "$vulture_status" -ne 0 ] && [ "$vulture_status" -ne 3 ]; then
             echo "::error::vulture failed to run (exit $vulture_status)"
             echo "❌ Dead code check crashed (exit $vulture_status)." >> "$GITHUB_STEP_SUMMARY"
             exit 1
