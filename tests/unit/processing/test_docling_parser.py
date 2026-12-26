@@ -991,6 +991,9 @@ def test_item_across_two_pages_is_split_by_character_ranges() -> None:
 
     assert [texts(parsed, 0), texts(parsed, 1)] == [["first"], ["rest"]]
     assert all(page.elements[0].box == Box(10, 10, 100, 30) for page in parsed.pages)
+    first, second = (page.elements[0] for page in parsed.pages)
+    assert first.split_from is None
+    assert second.split_from is first
 
 
 @pytest.mark.parametrize(
@@ -1595,41 +1598,18 @@ def _false_table(*boxes: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def test_paragraphs_in_columns_read_as_a_table_are_put_in_order_again() -> None:
+def test_text_in_columns_read_as_a_table_keeps_the_order_of_docling() -> None:
     columns = [
         bbox(left, top, left + 200, top - 80)
         for top in (700, 600)
         for left in (50, 320)
     ]
 
-    page = parse(_false_table(*columns)).pages[0]
+    parsed = parse(_false_table(*columns))
 
-    assert page.misread_refs == {f"#/texts/{n}" for n in range(4)}
-    assert [e.text for e in page.elements] == ["t0", "t1", "t2", "t3"]
-
-
-@pytest.mark.parametrize(
-    "boxes",
-    [
-        # Labels and values, or the cells of a table that was not analysed.
-        [bbox(x, y, x + 100, y - 12) for y in (700, 680) for x in (50, 320)],
-        # One paragraph next to single lines.
-        [
-            bbox(x, y, x + 200, y - h)
-            for y, h in ((700, 80), (600, 12))
-            for x in (50, 320)
-        ],
-        # A single boxed sentence.
-        [bbox(50, 700, 500, 640)],
-    ],
-    ids=["rows", "mixed", "one_item"],
-)
-def test_other_text_from_a_false_table_keeps_the_order_of_docling(
-    boxes: list[dict[str, Any]],
-) -> None:
-    page = parse(_false_table(*boxes)).pages[0]
-
-    assert page.misread_refs == set()
+    assert texts(parsed, 0) == ["t0", "t1", "t2", "t3"]
+    codes = [warning.code for warning in parsed.warnings]
+    assert codes == [WarningCode.READING_ORDER_UNRELIABLE]
 
 
 def test_text_docling_found_inside_a_picture_is_kept_as_text() -> None:

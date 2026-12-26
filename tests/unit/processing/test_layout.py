@@ -65,27 +65,6 @@ def test_a_link_to_something_that_is_not_on_the_page_is_dropped():
     assert page.elements[0].linked_to is None
 
 
-def test_a_page_whose_layout_was_misread_is_reordered_by_geometry():
-    lower = _element("#/texts/0", 500)
-    upper = _element("#/texts/1", 100)
-    trusted, suspect = (
-        _page(lower, upper),
-        _page(
-            _element("#/texts/0", 500),
-            _element("#/texts/1", 100),
-            number=2,
-            misread_refs={"#/texts/0", "#/texts/1"},
-        ),
-    )
-
-    analyse_layout([trusted, suspect])
-
-    assert _refs(trusted) == ["#/texts/0", "#/texts/1"]
-    assert _refs(suspect) == ["#/texts/1", "#/texts/0"]
-    assert trusted.reading_order_confidence is not None
-    assert trusted.reading_order_confidence < suspect.reading_order_confidence
-
-
 def test_a_right_to_left_page_reads_the_right_column_first():
     def columns() -> ParsedPage:
         left = ParsedElement("#/texts/0", "text", "left", box=Box(10, 100, 200, 500))
@@ -180,10 +159,9 @@ def test_a_page_under_a_background_picture_is_still_ordered():
         backdrop,
         _element("#/texts/0", 500),
         _element("#/texts/1", 100),
-        misread_refs={"#/texts/0", "#/texts/1"},
     )
 
-    analyse_layout([page])
+    analyse_layout([page], right_to_left=True)
 
     assert _refs(page) == ["#/pictures/0", "#/texts/1", "#/texts/0"]
 

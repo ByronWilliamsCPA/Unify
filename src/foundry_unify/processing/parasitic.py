@@ -254,7 +254,7 @@ def _mark_twins(candidates: Sequence[_Candidate]) -> None:
     """
     alike: defaultdict[tuple[ParasiticType, str], list[_Candidate]] = defaultdict(list)
     for candidate in candidates:
-        if not candidate.heading and any(char.isalpha() for char in candidate.key):
+        if not candidate.heading:
             alike[candidate.zone, candidate.key].append(candidate)
     for group in alike.values():
         pages = [member.page for member in group]
@@ -269,8 +269,10 @@ def _mark_twins(candidates: Sequence[_Candidate]) -> None:
             if not twins:
                 continue
             candidate.element.repeats_in_margin = True
+            # A line without a word says too little to be flagged.
+            words = any(char.isalpha() for char in candidate.key)
             labelled = any(o.element.label in _LABELLED_FURNITURE for o in twins)
-            if labelled and candidate.element.parasitic_type is None:
+            if words and labelled and candidate.element.parasitic_type is None:
                 candidate.element.parasitic_type = candidate.zone
 
 

@@ -306,6 +306,20 @@ def test_a_failed_vlm_run_falls_back_to_the_standard_tier(failure: str, tmp_path
     assert _tier_warnings(dom) == [FELL_BACK]
 
 
+def test_a_source_over_the_limit_is_not_counted_as_a_vlm_fallback(tmp_path: Path):
+    converter = VlmAwareConverter("ok")
+    service, path = _service(
+        tmp_path, converter, "vlm_assisted", vlm_enabled=True, max_source_bytes=4
+    )
+
+    with pytest.raises(ValidationError) as raised:
+        _run(service, path)
+
+    assert raised.value.error_code is ErrorCode.ARTIFACT_TOO_LARGE
+    assert converter.options == []
+    assert _fallbacks(service) == []
+
+
 def test_an_unreachable_docling_serve_is_not_retried_as_standard(tmp_path: Path):
     converter = VlmAwareConverter("DOCLING_UNAVAILABLE")
 

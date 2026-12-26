@@ -1,6 +1,7 @@
 """Reading order from element geometry, on a 100 x 100 point page."""
 
 import random
+from dataclasses import replace
 
 import pytest
 
@@ -66,9 +67,14 @@ LAYOUTS = {
 }
 
 
+def mirrored(element):
+    box = element.box
+    return replace(element, box=Box(-box.right, box.top, -box.left, box.bottom))
+
+
 def from_geometry(elements, **options):
-    """Order the elements as if docling had misread every one of them."""
-    return order_page(elements, misread=[e.ref for e in elements], **options)
+    """Order left-to-right elements from geometry alone, through the mirrored path."""
+    return order_page([mirrored(e) for e in elements], right_to_left=True, **options)
 
 
 def refs(elements, order):
@@ -193,7 +199,7 @@ def test_boxes_that_contradict_each_other_still_give_every_element_once():
     assert order.confidence < 0.7
 
 
-@pytest.mark.parametrize("path", ["trusted", "misread", "right_to_left"])
+@pytest.mark.parametrize("path", ["trusted", "right_to_left"])
 @pytest.mark.parametrize("seed", range(20))
 def test_any_page_gives_a_permutation_and_a_score_in_range(seed, path):
     rng = random.Random(seed)
@@ -212,11 +218,7 @@ def test_any_page_gives_a_permutation_and_a_score_in_range(seed, path):
             )
         )
 
-    order = order_page(
-        elements,
-        misread=[e.ref for e in elements[::2]] if path == "misread" else (),
-        right_to_left=path == "right_to_left",
-    )
+    order = order_page(elements, right_to_left=path == "right_to_left")
 
     assert sorted(order.indexes) == list(range(len(elements)))
     assert order.confidence is None or 0 <= order.confidence <= 1
@@ -318,21 +320,18 @@ def test_right_to_left_rows_lower_confidence_by_their_share_of_the_page():
     assert order.confidence == pytest.approx(0.3)
 
 
-@pytest.mark.parametrize(
-    ("elements", "right_to_left"),
-    [(LEFT + RIGHT, True), (form(3), False)],
-    ids=["right_to_left_paragraphs", "left_to_right_rows"],
-)
-def test_only_single_lines_on_right_to_left_pages_are_doubted(elements, right_to_left):
-    order = order_page(
-        elements,
-        misread=() if right_to_left else [e.ref for e in elements],
-        right_to_left=right_to_left,
-        page_size=(100, 100),
-    )
+def test_right_to_left_paragraphs_are_not_doubted():
+    order = order_page(LEFT + RIGHT, right_to_left=True, page_size=(100, 100))
 
-    assert order.confidence is not None
-    assert order.confidence >= 0.9 if not right_to_left else order.confidence == 0.9
+    assert order.confidence == 0.9
+
+
+def test_rows_of_a_left_to_right_page_are_not_doubted():
+    rows = form(3)
+
+    measured = order_page(rows, page_size=(100, 100))
+
+    assert measured.confidence == order_page(rows).confidence
 
 
 def test_level_lines_that_share_a_column_are_not_a_row():
@@ -364,23 +363,16 @@ def test_speaker_notes_without_a_position_do_not_lower_confidence():
     assert order_page([*slide, note]).confidence == order_page(slide).confidence
 
 
-def test_only_the_misread_elements_are_reordered():
-    # docling read the paragraphs of two columns line by line; the rows of labels and
-    # values below them are in the right order.
-    columns = [
+def test_columns_read_line_by_line_keep_their_order_and_score_lower():
+    elements = [
         element("a0", 8, 10, 48, 20),
         element("b0", 52, 10, 92, 20),
         element("a1", 8, 22, 48, 32),
         element("b1", 52, 22, 92, 32),
     ]
-    rows = [
-        element("label0", 8, 60, 30, 62),
-        element("value0", 52, 60, 80, 62),
-        element("label1", 8, 64, 30, 66),
-        element("value1", 52, 64, 80, 66),
-    ]
-    elements = columns + rows
 
-    order = order_page(elements, misread={"a0", "b0", "a1", "b1"})
+    order = order_page(elements)
 
-    assert refs(elements, order) == "a0 a1 b0 b1 label0 value0 label1 value1"
+    assert refs(elements, order) == "a0 b0 a1 b1"
+    assert order.confidence is not None
+    assert order.confidence < 0.9

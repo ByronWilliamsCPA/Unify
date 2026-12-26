@@ -176,7 +176,8 @@ Rules for consumers:
   Japanese or Thai lines longer than about 50 characters are never flagged by repetition.
 - A margin line is also flagged when docling labelled the same line as a header or footer at the same place on a
   nearby page. A margin line that stands alike on a nearby page is never linked as the start or end of a paragraph.
-- A word that a hyphen split at a page break stays on the page where it starts.
+- A word that a hyphen split at a page break stays on the page where it starts. The two parts of a text that docling
+  had joined across pages are linked with `continues_from`.
 - Documents only: `heading_path` lists the headings above an element (at most 8 and 400 characters; a longer heading is
   cut at 200), `continues_from` names the paragraph that a page break cut, and `linked_to` names the table or picture
   of a caption or note.

@@ -57,6 +57,8 @@ class ParsedElement:
             rather than part of it.
         repeats_in_margin (bool): A line in a margin that stands there on a nearby page
             too, so it is not taken to begin or end a paragraph.
+        split_from (ParsedElement | None): The part of the same docling item on an
+            earlier page, when docling had joined the text across the page break.
     """
 
     ref: str
@@ -73,6 +75,7 @@ class ParsedElement:
     linked_to: ParsedElement | None = None
     is_comment: bool = False
     repeats_in_margin: bool = False
+    split_from: ParsedElement | None = None
 
     @property
     def own_furniture(self) -> ParasiticType | None:
@@ -117,8 +120,6 @@ class ParsedPage:
         ocr_confidence (float | None): docling's OCR score.
         parse_confidence (float | None): docling's text layer score.
         reading_order_confidence (float | None): How far the order can be trusted.
-        misread_refs (set[str]): Paragraphs in columns that docling read as a table.
-            Their order among themselves comes from the geometry.
         engine_options (dict[str, str | list[str]] | None): What docling-serve was
             asked for, when this page's request differs from the document's.
     """
@@ -132,7 +133,6 @@ class ParsedPage:
     ocr_confidence: float | None = None
     parse_confidence: float | None = None
     reading_order_confidence: float | None = None
-    misread_refs: set[str] = field(default_factory=set)
     engine_options: dict[str, str | list[str]] | None = None
 
 

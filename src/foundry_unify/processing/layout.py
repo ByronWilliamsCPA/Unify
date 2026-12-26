@@ -45,7 +45,6 @@ def analyse_layout(
     for page in pages:
         order = order_page(
             page.elements,
-            misread=page.misread_refs,
             right_to_left=right_to_left,
             page_size=(page.width, page.height),
         )

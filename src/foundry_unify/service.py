@@ -388,7 +388,13 @@ class DocumentService:
             parsed = _merge(self._convert(vlm.units), metadata.page_total)
         except ProjectBaseError as exc:
             failed_task = isinstance(exc, ConversionTaskError)
-            if not failed_task and exc.error_code not in _VLM_FAILURES:
+            # Storage refuses a source over the limit before any pipeline sees it.
+            refused_source = exc.error_code is ErrorCode.ARTIFACT_TOO_LARGE and (
+                isinstance(exc, ValidationError)
+            )
+            if refused_source or (
+                not failed_task and exc.error_code not in _VLM_FAILURES
+            ):
                 raise
             code = policy_for(exc.error_code)[0]
             self.metrics.vlm_fallback(code)

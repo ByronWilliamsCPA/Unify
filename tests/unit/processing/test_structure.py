@@ -90,6 +90,49 @@ def test_paragraph_cut_by_a_page_break_is_linked(before, after, linked):
     )
 
 
+@pytest.mark.parametrize(
+    ("before", "after", "label"),
+    [
+        ("goods of the European", "Union customs code.", "text"),
+        ("every applicable standard.", "The Customer shall pay.", "text"),
+        ("a list item that runs", "on to the next page", "list_item"),
+    ],
+)
+def test_the_parts_of_one_item_are_linked_whatever_they_look_like(before, after, label):
+    head = element(before, label)
+    tail = element(after, label)
+    tail.split_from = head
+    document = pages([head], [tail])
+
+    link_continuations(document)
+
+    assert tail.continues_from is head
+
+
+def test_a_paragraph_that_goes_on_in_its_own_part_takes_no_other_continuation():
+    head = element("The contract was signed by")
+    stray = element("a stray line")
+    tail = element("Both parties.")
+    tail.split_from = head
+    document = pages([head], [stray, tail])
+
+    link_continuations(document)
+
+    assert stray.continues_from is None
+    assert tail.continues_from is head
+
+
+def test_a_part_whose_start_is_not_in_the_document_is_judged_like_any_other():
+    dropped = element("replaced by another conversion")
+    tail = element("both parties.")
+    tail.split_from = dropped
+    document = pages([element("signed by")], [tail])
+
+    link_continuations(document)
+
+    assert _text_of(tail.continues_from) == "signed by"
+
+
 def test_furniture_and_footnotes_between_the_halves_are_ignored():
     document = pages(
         [

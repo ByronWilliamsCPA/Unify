@@ -35,7 +35,6 @@ from foundry_unify.processing.parsed import (
     ParsedElement,
     ParsedPage,
 )
-from foundry_unify.processing.reading_order import is_multiline
 from foundry_unify.processing.tables import build_table, render_table
 
 if TYPE_CHECKING:
@@ -1146,29 +1145,23 @@ class _DocumentReader:
         return nested
 
     def _note_columns(self, recovered: Sequence[_Node]) -> None:
-        """Remember where recovered text stands in side-by-side columns.
+        """Remember the pages where recovered text stands in side-by-side columns.
 
         docling hands such text over in the order it grouped it, which may run across
-        the columns line by line. Where every piece is a paragraph, the geometry puts
-        them in order. Single lines side by side may be labels and their values, or the
-        cells of a table that was not analysed, so those keep docling's order.
+        the columns line by line. That order is kept: label and value pairs have the
+        same shape, and reading those column by column would part them.
 
         Args:
             recovered (Sequence[_Node]): Items taken out of a false table.
         """
-        found: defaultdict[int, list[tuple[str, Box]]] = defaultdict(list)
+        boxes: defaultdict[int, list[Box]] = defaultdict(list)
         for node in recovered:
             for position in self._positions(node):
                 if position.box is not None:
-                    found[position.page_number].append((node.ref, position.box))
-        for number, items in found.items():
-            boxes = [box for _, box in items]
-            if not _in_columns(boxes):
-                continue
-            self._column_pages.add(number)
-            page = self._page(number)
-            if page.height and all(is_multiline(box, page.height) for box in boxes):
-                page.misread_refs.update(ref for ref, _ in items)
+                    boxes[position.page_number].append(position.box)
+        self._column_pages.update(
+            number for number, found in boxes.items() if _in_columns(found)
+        )
 
     def _read_cell(self, raw: JsonObject, loose: list[_Node]) -> TableCell:
         """Read a cell, including content docling stored outside the table.
@@ -1234,6 +1227,7 @@ class _DocumentReader:
         is_comment = node.ref in self._comments or (
             node.layer == "notes" and not self._has_speaker_notes
         )
+        earlier: ParsedElement | None = None
         for number, part in parts.items():
             # "2.5%" starts like the number "2." without carrying it.
             numbered = part == mark or (
@@ -1242,22 +1236,21 @@ class _DocumentReader:
             if mark and not numbered:
                 part = f"{mark} {part}".strip()
             mark = ""
-            self._page(number).elements.append(
-                ParsedElement(
-                    ref=node.ref,
-                    label=node.label,
-                    text=part,
-                    box=_union(boxes[number]),
-                    layer=node.layer,
-                    heading_level=min(
-                        _natural(node.data.get("level")), _MAX_HEADING_LEVEL
-                    )
-                    or None,
-                    table=table,
-                    is_comment=is_comment,
-                    linked_ref=self._owners.get(node.ref),
-                )
+            element = ParsedElement(
+                ref=node.ref,
+                label=node.label,
+                text=part,
+                box=_union(boxes[number]),
+                layer=node.layer,
+                heading_level=min(_natural(node.data.get("level")), _MAX_HEADING_LEVEL)
+                or None,
+                table=table,
+                is_comment=is_comment,
+                linked_ref=self._owners.get(node.ref),
+                split_from=earlier,
             )
+            self._page(number).elements.append(element)
+            earlier = element
             self._current_page = number
 
     def _positions(self, node: _Node) -> list[_Position]:

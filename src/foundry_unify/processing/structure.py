@@ -83,19 +83,27 @@ def link_continuations(pages: Sequence[ParsedPage]) -> None:
         pages (Sequence[ParsedPage]): Pages in order, elements in reading order.
     """
     previous: tuple[int, ParsedElement] | None = None
+    seen: set[int] = set()  # ids of the elements already in the running text
     for page in pages:
         # The labels of a figure are read with it, but are no part of the text.
         inside = inside_pictures(page.elements, (page.width, page.height))
         flow = [
             e for i, e in enumerate(page.elements) if i not in inside and _in_flow(e)
         ]
+        # docling reported the parts of one item as one text, whatever they look like.
+        parts = [e for e in flow if id(e.split_from) in seen]
+        for element in parts:
+            element.continues_from = element.split_from
         if (
             previous is not None
             and flow
             and page.page_number == previous[0] + 1
+            and flow[0].continues_from is None
+            and all(e.split_from is not previous[1] for e in parts)
             and _continues(previous[1], flow[0])
         ):
             flow[0].continues_from = previous[1]
+        seen.update(map(id, flow))
         previous = (page.page_number, flow[-1]) if flow else None
 
 
