@@ -54,7 +54,7 @@ example for each track beside it. A consumer should:
 
 - leave out elements with `is_parasitic: true`; `parasitic_type` says why,
 - treat a page with a low `reading_order_confidence` with care, and do not read null as a high one: it means the order
-  was not measured,
+  was not measured, for example because most of the page's text lies inside pictures,
 - use `heading_path` for context, `continues_from` to join a paragraph cut by a page break, and `linked_to` to
   keep a caption with its table or picture. The three are filled for documents; a transcript's context is in
   `audio_fields`,

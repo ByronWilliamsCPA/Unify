@@ -265,10 +265,10 @@ which one and where it runs.
 
 ### B4: VLM tiers and production readiness
 
-- [x] `vlm_assisted`: conversion with docling-serve's VLM pipeline, with fallback to `standard`. Off by default; not
-  yet run against a server with VLM models
+- [x] `vlm_assisted`: conversion of PDF and image files with docling-serve's VLM pipeline, with fallback to `standard`,
+  page by page where the VLM result falls short. Off by default; not yet run against a server with VLM models
 - [ ] `vlm_validated`: both pipelines, the second text stored as an alternate with an agreement figure
-- [x] Prometheus metrics for documents, pages, stage times and fallbacks
+- [x] Prometheus metrics for documents, pages, stage times and fallbacks (`unify_vlm_fallbacks_total{reason}`)
 - [ ] Optional page overlays that show boxes, labels and order
 - [ ] Split very large files by page range and merge the results
 - [ ] Performance baseline on the real deployment
@@ -278,7 +278,8 @@ which one and where it runs.
 
 **Acceptance criteria**
 
-- [x] With the VLM pipeline unavailable, the document completes, reports tier `standard` and carries `TIER_FALLBACK`
+- [x] When a VLM task fails or is lost, the document completes, reports tier `standard` and carries `TIER_FALLBACK`. An
+  unreachable docling-serve is still a 503
 - [x] The output never claims a VLM tier that did not run
 - [x] No metric label contains a trace id, document id or file name
 - [x] Assembling a synthetic document of 100 pages with 50 elements each takes under 5 seconds, docling excluded

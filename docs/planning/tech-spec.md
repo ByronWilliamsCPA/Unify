@@ -137,7 +137,9 @@ nothing and writes a DOM with status `halted` and the reason.
 **Tier.** Only an explicit tier in the metadata counts. The tier asked for is recorded in `requested_tier`, the tier
 that ran in `tier`, and a difference between them has a `TIER_FALLBACK` warning. With `VLM_ENABLED`, PDFs and page
 images of a document that asks for a VLM tier run through docling-serve's VLM pipeline (`vlm_assisted`). Office and HTML
-files have none and run `standard`. If the VLM run fails, the standard one runs. `vlm_validated` is not built.
+files have none and run `standard`. If the VLM run fails, the standard one runs. If it loses pages or reads little, the
+standard one runs too and supplies the pages it read better
+([configuration](../guides/configuration.md#vlm-tier)). `vlm_validated` is not built.
 
 ## 4. Output
 
@@ -167,10 +169,20 @@ Rules for consumers:
 - `processing_status` is `complete`, `partial` (at least one page was lost) or `halted`. A lost page has status `failed`.
 - `is_parasitic` marks page furniture, hidden content and review comments. It is kept for provenance and should not go
   into chunks; `parasitic_type` says why. Speaker notes of presentations, and footnotes, are part of the document.
+- Running headers and footers are detected heuristically. A margin line whose number changes without following the
+  pages is kept (a restarting bare "1/2", a page word other than page, pg or p., a restarting number in a heading, a
+  print time with seconds). Content can be flagged when its number follows the pages by chance, when digits are joined
+  to letters (INV000123), when only a cited page differs ("see p. 4"), or when a short line repeats exactly. Chinese,
+  Japanese or Thai lines longer than about 50 characters are never flagged by repetition.
 - Documents only: `heading_path` lists the headings above an element, `continues_from` names the paragraph that a page
   break cut, and `linked_to` names the table or picture of a caption or note.
-- `reading_order_confidence` is null where the order was not measured. A low value also raises
-  `LOW_READING_ORDER_CONFIDENCE`. `TABLE_MAY_BE_TEXT_COLUMNS` marks a table that may be columns of text; it is kept.
+- `reading_order_confidence` is null where the order was not measured, which includes pages whose text lies mostly
+  inside pictures. A low value also raises `LOW_READING_ORDER_CONFIDENCE`. On right-to-left pages, label and value
+  rows are read column by column; such pages report a low value, as may a right-to-left page of two genuine columns of
+  one-line items.
+- A figure covering more than 80% of a page counts as background, so a lower-case label in it can be linked as a
+  continuation.
+- `TABLE_MAY_BE_TEXT_COLUMNS` marks a table that may be columns of text; it is kept.
 - `warnings` has stable codes. `ROUTING_PARAM_NOT_APPLIED`, for example, names a setting that had no effect.
   `PAGE_TEXT_REDUCED` marks a page image used although it has less than half the text of the original page.
   `READING_ORDER_UNRELIABLE` marks text recovered from a false table that stands in columns.

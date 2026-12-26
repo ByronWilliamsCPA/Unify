@@ -79,18 +79,22 @@ add the `ara`, `fas`, `urd` and `heb` packs to the docling-serve image.
 
 ## VLM tier
 
-A failed VLM run falls back to `standard`. The standard pipeline also runs when the VLM run loses a page, or when at
-least half of the pages have no readable text, meaning no text besides furniture, hidden text and comments. A two-sided
-scan with blank backs is one such document. A request that runs both pipelines takes the time of both.
+The VLM pipeline runs for PDF and image files whose metadata asks for a VLM tier; other formats run `standard` and say
+so with `TIER_FALLBACK`. A failed VLM run falls back to `standard`.
 
-The standard result is used only if it loses no more pages than the VLM result, keeps on every page at least half of its
-readable characters, and gets more of the document. The two are never mixed, so a page or a picture that only the
-discarded run got is lost.
+The standard pipeline also runs when the VLM run loses a page, or when at least half of the pages have no readable text,
+meaning no text besides furniture, hidden text and comments. A two-sided scan with blank backs is one such document. A
+request that runs both pipelines takes the time of both.
 
-If the standard run fails, the VLM result is written with a `CONVERSION_ERROR` warning in two cases: the VLM run lost no
-page and the standard task failed or was lost; or the failure is about the file, which cannot be converted or whose
-result is over the size limit, and the VLM run converted at least one page. Otherwise the request fails and nothing is
-written.
+The two results are combined page by page. A VLM page is kept unless the standard pipeline converted the page and the VLM
+pipeline did not, or read more than twice as much readable text on it, or found something on a page that the VLM
+pipeline reported as blank. Each element's `ocr_engine_provenance` says which pipeline read it. A `TIER_FALLBACK`
+warning names the pages taken from the standard run. The reported tier is `vlm_assisted` while any page with content
+comes from the VLM run, and `standard` otherwise.
+
+If the standard run fails, the VLM result is written, with a `CONVERSION_ERROR` warning, only when the failure is about
+the file (it cannot be converted, or its result is over the size limit) and the VLM run converted at least one page.
+Otherwise the request fails and nothing is written, so that a later attempt can do better.
 
 A `num_pages` in the metadata that is higher than the file's real page count makes the extra pages count as lost. The
 standard pipeline then runs too, and if it fails for a reason that is not about the file, such as a timeout, nothing is
@@ -111,6 +115,9 @@ formula gives about 3.1 GiB. It counts one conversion per document: a scan conve
 at once, each with a 128 MiB source and a 63 MiB result of short text items, went over it. A larger file or result than
 the limits is refused with `ARTIFACT_TOO_LARGE`, which a retry cannot change. Before raising one of the three settings,
 or lowering `mem_limit`, work the formula again. A container that runs out of memory loses every job in progress.
+
+With the VLM tier on, a request that runs both pipelines holds two results, so count 44 in place of 22. The defaults then
+need about 6 GiB: raise `mem_limit` to `6g`, or lower `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` to 32 MiB.
 
 ## Logging and audio
 
