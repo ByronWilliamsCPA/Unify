@@ -235,9 +235,12 @@ def _in_rows(boxes: dict[int, Box], page_height: float) -> float:
 def _build_graph(boxes: dict[int, Box]) -> _Graph:
     """Add an edge for every pair that the two rules put in order."""
     ids = list(boxes)
-    column = {
-        i: {j for j in ids if j != i and _same_column(boxes[i], boxes[j])} for i in ids
-    }
+    column: dict[int, set[int]] = {i: set() for i in ids}
+    for n, i in enumerate(ids):
+        for j in ids[n + 1 :]:
+            if _same_column(boxes[i], boxes[j]):
+                column[i].add(j)
+                column[j].add(i)
     # Only an element that overlaps two separate columns can separate them.
     spanning = [k for k in ids if any(column[k] - column[i] - {i} for i in column[k])]
     after: dict[int, set[int]] = {i: set() for i in ids}
@@ -248,10 +251,13 @@ def _build_graph(boxes: dict[int, Box]) -> _Graph:
             if j in column[i]:
                 if _above(boxes[i], boxes[j]):
                     after[i].add(j)
-            elif boxes[i].left < boxes[j].left and not any(
-                _separates(boxes[k], boxes[i], boxes[j])
-                for k in spanning
-                if k in column[i] and k in column[j]
+            elif boxes[i].left < boxes[j].left and not (
+                spanning
+                and any(
+                    _separates(boxes[k], boxes[i], boxes[j])
+                    for k in spanning
+                    if k in column[i] and k in column[j]
+                )
             ):
                 after[i].add(j)
     return _sort_graph(boxes, after)
@@ -372,10 +378,15 @@ def _geometry(boxes: dict[int, Box]) -> float:
     Returns:
         float: 1.0 when no two elements compete for the same area.
     """
-    ids = list(boxes)
+    # Only boxes whose heights overlap can share area: with the boxes sorted from
+    # the top, each one is compared with those that start before it ends.
+    ids = sorted(boxes, key=lambda i: boxes[i].top)
     conflicting: set[int] = set()
     for n, i in enumerate(ids):
-        for j in ids[n + 1 :]:
+        for m in range(n + 1, len(ids)):
+            j = ids[m]
+            if boxes[j].top >= boxes[i].bottom:
+                break
             smaller = min(_area(boxes[i]), _area(boxes[j]))
             if _shared_area(boxes[i], boxes[j]) > _CONFLICT_OVERLAP * smaller:
                 conflicting |= {i, j}

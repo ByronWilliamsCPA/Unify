@@ -319,3 +319,15 @@ def test_level_lines_that_share_a_column_are_not_a_row():
     unsized = order_page(elements, right_to_left=True)
 
     assert measured.confidence == unsized.confidence
+
+
+def test_a_tall_box_is_compared_with_boxes_far_below_its_top():
+    tall = element("tall", 0, 0, 200, 700)
+    beside = column("beside", 300, 500, [(100, 140), (200, 240), (300, 340)])
+    inside = element("inside", 20, 600, 120, 640)
+    clear = element("clear", 320, 600, 420, 640)
+
+    overlapping = order_page([tall, *beside, inside]).confidence
+    separate = order_page([tall, *beside, clear]).confidence
+
+    assert overlapping < separate
