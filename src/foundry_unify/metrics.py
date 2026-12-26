@@ -113,13 +113,14 @@ class Metrics:
         self._failures.labels(source_track, code.value).inc()
 
     def vlm_fallback(
-        self, reason: ErrorCode | Literal["failed_pages", "no_text"]
+        self, reason: ErrorCode | Literal["failed_pages", "textless_pages"]
     ) -> None:
         """Count a VLM run that was not good enough to stand on its own.
 
         Args:
-            reason (ErrorCode | Literal["failed_pages", "no_text"]): The error of the
-                run, or what its result lacked.
+            reason (ErrorCode | Literal["failed_pages", "textless_pages"]): The error
+                of the run, or what its result lacked: a lost page, or readable text
+                on at least half of the pages.
         """
         self._vlm_fallbacks.labels(str(reason)).inc()
 

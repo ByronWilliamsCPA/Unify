@@ -56,7 +56,7 @@ allowed environment's bucket, and to replace an existing `DoclingDOM.json`.
 | `FOUNDRY_UNIFY_DOCLING_POLL_INTERVAL_SECONDS` | `2` | Pause between status polls. |
 | `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` | `3` | Tries per exchange on transient failures. See below. |
 | `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` | `67108864` | Largest conversion result. See [Memory](#memory). |
-| `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for PDF and image files that ask for a VLM tier; other formats run `standard`. A failed VLM run falls back to `standard`. One that loses a page or reads no text also runs `standard`, which is used only if it gets more of the document. Such a request takes the time of both runs. |
+| `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for PDF and image files that ask for a VLM tier; other formats run `standard`. See [VLM tier](#vlm-tier). |
 | `FOUNDRY_UNIFY_VLM_PRESET` | unset | VLM model preset. If unset, Unify asks for `default`, which is docling-serve's `DOCLING_SERVE_DEFAULT_VLM_PRESET`. |
 
 docling-serve is told to stop after 90% of the time left for a file. A file it cannot finish in that fails with
@@ -76,6 +76,25 @@ Unify is tested against docling-serve 1.43.0. Pin the version you deploy.
 
 The stock image ships a limited set of Tesseract language packs. For Arabic, Persian, Urdu or Hebrew documents,
 add the `ara`, `fas`, `urd` and `heb` packs to the docling-serve image.
+
+## VLM tier
+
+A failed VLM run falls back to `standard`. The standard pipeline also runs when the VLM run loses a page, or when at
+least half of the pages have no readable text, meaning no text besides furniture, hidden text and comments. A two-sided
+scan with blank backs is one such document. A request that runs both pipelines takes the time of both.
+
+The standard result is used only if it loses no more pages than the VLM result, keeps on every page at least half of its
+readable characters, and gets more of the document. The two are never mixed, so a page or a picture that only the
+discarded run got is lost.
+
+If the standard run fails, the VLM result is written with a `CONVERSION_ERROR` warning in two cases: the VLM run lost no
+page and the standard task failed or was lost; or the failure is about the file, which cannot be converted or whose
+result is over the size limit, and the VLM run converted at least one page. Otherwise the request fails and nothing is
+written.
+
+A `num_pages` in the metadata that is higher than the file's real page count makes the extra pages count as lost. The
+standard pipeline then runs too, and if it fails for a reason that is not about the file, such as a timeout, nothing is
+written although the VLM pipeline read every real page.
 
 ## Memory
 

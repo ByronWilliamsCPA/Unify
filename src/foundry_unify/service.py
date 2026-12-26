@@ -51,6 +51,11 @@ from foundry_unify.processing.dom_assembler import (
 )
 from foundry_unify.processing.layout import analyse_layout
 from foundry_unify.processing.upstream_marks import read_marks
+from foundry_unify.processing.vlm_choice import (
+    prefer_standard,
+    reason_to_compare,
+    vlm_stands_in,
+)
 from foundry_unify.routing.docling_options import (
     is_right_to_left,
     map_routing_params,
@@ -311,7 +316,7 @@ class DocumentService:
         originals = self._list_stage(job, Stage.SOURCE)
         plan = plan_conversion(metadata, originals, preprocessed, options)
         with self.metrics.stage("document", "convert"):
-            parsed, plan = self._run_plan(plan, metadata.page_total)
+            parsed, plan = self._run_plan(plan, metadata)
         first = plan.units[0]
         source = first.source if first.page_number is None else preprocessed.directory
         context = replace(
@@ -336,13 +341,13 @@ class DocumentService:
         )
 
     def _run_plan(
-        self, plan: ConversionPlan, page_total: int | None
+        self, plan: ConversionPlan, metadata: DocumentMetadata
     ) -> tuple[ParsedDocument, ConversionPlan]:
         """Convert with the VLM pipeline where asked and possible, else standard.
 
         Args:
             plan (ConversionPlan): What the standard tier would do.
-            page_total (int | None): Number of pages the producer reported.
+            metadata (DocumentMetadata): Prepare-Doc's description of the document.
 
         Returns:
             tuple[ParsedDocument, ConversionPlan]: The pages, and the plan that
@@ -353,22 +358,22 @@ class DocumentService:
         ):
             vlm = use_vlm(plan, self._settings.vlm_preset)
             if vlm.tier is ProcessingTier.VLM_ASSISTED:
-                return self._run_vlm(vlm, plan, page_total)
+                return self._run_vlm(vlm, plan, metadata)
             plan = vlm  # The format has no VLM pipeline.
-        return _merge(self._convert(plan.units), page_total), plan
+        return _merge(self._convert(plan.units), metadata.page_total), plan
 
     def _run_vlm(
         self,
         vlm: ConversionPlan,
         standard: ConversionPlan,
-        page_total: int | None,
+        metadata: DocumentMetadata,
     ) -> tuple[ParsedDocument, ConversionPlan]:
         """Run the VLM pipeline; a failed run is replaced by a standard one.
 
         Args:
             vlm (ConversionPlan): The plan for the VLM pipeline.
             standard (ConversionPlan): The plan for the standard tier.
-            page_total (int | None): Number of pages the producer reported.
+            metadata (DocumentMetadata): Prepare-Doc's description of the document.
 
         Returns:
             tuple[ParsedDocument, ConversionPlan]: The pages, and the plan that
@@ -378,7 +383,7 @@ class DocumentService:
             ProjectBaseError: A failure that the standard pipeline would share.
         """
         try:
-            parsed = _merge(self._convert(vlm.units), page_total)
+            parsed = _merge(self._convert(vlm.units), metadata.page_total)
         except ProjectBaseError as exc:
             failed_task = isinstance(exc, ConversionTaskError)
             if not failed_task and exc.error_code not in _VLM_FAILURES:
@@ -393,60 +398,56 @@ class DocumentService:
                 status_code=exc.details.get("status_code"),
             )
         else:
-            return self._complete_vlm(parsed, vlm, standard, page_total)
+            return self._complete_vlm(parsed, vlm, standard, metadata)
         # Outside the handler, so a failure of this run is not chained to the VLM one.
         plan = vlm_failed(standard)
-        return _merge(self._convert(plan.units), page_total), plan
+        return _merge(self._convert(plan.units), metadata.page_total), plan
 
     def _complete_vlm(
         self,
         parsed: ParsedDocument,
         vlm: ConversionPlan,
         standard: ConversionPlan,
-        page_total: int | None,
+        metadata: DocumentMetadata,
     ) -> tuple[ParsedDocument, ConversionPlan]:
         """Try the standard pipeline too if the VLM result leaves something out.
 
-        A result that lost a page, or has no text at all, is replaced only by a
-        standard result that covers more of the document, as ``_coverage`` counts it.
+        :mod:`foundry_unify.processing.vlm_choice` states when that is and which of
+        the two results is used.
 
         Args:
             parsed (ParsedDocument): What the VLM pipeline returned.
             vlm (ConversionPlan): The plan that produced it.
             standard (ConversionPlan): The plan for the standard tier.
-            page_total (int | None): Number of pages the producer reported.
+            metadata (DocumentMetadata): Prepare-Doc's description of the document.
 
         Returns:
-            tuple[ParsedDocument, ConversionPlan]: The better pages, and the plan
-                that produced them.
+            tuple[ParsedDocument, ConversionPlan]: The pages to use, and the plan that
+                produced them.
 
         Raises:
             ProjectBaseError: One of the standard run, when the VLM result cannot
                 stand in for it.
         """
-        lost = any(page.status is PageStatus.FAILED for page in parsed.pages)
-        with_text, converted = _coverage(parsed)
-        if with_text and not lost:
+        marks = read_marks(metadata.pages)
+        reason = reason_to_compare(parsed, marks)
+        if reason is None:
             return parsed, vlm
-        reason = "failed_pages" if lost else "no_text"
         self.metrics.vlm_fallback(reason)
         logger.warning(
             "vlm_fallback", requested=standard.requested_tier.value, reason=reason
         )
         try:
-            other = _merge(self._convert(standard.units), page_total)
+            other = _merge(self._convert(standard.units), metadata.page_total)
         except ProjectBaseError as exc:
-            # #CRITICAL: data-integrity: writing a VLM result with lost pages ends
-            # the retries and may replace a complete DOM of an earlier attempt.
-            # #VERIFY: keep it only when a retry cannot change the standard failure.
-            if not converted or policy_for(exc.error_code)[1].retryable:
+            if not vlm_stands_in(parsed, exc):
                 raise
             return parsed, keep_vlm(vlm)
-        if _coverage(other) <= (with_text, converted):
+        if not prefer_standard(other, parsed, marks):
             return parsed, vlm
         message = (
-            "The standard pipeline recovered more pages than the VLM pipeline; the "
-            "standard tier ran."
+            "The standard pipeline read more of the document than the VLM pipeline; "
+            "the standard tier ran."
         )
         return other, vlm_failed(standard, message)
 
@@ -656,27 +657,6 @@ def _merge(parts: Sequence[ParsedDocument], page_total: int | None) -> ParsedDoc
             error_code=ErrorCode.CONVERSION_FAILED,
         )
     return parsed
-
-
-def _coverage(parsed: ParsedDocument) -> tuple[int, int]:
-    """Measure how much of a document a conversion got, to compare two of them.
-
-    Text comes first: a page holding only pictures or furniture has nothing to read,
-    as when conversions are merged. It still counts for more than a lost page.
-
-    Args:
-        parsed (ParsedDocument): A merged conversion.
-
-    Returns:
-        tuple[int, int]: Pages with text that is part of the document, then pages
-            that are neither blank nor lost. Larger is better.
-    """
-    with_text = sum(
-        any(e.text.strip() and not e.is_parasitic for e in page.elements)
-        for page in parsed.pages
-    )
-    converted = sum(page.status is PageStatus.OK for page in parsed.pages)
-    return with_text, converted
 
 
 def _engine_options(options: ConversionOptions) -> dict[str, str | list[str]]:

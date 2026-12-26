@@ -127,7 +127,7 @@ def merge_documents(
             if current is None:
                 pages[number], sources[number] = page, index
             elif _rank(page) >= _rank(current):
-                if 2 * _readable_length(page) < _readable_length(current):
+                if 2 * readable_length(page) < readable_length(current):
                     message = (
                         f"Page {number} was taken from its page image, which has less "
                         "than half the text of the original file"
@@ -141,8 +141,10 @@ def merge_documents(
     return ParsedDocument([pages[number] for number in sorted(pages)], warnings)
 
 
-def _readable_length(page: ParsedPage) -> int:
+def readable_length(page: ParsedPage) -> int:
     """Count the characters of a page that are part of what the document says.
+
+    A table counts by its cells: the bars and rules of its Markdown are not text.
 
     Args:
         page (ParsedPage): The page.
@@ -150,11 +152,13 @@ def _readable_length(page: ParsedPage) -> int:
     Returns:
         int: Characters other than white space in elements that are not parasitic.
     """
-    return sum(
-        len("".join(element.text.split()))
-        for element in page.elements
-        if not element.is_parasitic
-    )
+    total = 0
+    for element in page.elements:
+        if not element.is_parasitic:
+            cells = element.table.cells if element.table else []
+            text = " ".join(cell.text for cell in cells).strip() or element.text
+            total += len("".join(text.split()))
+    return total
 
 
 def _rank(page: ParsedPage) -> tuple[int, int]:
@@ -171,7 +175,7 @@ def _rank(page: ParsedPage) -> tuple[int, int]:
         tuple[int, int]: Larger is better.
     """
     status = _STATUS_RANK[page.status]
-    if page.status is PageStatus.OK and not _readable_length(page):
+    if page.status is PageStatus.OK and not readable_length(page):
         return _STATUS_RANK[PageStatus.BLANK], status
     return status, status
 

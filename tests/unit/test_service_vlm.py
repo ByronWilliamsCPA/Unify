@@ -23,12 +23,17 @@ from foundry_unify.contracts.output import (
 )
 from foundry_unify.core.config import Settings
 from foundry_unify.core.errors import ErrorCode
-from foundry_unify.core.exceptions import APIError, ValidationError
+from foundry_unify.core.exceptions import (
+    APIError,
+    ConversionTaskError,
+    ValidationError,
+)
 from foundry_unify.jobs import ProcessingJob
 from foundry_unify.service import DocumentService
 from tests.support.fixtures import load_json
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from foundry_unify.routing.conversion import ConversionOptions, DocumentConverter
@@ -38,8 +43,15 @@ FELL_BACK = "The VLM pipeline failed; the standard tier ran."
 NO_PIPELINE = (
     "Tier vlm_assisted has no VLM pipeline for this file format; the standard tier ran."
 )
+LOST_TASK = ConversionTaskError(
+    "lost the task", error_code=ErrorCode.DOCLING_UNAVAILABLE
+)
+LETTER = "Dear Ms Okafor, we confirm the settlement of 48,200 EUR payable by 3 March."
+CLAUSE = "Clause 4: the tenant may terminate with ninety days notice in writing."
+STAMP = [("ACME CONFIDENTIAL", 20)]
+KEPT = "The standard pipeline failed; the VLM result was kept as it is."
 RECOVERED = (
-    "The standard pipeline recovered more pages than the VLM pipeline; the "
+    "The standard pipeline read more of the document than the VLM pipeline; the "
     "standard tier ran."
 )
 
@@ -89,11 +101,12 @@ class Pipelines:
         """Always ready."""
 
 
-def _reply(*pages: str | None) -> dict[str, Any]:
+def _reply(*pages: str | list[tuple[str, int]] | None) -> dict[str, Any]:
     """Build docling's answer from one entry per page.
 
     Text is the page's only paragraph, ``""`` a blank page, ``PICTURE`` a page with
-    nothing but a picture, and None a page the pipeline lost.
+    nothing but a picture, and None a page the pipeline lost. A list holds several
+    paragraphs, each with the distance of its top edge from the top of the page.
     """
     texts: list[dict[str, Any]] = []
     pictures: list[dict[str, Any]] = []
@@ -105,15 +118,21 @@ def _reply(*pages: str | None) -> dict[str, Any]:
             continue
         if not text:
             continue
-        kind, items = ("pictures", pictures) if text == PICTURE else ("texts", texts)
-        ref = f"#/{kind}/{len(items)}"
-        item: dict[str, Any] = {"self_ref": ref, "prov": [{"page_no": number}]}
-        if text == PICTURE:
-            item |= {"label": "picture"}
-        else:
-            item |= {"label": "text", "text": text}
-        items.append(item)
-        children.append({"$ref": ref})
+        for value, top in text if isinstance(text, list) else [(text, None)]:
+            picture = value == PICTURE
+            kind, items = ("pictures", pictures) if picture else ("texts", texts)
+            ref = f"#/{kind}/{len(items)}"
+            prov: dict[str, Any] = {"page_no": number}
+            if top is not None:
+                box = {"l": 72, "r": 540, "t": top, "b": top + 14}
+                prov["bbox"] = box | {"coord_origin": "TOPLEFT"}
+            item: dict[str, Any] = {"self_ref": ref, "prov": [prov]}
+            if picture:
+                item |= {"label": "picture"}
+            else:
+                item |= {"label": "text", "text": value}
+            items.append(item)
+            children.append({"$ref": ref})
     size = {"size": {"width": 612, "height": 792}}
     numbers = range(1, len(pages) + 1)
     return {
@@ -130,6 +149,25 @@ def _reply(*pages: str | None) -> dict[str, Any]:
             }
         },
     }
+
+
+def _client(
+    server: Callable[[httpx.Request], httpx.Response],
+) -> DoclingServeClient:
+    """Build the real client over a fake docling-serve."""
+    return DoclingServeClient(
+        httpx.Client(
+            base_url="http://docling.test", transport=httpx.MockTransport(server)
+        ),
+        DoclingClientConfig(
+            timeout_seconds=300.0,
+            request_timeout_seconds=60.0,
+            poll_interval_seconds=1.0,
+            max_attempts=1,
+            max_response_bytes=10_000_000,
+        ),
+        sleep=lambda _: None,
+    )
 
 
 def _service(
@@ -195,6 +233,16 @@ def _counted(reason: str) -> list[str]:
 
 def _texts(dom: DoclingDOM) -> list[str]:
     return [element.text for page in dom.pages for element in page.elements]
+
+
+def _texts_of(pages: tuple[Any, ...]) -> list[str]:
+    """The texts of the pages given to ``_reply``, in order."""
+    return [
+        value
+        for page in pages
+        if page
+        for value, _ in (page if isinstance(page, list) else [(page, 0)])
+    ]
 
 
 def _tier_warnings(dom: DoclingDOM) -> list[str]:
@@ -289,20 +337,9 @@ def test_a_vlm_task_the_server_did_not_run_falls_back(fate: str, tmp_path: Path)
         status = "failure" if task_id == "vlm" else "success"
         return httpx.Response(200, json={"task_id": task_id, "task_status": status})
 
-    client = DoclingServeClient(
-        httpx.Client(
-            base_url="http://docling.test", transport=httpx.MockTransport(server)
-        ),
-        DoclingClientConfig(
-            timeout_seconds=300.0,
-            request_timeout_seconds=60.0,
-            poll_interval_seconds=1.0,
-            max_attempts=1,
-            max_response_bytes=10_000_000,
-        ),
-        sleep=lambda _: None,
+    service, written = _service(
+        tmp_path, _client(server), "vlm_assisted", vlm_enabled=True
     )
-    service, written = _service(tmp_path, client, "vlm_assisted", vlm_enabled=True)
 
     dom = _run(service, written)
 
@@ -376,8 +413,8 @@ def test_a_page_only_the_standard_run_converts_is_not_lost(tmp_path: Path):
     ("vlm", "reason"),
     [
         (("One.", None, None), "failed_pages"),
-        (("", "", ""), "no_text"),
-        ((PICTURE, PICTURE, PICTURE), "no_text"),
+        (("", "", ""), "textless_pages"),
+        ((PICTURE, PICTURE, PICTURE), "textless_pages"),
     ],
 )
 def test_the_standard_result_is_used_when_it_reads_more_pages(
@@ -433,7 +470,7 @@ def test_a_vlm_result_is_written_when_the_standard_run_cannot_convert(
     assert dom.processing_status is ProcessingStatus.PARTIAL
     assert [
         w.message for w in dom.warnings if w.code is WarningCode.CONVERSION_ERROR
-    ] == ["The standard pipeline failed; the VLM result was kept as it is."]
+    ] == [KEPT]
 
 
 @pytest.mark.parametrize(
@@ -447,6 +484,14 @@ def test_a_vlm_result_is_written_when_the_standard_run_cannot_convert(
         ),
         # The VLM run has nothing worth keeping.
         (("", ""), {"status": "failure"}, ValidationError),
+        # A lost page may still be read by a later attempt.
+        (("One.", None), LOST_TASK, ConversionTaskError),
+        # An outage says nothing about the task, so a retry is preferred.
+        (
+            (PICTURE, PICTURE),
+            APIError("slow", error_code=ErrorCode.DOCLING_TIMEOUT),
+            APIError,
+        ),
     ],
 )
 def test_a_failed_standard_run_is_reported_when_vlm_cannot_stand_in(
@@ -498,3 +543,169 @@ def test_a_fallback_is_counted_although_the_standard_run_fails_too(tmp_path: Pat
 
     assert caught.value.__context__ is None
     assert _fallbacks(service) == _counted("DOCLING_TIMEOUT")
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 408])
+def test_a_rejected_standard_upload_never_replaces_a_complete_dom(
+    status: int, tmp_path: Path
+):
+    vlm = [_reply("Page one.", "Page two.", "Page three.")]
+
+    def server(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/v1/convert/file/async"):
+            if b'name="pipeline"\r\n\r\nvlm\r\n' not in request.read():
+                return httpx.Response(status)
+            task = {"task_id": "vlm", "task_status": "pending"}
+            return httpx.Response(200, json=task)
+        if "/v1/result/" in path:
+            return httpx.Response(200, json=vlm[0])
+        return httpx.Response(200, json={"task_id": "vlm", "task_status": "success"})
+
+    service, written = _service(
+        tmp_path, _client(server), "vlm_assisted", pages=3, vlm_enabled=True
+    )
+    _run(service, written)
+    complete = written.read_bytes()
+    vlm[0] = _reply("Page one.", None, None)
+
+    with pytest.raises(APIError) as caught:
+        _run(service, written)
+
+    assert caught.value.error_code == ErrorCode.DOCLING_REJECTED
+    assert written.read_bytes() == complete
+
+
+@pytest.mark.parametrize(
+    ("vlm", "standard"),
+    [
+        # Noise on every page.
+        ((LETTER, CLAUSE, None), ("|", "~", "l")),
+        # Only a stamp that repeats, which is furniture.
+        (([(LETTER, 300)], [(CLAUSE, 300)], None), (STAMP, STAMP, STAMP)),
+        # A page each: taking the standard result would drop page two.
+        (("Page one.", "Page two.", None), ("Page one.", None, "Page three.")),
+        # One page is read worse, whatever the others gain.
+        ((LETTER, "", None), ("Dear Ms", CLAUSE, CLAUSE)),
+    ],
+)
+def test_a_standard_result_that_gives_up_text_is_not_used(
+    vlm: tuple[Any, ...], standard: tuple[Any, ...], tmp_path: Path
+):
+    converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
+
+    dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
+
+    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+    assert _texts(dom) == _texts_of(vlm)
+    assert _tier_warnings(dom) == []
+
+
+@pytest.mark.parametrize(
+    ("vlm", "standard"),
+    [
+        ((PICTURE, PICTURE, PICTURE), ("x", None, None)),
+        (("", "", ""), ("7", None, None)),
+    ],
+)
+def test_a_standard_result_that_loses_more_pages_is_not_used(
+    vlm: tuple[str, ...], standard: tuple[str | None, ...], tmp_path: Path
+):
+    converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
+
+    dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
+
+    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+    assert dom.processing_status is ProcessingStatus.COMPLETE
+    assert _tier_warnings(dom) == []
+
+
+@pytest.mark.parametrize("pages", [(PICTURE, PICTURE), ("", "")])
+def test_a_complete_vlm_result_is_written_when_the_standard_task_fails(
+    pages: tuple[str, ...], tmp_path: Path
+):
+    converter = Pipelines(vlm=_reply(*pages), standard=LOST_TASK)
+
+    dom = _process(tmp_path, converter, "vlm_assisted", vlm_enabled=True)
+
+    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+    assert dom.processing_status is ProcessingStatus.COMPLETE
+    assert [
+        w.message for w in dom.warnings if w.code is WarningCode.CONVERSION_ERROR
+    ] == [KEPT]
+
+
+@pytest.mark.parametrize(
+    ("vlm", "standard"),
+    [
+        (
+            ("Page one.", "", "", ""),
+            ("Page one.", "Page two.", "Page three.", "Page four."),
+        ),
+        # Half of the pages are enough.
+        (("Page one.", ""), ("Page one.", "Page two.")),
+        # A stamp is all the VLM run read.
+        (
+            (STAMP, STAMP, STAMP),
+            tuple([*STAMP, (text, 300)] for text in (LETTER, CLAUSE, "J. Doe")),
+        ),
+    ],
+)
+def test_the_standard_pipeline_runs_when_half_of_the_pages_have_no_text(
+    vlm: tuple[Any, ...], standard: tuple[Any, ...], tmp_path: Path
+):
+    converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
+    service, written = _service(
+        tmp_path, converter, "vlm_assisted", pages=len(vlm), vlm_enabled=True
+    )
+
+    dom = _run(service, written)
+
+    assert dom.metadata.processing_tier is ProcessingTier.STANDARD
+    assert _texts(dom) == _texts_of(standard)
+    assert _tier_warnings(dom) == [RECOVERED]
+    assert _fallbacks(service) == _counted("textless_pages")
+
+
+def test_the_standard_pipeline_stays_off_when_most_pages_have_text(tmp_path: Path):
+    converter = Pipelines(
+        vlm=_reply("Page one.", "Page two.", ""), standard=AssertionError("not needed")
+    )
+
+    dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
+
+    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+
+
+def test_comparing_does_not_change_how_furniture_is_flagged(tmp_path: Path):
+    standard = _reply(*([*STAMP, (text, 300)] for text in (LETTER, CLAUSE, "J. Doe")))
+    converter = Pipelines(vlm=_reply(STAMP, STAMP, STAMP), standard=standard)
+    compared = _process(
+        tmp_path / "a", converter, "vlm_assisted", pages=3, vlm_enabled=True
+    )
+    alone = _process(tmp_path / "b", converter, "standard", pages=3)
+
+    assert compared.pages == alone.pages
+
+
+def test_the_markup_of_a_sparse_table_is_not_counted_as_text(tmp_path: Path):
+    standard = _reply(LETTER, "Page two.")
+    content = standard["document"]["json_content"]
+    cell = {"text": "x", "start_row_offset_idx": 0, "start_col_offset_idx": 0}
+    content["tables"] = [
+        {
+            "self_ref": "#/tables/0",
+            "label": "table",
+            "prov": [{"page_no": 1}],
+            "data": {"num_rows": 12, "num_cols": 6, "table_cells": [cell]},
+        }
+    ]
+    # The table stands where page one's paragraph was.
+    content["body"]["children"][0] = {"$ref": "#/tables/0"}
+    content["texts"][0]["text"] = " "
+    converter = Pipelines(vlm=_reply(LETTER, None), standard=standard)
+
+    dom = _process(tmp_path, converter, "vlm_assisted", vlm_enabled=True)
+
+    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+    assert _texts(dom) == [LETTER]
