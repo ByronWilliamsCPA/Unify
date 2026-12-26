@@ -109,7 +109,8 @@ The production compose file gives the container 4 GiB (`mem_limit`). Three setti
 ```
 
 A document's source file stays in memory while docling-serve converts it. Parsing the result takes about 11 times the
-result's size when it is mostly tables, and about 22 times when it is mostly short pieces of text. With the defaults the
+result's size when it is mostly tables, and about 22 times when it is mostly short pieces of text. Very short items under
+long headings take up to about 37 times, because each element carries its heading path. With the defaults the
 formula gives about 3.1 GiB. It counts one conversion per document: a scan converted from page images runs
 `MAX_PARALLEL_PAGES` at once, but each image and its result cover one page. In a test with a 2 GiB limit, two documents
 at once, each with a 128 MiB source and a 63 MiB result of short text items, went over it. A larger file or result than

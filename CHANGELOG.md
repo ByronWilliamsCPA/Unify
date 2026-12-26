@@ -7,14 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-25
+## [0.4.0] - 2026-12-26
 
 ### Added
 
 - `DoclingDOM.json` schema 1.1.0, published as JSON Schema with an example for each track. Files of 1.0.0 stay
   valid.
 - Reading order checked against the page geometry, with `reading_order_confidence` where element positions allow. It
-  replaces docling's order for right-to-left documents and on pages where columns were read as a table. The
+  replaces docling's order for right-to-left documents, and among paragraphs in columns that were read as a table. The
   confidence is null when most of a page's text lies inside pictures; a picture covering most of the page, or one that
   is itself flagged, is not counted as holding text. Right-to-left pages with single lines side by side report a lower
   confidence. A low confidence raises `LOW_READING_ORDER_CONFIDENCE`.
@@ -25,14 +25,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text or comments as repetition, and leaves alone texts over 25 words (two Chinese, Japanese or Thai characters count
   as one) or 500 characters. Watermark, stamp and signature boxes from Prepare-Doc are used when present, within the
   same limits, and never flag tables.
+- A margin line is also flagged when docling labelled the same line as a header or footer at the same place on a
+  nearby page. A margin line that stands alike on a nearby page is never linked as part of a paragraph.
 - `heading_path`, `continues_from` and `linked_to` on elements; captions and table notes stand beside their table or
-  picture. Flagged elements enter neither `heading_path` nor `continues_from`.
+  picture. Flagged elements enter neither `heading_path` nor `continues_from`. A path holds at most 8 headings and
+  400 characters.
 - Warning `TABLE_MAY_BE_TEXT_COLUMNS` for tables that look like text in columns. The table is kept.
 - `vlm_assisted` through docling-serve's VLM pipeline for PDF and image files, off unless
   `FOUNDRY_UNIFY_VLM_ENABLED` is set. A failed VLM run falls back to the standard tier. When a VLM run loses pages or
   reads little, the standard pipeline runs too and supplies the pages it read better. Not yet tried against a server
   with VLM models.
 - Prometheus metrics on `/metrics`, off unless `FOUNDRY_UNIFY_METRICS_ENABLED` is set.
+
+### Fixed
+
+- A word that a hyphen split at a page break stays on its first page and the rest of the paragraph goes to the next.
+  Before, the whole paragraph stayed on the first page.
 
 ## [0.3.1] - 2026-12-25
 

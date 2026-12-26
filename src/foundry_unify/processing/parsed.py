@@ -55,6 +55,8 @@ class ParsedElement:
         linked_to (ParsedElement | None): That table or picture, once found.
         is_comment (bool): A remark about the document, such as a reviewer's comment,
             rather than part of it.
+        repeats_in_margin (bool): A line in a margin that stands there on a nearby page
+            too, so it is not taken to begin or end a paragraph.
     """
 
     ref: str
@@ -70,6 +72,7 @@ class ParsedElement:
     linked_ref: str | None = None
     linked_to: ParsedElement | None = None
     is_comment: bool = False
+    repeats_in_margin: bool = False
 
     @property
     def own_furniture(self) -> ParasiticType | None:
@@ -114,8 +117,8 @@ class ParsedPage:
         ocr_confidence (float | None): docling's OCR score.
         parse_confidence (float | None): docling's text layer score.
         reading_order_confidence (float | None): How far the order can be trusted.
-        engine_order_suspect (bool): docling misread the layout, so its order is not
-            kept.
+        misread_refs (set[str]): Paragraphs in columns that docling read as a table.
+            Their order among themselves comes from the geometry.
         engine_options (dict[str, str | list[str]] | None): What docling-serve was
             asked for, when this page's request differs from the document's.
     """
@@ -129,7 +132,7 @@ class ParsedPage:
     ocr_confidence: float | None = None
     parse_confidence: float | None = None
     reading_order_confidence: float | None = None
-    engine_order_suspect: bool = False
+    misread_refs: set[str] = field(default_factory=set)
     engine_options: dict[str, str | list[str]] | None = None
 
 

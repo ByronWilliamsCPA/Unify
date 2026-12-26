@@ -16,7 +16,8 @@ differs, as in "see p. 4".
 from __future__ import annotations
 
 import re
-from collections import Counter
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
 from dataclasses import InitVar, dataclass, field
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
@@ -52,7 +53,8 @@ _MAX_GAP = 4
 
 _HEADINGS = frozenset({"section_header", "title"})
 # These belong to the text even where they sit in a margin.
-_NEVER_RUNNING = frozenset({"footnote", "caption"})
+NEVER_RUNNING = frozenset({"footnote", "caption"})
+_LABELLED_FURNITURE = frozenset({"page_header", "page_footer"})
 # Not the digit inside a misread word or a code. Only Latin letters and digits join a
 # number to a word: Chinese, Japanese and Korean put no space around it.
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?![A-Za-z0-9])")
@@ -70,7 +72,9 @@ _PAGE_FIELD = re.compile(
     re.VERBOSE,
 )
 _ROMAN = re.compile(
-    r"m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})", re.IGNORECASE
+    r"m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})",
+    # Without ASCII, a dotless i (U+0131) counts as an i.
+    re.IGNORECASE | re.ASCII,
 )
 _ROMAN_VALUES = {"i": 1, "v": 5, "x": 10, "l": 50, "c": 100, "d": 500, "m": 1000}
 _PAGE_NUMBER = re.compile(
@@ -185,6 +189,7 @@ def mark_furniture(pages: Sequence[ParsedPage]) -> None:
                 for member in cluster.members:
                     if member.element.parasitic_type is None:
                         member.element.parasitic_type = cluster.zone
+    _mark_twins(candidates)
     _mark_page_numbers(candidates)
 
 
@@ -203,7 +208,7 @@ def _edge_elements(page: ParsedPage, page_count: int) -> Iterable[_Candidate]:
     top: list[_Candidate] = []
     bottom: list[_Candidate] = []
     for element in page.elements:
-        if element.label in _NEVER_RUNNING or element.box is None:
+        if element.label in NEVER_RUNNING or element.box is None:
             continue
         # Hidden text and remarks are no evidence that a visible line repeats.
         if element.is_comment or element.layer == "invisible":
@@ -234,6 +239,47 @@ def _edge_elements(page: ParsedPage, page_count: int) -> Iterable[_Candidate]:
             )
     yield from sorted(top, key=lambda c: c.center)[:_MAX_PER_ZONE]
     yield from sorted(bottom, key=lambda c: -c.center)[:_MAX_PER_ZONE]
+
+
+def _mark_twins(candidates: Sequence[_Candidate]) -> None:
+    """Note margin lines that stand at the same place on a nearby page.
+
+    Two pages are too few to show that a line repeats, so that alone does not flag it.
+    docling, though, may label a footer on one page and not on the next: the twin of a
+    line it labelled is flagged like it. Any other twin is only kept from being read as
+    the start or end of a paragraph.
+
+    Args:
+        candidates (Sequence[_Candidate]): Margin texts in page order.
+    """
+    alike: defaultdict[tuple[ParasiticType, str], list[_Candidate]] = defaultdict(list)
+    for candidate in candidates:
+        if not candidate.heading and any(char.isalpha() for char in candidate.key):
+            alike[candidate.zone, candidate.key].append(candidate)
+    for group in alike.values():
+        pages = [member.page for member in group]
+        for candidate in group:
+            start = bisect_left(pages, candidate.page - _MAX_GAP)
+            stop = bisect_right(pages, candidate.page + _MAX_GAP)
+            twins = [
+                other
+                for other in group[start:stop]
+                if other.page != candidate.page and _stands_like(candidate, other)
+            ]
+            if not twins:
+                continue
+            candidate.element.repeats_in_margin = True
+            labelled = any(o.element.label in _LABELLED_FURNITURE for o in twins)
+            if labelled and candidate.element.parasitic_type is None:
+                candidate.element.parasitic_type = candidate.zone
+
+
+def _stands_like(candidate: _Candidate, other: _Candidate) -> bool:
+    """Whether two margin texts with one key stand alike on their pages."""
+    return abs(candidate.center - other.center) <= _SAME_HEIGHT and _numbers_fit(
+        (candidate.page, other.page, other.page),
+        (candidate.numbers, other.numbers, other.numbers),
+    )
 
 
 def _repeated(candidates: Iterable[_Candidate]) -> list[_Cluster]:

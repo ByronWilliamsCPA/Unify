@@ -481,3 +481,73 @@ def test_unseen_numbers_do_not_make_a_visible_number_a_page_number(unseen):
 
     assert types[2] is None
     assert ParasiticType.PAGE_NUMBER not in types[:2]
+
+
+FOOTER = "Northwind Ltd - Registered No. 04512345"
+
+
+def test_the_twin_of_a_labelled_footer_is_flagged_like_it():
+    pages = document(
+        [element("Body text", 40), element(FOOTER, 95)],
+        [element(FOOTER, 95, "page_footer")],
+    )
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {
+        (1, FOOTER): ParasiticType.PAGE_FOOTER,
+        (2, FOOTER): ParasiticType.PAGE_FOOTER,
+    }
+
+
+def test_a_twin_of_no_labelled_line_is_only_noted():
+    pages = document(
+        [element("Body text", 40), element(FOOTER, 95)],
+        [element(FOOTER, 95)],
+    )
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+    assert [e.repeats_in_margin for page in pages for e in page.elements] == [
+        False,
+        True,
+        True,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("other", "top"),
+    [
+        ("Another line entirely", 95),
+        (FOOTER, 90),
+        (FOOTER.replace("04512345", "99999999"), 95),
+    ],
+    ids=["other_words", "other_height", "other_number"],
+)
+def test_lines_that_do_not_stand_alike_are_not_twins(other, top):
+    pages = document(
+        [element(FOOTER, 95)],
+        [element(other, top, "page_footer")],
+    )
+
+    mark_furniture(pages)
+
+    assert list(flagged(pages)) == [(2, other)]
+    assert not pages[0].elements[0].repeats_in_margin
+
+
+def test_a_twin_on_a_page_far_away_is_no_evidence():
+    body = [[element(f"Page body {n}", 40)] for n in range(8)]
+    body[0].append(element(FOOTER, 95))
+    body[7].append(element(FOOTER, 95, "page_footer"))
+    pages = document(*body)
+
+    mark_furniture(pages)
+
+    assert list(flagged(pages)) == [(8, FOOTER)]
+
+
+@pytest.mark.parametrize("text", ["\u0131", "Page \u0131", "x\u0131", "- \u0131 -"])
+def test_a_dotless_i_is_not_a_roman_numeral(text):
+    assert page_number_value(text) is None

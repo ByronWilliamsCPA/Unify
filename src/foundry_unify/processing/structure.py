@@ -23,18 +23,25 @@ _HEADINGS = frozenset({"title", "section_header"})
 _NOT_PROSE = PICTURE_LABELS | {"footnote", "caption"}
 _SENTENCE_ENDS = (".", "!", "?", ":", ";", "\u3002", "\uff01", "\uff1f")
 _CLOSERS = "\"')]}\u201d\u2019\u00bb"
+# A path is repeated on every element under it, so its size is bounded. A text of
+# any length can be styled as a heading.
+_MAX_PATH_HEADINGS = 8
+_MAX_HEADING_CHARS = 200
+_MAX_PATH_CHARS = 400
 
 
 def assign_heading_paths(pages: Sequence[ParsedPage]) -> None:
     """Record for every element the headings it sits under.
 
     docling reports every heading as level 1 unless its hierarchy option found more, so
-    with a flat document the path is the last heading only.
+    with a flat document the path is the last heading only. A long heading is cut
+    short, and a long path keeps the nearest headings.
 
     Args:
         pages (Sequence[ParsedPage]): Pages in order, elements in reading order.
     """
     open_headings: list[tuple[int, str]] = []
+    current: tuple[str, ...] = ()
     for page in pages:
         for element in page.elements:
             if element.parasitic_type is not None:
@@ -43,10 +50,30 @@ def assign_heading_paths(pages: Sequence[ParsedPage]) -> None:
                 level = 0 if element.label == "title" else element.heading_level or 1
                 while open_headings and open_headings[-1][0] >= level:
                     open_headings.pop()
-                element.heading_path = tuple(text for _, text in open_headings)
-                open_headings.append((level, element.text.strip()))
+                element.heading_path = _path(open_headings)
+                open_headings.append((level, _shortened(element.text.strip())))
+                current = _path(open_headings)
             else:
-                element.heading_path = tuple(text for _, text in open_headings)
+                element.heading_path = current
+
+
+def _shortened(heading: str) -> str:
+    """Cut a heading that is too long for a path, and say so with an ellipsis."""
+    if len(heading) <= _MAX_HEADING_CHARS:
+        return heading
+    return f"{heading[: _MAX_HEADING_CHARS - 1]}\u2026"
+
+
+def _path(open_headings: Sequence[tuple[int, str]]) -> tuple[str, ...]:
+    """The nearest headings, outermost first, as many as fit."""
+    kept: list[str] = []
+    room = _MAX_PATH_CHARS
+    for _, text in reversed(open_headings[-_MAX_PATH_HEADINGS:]):
+        room -= len(text)
+        if room < 0:
+            break
+        kept.append(text)
+    return tuple(reversed(kept))
 
 
 def link_continuations(pages: Sequence[ParsedPage]) -> None:
@@ -76,6 +103,7 @@ def _in_flow(element: ParsedElement) -> bool:
     """Whether an element is part of the running text."""
     return (
         element.parasitic_type is None
+        and not element.repeats_in_margin
         and element.linked_to is None  # a note of a table or picture
         and element.label not in _NOT_PROSE
         and bool(element.text.strip())

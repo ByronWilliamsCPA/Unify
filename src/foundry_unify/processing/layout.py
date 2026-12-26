@@ -45,7 +45,7 @@ def analyse_layout(
     for page in pages:
         order = order_page(
             page.elements,
-            trust_engine=not page.engine_order_suspect,
+            misread=page.misread_refs,
             right_to_left=right_to_left,
             page_size=(page.width, page.height),
         )
@@ -60,7 +60,9 @@ def analyse_layout(
 def _beside_targets(elements: list[ParsedElement]) -> list[ParsedElement]:
     """Put each caption and footnote of a table or picture next to it.
 
-    A caption that sits above its target comes before it, anything else after it.
+    A caption that sits above its target comes before it, anything else after it. Where
+    the boxes do not tell, as without positions or with one box for both, a caption
+    stays on the side it was on.
 
     Args:
         elements (list[ParsedElement]): Elements of one page in reading order.
@@ -69,6 +71,7 @@ def _beside_targets(elements: list[ParsedElement]) -> list[ParsedElement]:
         list[ParsedElement]: The same elements, linked ones moved.
     """
     by_ref = {e.ref: e for e in elements if e.linked_ref is None}
+    place = {id(e): number for number, e in enumerate(elements)}
     before: dict[int, list[ParsedElement]] = {}
     after: dict[int, list[ParsedElement]] = {}
     for element in elements:
@@ -76,12 +79,12 @@ def _beside_targets(elements: list[ParsedElement]) -> list[ParsedElement]:
         if target is None:
             continue
         element.linked_to = target
-        above = (
-            element.label == "caption"
-            and element.box is not None
-            and target.box is not None
-            and element.box.top < target.box.top
-        )
+        if element.label != "caption":
+            above = False
+        elif element.box and target.box and element.box != target.box:
+            above = element.box.top < target.box.top
+        else:
+            above = place[id(element)] < place[id(target)]
         (before if above else after).setdefault(id(target), []).append(element)
     if not before and not after:
         return elements

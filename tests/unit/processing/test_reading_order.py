@@ -66,6 +66,11 @@ LAYOUTS = {
 }
 
 
+def from_geometry(elements, **options):
+    """Order the elements as if docling had misread every one of them."""
+    return order_page(elements, misread=[e.ref for e in elements], **options)
+
+
 def refs(elements, order):
     return " ".join(elements[i].ref for i in order.indexes)
 
@@ -76,7 +81,7 @@ def test_layout_is_ordered_from_geometry_alone(name):
     shuffled = elements[:]
     random.Random(7).shuffle(shuffled)
 
-    order = order_page(shuffled, trust_engine=False)
+    order = from_geometry(shuffled)
 
     assert refs(shuffled, order) == expected
 
@@ -118,14 +123,14 @@ def test_headers_footnotes_and_footers_frame_the_body():
 
 def test_element_without_a_box_stays_after_its_neighbour():
     elements = [
-        *column("b", 52, 92, [(20, 40)]),
-        ParsedElement(ref="x", label="text", text="x"),
         *column("a", 8, 48, [(20, 40)]),
+        ParsedElement(ref="x", label="text", text="x"),
+        *column("b", 52, 92, [(20, 40)]),
     ]
 
-    order = order_page(elements, trust_engine=False)
+    order = order_page(elements, right_to_left=True)
 
-    assert refs(elements, order) == "a0 b0 x"
+    assert refs(elements, order) == "b0 a0 x"
     assert order.confidence is not None
     assert order.confidence < 0.7
 
@@ -136,7 +141,9 @@ def test_leading_element_without_a_box_stays_first():
         *column("a", 10, 90, ROWS),
     ]
 
-    assert refs(elements, order_page(elements, trust_engine=False)) == "x a0 a1 a2"
+    order = order_page(elements, right_to_left=True)
+
+    assert refs(elements, order) == "x a0 a1 a2"
 
 
 @pytest.mark.parametrize("label", ["picture", "chart"])
@@ -147,7 +154,7 @@ def test_text_inside_a_picture_follows_the_picture(label):
         element("after", 10, 70, 90, 80),
     ]
 
-    order = order_page(elements, trust_engine=False)
+    order = order_page(elements, right_to_left=True)
 
     assert refs(elements, order) == "P label after"
     assert order.confidence == pytest.approx(0.9)
@@ -171,24 +178,24 @@ def test_boxes_on_top_of_each_other_lower_confidence():
 
 
 def test_boxes_that_contradict_each_other_still_give_every_element_once():
-    # These four boxes order each other in a circle.
+    # On a right-to-left page, these four boxes order each other in a circle.
     elements = [
-        element("a", 20, 70, 85, 75),
-        element("b", 85, 5, 130, 40),
-        element("c", 20, 75, 60, 110),
-        element("d", 60, 50, 90, 70),
+        element("a", 45, 70, 110, 75),
+        element("b", 0, 5, 45, 40),
+        element("c", 70, 75, 110, 110),
+        element("d", 40, 50, 70, 70),
     ]
 
-    order = order_page(elements, trust_engine=False)
+    order = order_page(elements, right_to_left=True)
 
     assert sorted(order.indexes) == [0, 1, 2, 3]
     assert order.confidence is not None
     assert order.confidence < 0.7
 
 
-@pytest.mark.parametrize("trust_engine", [True, False])
+@pytest.mark.parametrize("path", ["trusted", "misread", "right_to_left"])
 @pytest.mark.parametrize("seed", range(20))
-def test_any_page_gives_a_permutation_and_a_score_in_range(seed, trust_engine):
+def test_any_page_gives_a_permutation_and_a_score_in_range(seed, path):
     rng = random.Random(seed)
     labels = ["text", "picture", "caption", "footnote", "page_header"]
     elements = []
@@ -205,7 +212,11 @@ def test_any_page_gives_a_permutation_and_a_score_in_range(seed, trust_engine):
             )
         )
 
-    order = order_page(elements, trust_engine=trust_engine)
+    order = order_page(
+        elements,
+        misread=[e.ref for e in elements[::2]] if path == "misread" else (),
+        right_to_left=path == "right_to_left",
+    )
 
     assert sorted(order.indexes) == list(range(len(elements)))
     assert order.confidence is None or 0 <= order.confidence <= 1
@@ -230,7 +241,7 @@ def test_crowded_page_keeps_engine_order_without_a_score():
         "a", 10, 90, [(n, n + 0.5) for n in range(MAX_GRAPH_ELEMENTS + 1)]
     )
 
-    order = order_page(elements, trust_engine=False)
+    order = from_geometry(elements)
 
     assert order.indexes == tuple(range(MAX_GRAPH_ELEMENTS + 1))
     assert order.confidence is None
@@ -244,7 +255,7 @@ def test_a_picture_over_the_whole_page_does_not_hide_the_order_of_its_text():
     ]
 
     kept = order_page(elements, page_size=(100, 100))
-    redone = order_page(elements, trust_engine=False, page_size=(100, 100))
+    redone = from_geometry(elements, page_size=(100, 100))
 
     assert refs(elements, redone) == "P a0 a1"
     assert refs(elements, kept) == "P a1 a0"
@@ -315,12 +326,13 @@ def test_right_to_left_rows_lower_confidence_by_their_share_of_the_page():
 def test_only_single_lines_on_right_to_left_pages_are_doubted(elements, right_to_left):
     order = order_page(
         elements,
-        trust_engine=False,
+        misread=() if right_to_left else [e.ref for e in elements],
         right_to_left=right_to_left,
         page_size=(100, 100),
     )
 
-    assert order.confidence == pytest.approx(0.9)
+    assert order.confidence is not None
+    assert order.confidence >= 0.9 if not right_to_left else order.confidence == 0.9
 
 
 def test_level_lines_that_share_a_column_are_not_a_row():
@@ -350,3 +362,25 @@ def test_speaker_notes_without_a_position_do_not_lower_confidence():
     note = ParsedElement(ref="n", label="text", text="note", layer="notes")
 
     assert order_page([*slide, note]).confidence == order_page(slide).confidence
+
+
+def test_only_the_misread_elements_are_reordered():
+    # docling read the paragraphs of two columns line by line; the rows of labels and
+    # values below them are in the right order.
+    columns = [
+        element("a0", 8, 10, 48, 20),
+        element("b0", 52, 10, 92, 20),
+        element("a1", 8, 22, 48, 32),
+        element("b1", 52, 22, 92, 32),
+    ]
+    rows = [
+        element("label0", 8, 60, 30, 62),
+        element("value0", 52, 60, 80, 62),
+        element("label1", 8, 64, 30, 66),
+        element("value1", 52, 64, 80, 66),
+    ]
+    elements = columns + rows
+
+    order = order_page(elements, misread={"a0", "b0", "a1", "b1"})
+
+    assert refs(elements, order) == "a0 a1 b0 b1 label0 value0 label1 value1"

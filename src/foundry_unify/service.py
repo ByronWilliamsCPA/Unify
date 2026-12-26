@@ -94,6 +94,7 @@ _OUTPUT_NAME: Final = "DoclingDOM.json"
 # ConversionTaskError. An unreachable docling-serve is not one of them.
 _VLM_FAILURES: Final = frozenset(
     {
+        ErrorCode.ARTIFACT_TOO_LARGE,
         ErrorCode.CONVERSION_FAILED,
         ErrorCode.DOCLING_BAD_RESPONSE,
         ErrorCode.DOCLING_REJECTED,

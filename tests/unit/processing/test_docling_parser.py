@@ -993,6 +993,65 @@ def test_item_across_two_pages_is_split_by_character_ranges() -> None:
     assert all(page.elements[0].box == Box(10, 10, 100, 30) for page in parsed.pages)
 
 
+@pytest.mark.parametrize(
+    ("joined", "spans", "expected"),
+    [
+        # A hyphen that split a word is removed with the space.
+        (
+            "shall indemnify the landlord",
+            ([0, 12], [13, 30]),
+            [["shall indemnify"], ["the landlord"]],
+        ),
+        # A hyphen that belongs to the word stays; only the space goes.
+        (
+            "see the X-ray of it",
+            ([0, 10], [11, 20]),
+            [["see the X-ray"], ["of it"]],
+        ),
+        # Nothing follows the split word on the second page.
+        ("shall indemnify", ([0, 12], [13, 17]), [["shall indemnify"], []]),
+    ],
+    ids=["soft_break", "kept_hyphen", "only_the_word"],
+)
+def test_a_word_split_by_a_hyphen_at_a_page_break_stays_with_its_start(
+    joined: str, spans: tuple[list[int], list[int]], expected: list[list[str]]
+) -> None:
+    # docling computes the ranges before it removes the space and the hyphen.
+    positions = [prov(1, span=spans[0]), prov(2, span=spans[1])]
+
+    parsed = parse(content(texts=[item(text=joined, prov=positions)], pages=2))
+
+    assert [texts(parsed, 0), texts(parsed, 1)] == expected
+
+
+def test_a_page_that_holds_only_a_split_word_gets_no_element() -> None:
+    # "shall indem-" + "nify" + "the landlord".
+    positions = [prov(1, span=[0, 12]), prov(2, span=[13, 17]), prov(3, span=[16, 28])]
+    joined = item(text="shall indemnify the landlord", prov=positions)
+
+    parsed = parse(content(texts=[joined], pages=3))
+
+    assert [texts(parsed, n) for n in range(3)] == [
+        ["shall indemnify"],
+        [],
+        ["the landlord"],
+    ]
+
+
+def test_a_hyphen_join_before_a_plain_join_splits_three_pages() -> None:
+    # "shall indem-" + "nify the" + "landlord now", as docling records them.
+    positions = [prov(1, span=[0, 12]), prov(2, span=[13, 21]), prov(3, span=[20, 32])]
+    joined = item(text="shall indemnify the landlord now", prov=positions)
+
+    parsed = parse(content(texts=[joined], pages=3))
+
+    assert [texts(parsed, n) for n in range(3)] == [
+        ["shall indemnify"],
+        ["the"],
+        ["landlord now"],
+    ]
+
+
 def test_list_number_goes_with_the_first_part_only() -> None:
     positions = [prov(1, span=[0, 5]), prov(2, span=[6, 10])]
     entry = item(
@@ -1015,9 +1074,19 @@ def test_list_number_goes_with_the_first_part_only() -> None:
         ([0, 5], [6, 9]),
         ([0, 4], [4, 10]),
         ([0, 7], [6, 10]),
+        ([0, 3], [4, 10]),
+        ([0, 5], [6, 13]),
         (None, None),
     ],
-    ids=["late start", "short end", "inside a word", "overlap", "no ranges"],
+    ids=[
+        "late start",
+        "short end",
+        "touching",
+        "overlap",
+        "inside a word",
+        "too far past the end",
+        "no ranges",
+    ],
 )
 def test_unusable_character_ranges_keep_the_text_on_the_first_page(
     spans: tuple[object, object],
@@ -1515,19 +1584,52 @@ def test_captions_and_footnotes_know_their_table_wherever_they_are_listed() -> N
     ]
 
 
-def test_repairing_columns_read_as_a_table_marks_the_page_order_as_suspect() -> None:
+def _false_table(*boxes: dict[str, Any]) -> dict[str, Any]:
+    """A region read as a table that holds one text item per box."""
     wrapper = table([{**cell(0, 0), "ref": ref("#/groups/0")}], (1, 1))
-    document = content(
+    return content(
         body=["#/tables/0"],
-        texts=[item(text="first"), item(text="second")],
+        texts=[item(text=f"t{n}", prov=[prov(1, box)]) for n, box in enumerate(boxes)],
         tables=[wrapper],
-        groups=[group("#/texts/0", "#/texts/1")],
+        groups=[group(*(f"#/texts/{n}" for n in range(len(boxes))))],
     )
 
-    page = parse(document).pages[0]
 
-    assert page.engine_order_suspect
-    assert [e.text for e in page.elements] == ["first", "second"]
+def test_paragraphs_in_columns_read_as_a_table_are_put_in_order_again() -> None:
+    columns = [
+        bbox(left, top, left + 200, top - 80)
+        for top in (700, 600)
+        for left in (50, 320)
+    ]
+
+    page = parse(_false_table(*columns)).pages[0]
+
+    assert page.misread_refs == {f"#/texts/{n}" for n in range(4)}
+    assert [e.text for e in page.elements] == ["t0", "t1", "t2", "t3"]
+
+
+@pytest.mark.parametrize(
+    "boxes",
+    [
+        # Labels and values, or the cells of a table that was not analysed.
+        [bbox(x, y, x + 100, y - 12) for y in (700, 680) for x in (50, 320)],
+        # One paragraph next to single lines.
+        [
+            bbox(x, y, x + 200, y - h)
+            for y, h in ((700, 80), (600, 12))
+            for x in (50, 320)
+        ],
+        # A single boxed sentence.
+        [bbox(50, 700, 500, 640)],
+    ],
+    ids=["rows", "mixed", "one_item"],
+)
+def test_other_text_from_a_false_table_keeps_the_order_of_docling(
+    boxes: list[dict[str, Any]],
+) -> None:
+    page = parse(_false_table(*boxes)).pages[0]
+
+    assert page.misread_refs == set()
 
 
 def test_text_docling_found_inside_a_picture_is_kept_as_text() -> None:

@@ -287,7 +287,13 @@ def test_validation_is_not_claimed(tmp_path: Path):
 
 @pytest.mark.parametrize(
     "failure",
-    ["failure", "DOCLING_TIMEOUT", "DOCLING_REJECTED", "DOCLING_BAD_RESPONSE"],
+    [
+        "failure",
+        "ARTIFACT_TOO_LARGE",
+        "DOCLING_TIMEOUT",
+        "DOCLING_REJECTED",
+        "DOCLING_BAD_RESPONSE",
+    ],
 )
 def test_a_failed_vlm_run_falls_back_to_the_standard_tier(failure: str, tmp_path: Path):
     converter = VlmAwareConverter(failure)

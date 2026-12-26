@@ -50,7 +50,9 @@ proposes to demote a **low-confidence** table that has **no rows or columns**. N
 
 - KI-002 is only partly fixed in B1. False tables with a real grid remain until B3.
 - Text put back from a false table keeps docling's order, which can interleave columns. B1 does not reorder it, because
-  the same shape also holds label and value pairs. It adds a `READING_ORDER_UNRELIABLE` warning instead.
+  the same shape also holds label and value pairs. It adds a `READING_ORDER_UNRELIABLE` warning instead. B2 reorders
+  it from the geometry only when every piece is taller than one line and the pieces stand in columns, and then only
+  among themselves. Single lines side by side keep docling's order.
 - KI-003 cases that exist only as pixels need a vision model. They stay open until B4 at the earliest.
 - The B3 thresholds come from hand-made examples. They must be checked on the ten KI-002 pages before the geometry gate
   is allowed to change output.

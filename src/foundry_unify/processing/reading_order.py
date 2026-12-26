@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 from foundry_unify.processing.parsed import Box
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Collection, Sequence
 
     from foundry_unify.processing.parsed import ParsedElement
 
@@ -72,7 +72,7 @@ class _Graph:
 def order_page(
     elements: Sequence[ParsedElement],
     *,
-    trust_engine: bool = True,
+    misread: Collection[str] = (),
     right_to_left: bool = False,
     page_size: tuple[float | None, float | None] = (None, None),
 ) -> PageOrder:
@@ -84,8 +84,9 @@ def order_page(
 
     Args:
         elements (Sequence[ParsedElement]): Elements in docling's order.
-        trust_engine (bool): Keep docling's order for body text. Pass False when the
-            page's layout was misread, as when text columns came back as a table.
+        misread (Collection[str]): Refs of elements that docling misread, as when text
+            columns came back as a table. Their order among themselves comes from the
+            geometry; docling's order is kept for everything else.
         right_to_left (bool): The page is in a right-to-left script. docling always
             reads columns left to right, so its order is then not used either.
         page_size (tuple[float | None, float | None]): Width and height of the page.
@@ -107,17 +108,21 @@ def order_page(
         right_to_left=right_to_left,
         page_size=page_size,
     )
-    trusted = trust_engine and not right_to_left
+    trusted = not right_to_left
     if len(boxes) > MAX_GRAPH_ELEMENTS:
         ordered, confidence = body, None
     else:
         graph = _build_graph(boxes)
-        ordered = body if trusted else _with_unplaced(graph.order, body)
+        if trusted:
+            chosen = {i for i in body if elements[i].ref in misread}
+            ordered = _sorted_within(body, graph.order, chosen)
+        else:
+            ordered = _with_unplaced(graph.order, body)
         confidence = _confidence(
             graph,
             boxes,
             coverage=_coverage(elements, body),
-            engine_order=[i for i in body if i in boxes] if trusted else None,
+            engine_order=[i for i in ordered if i in boxes] if trusted else None,
         )
         # Weighed by characters: a chart's tick labels are many but say little.
         boxed = [i for i in body if elements[i].box is not None]
@@ -231,8 +236,7 @@ def _in_rows(boxes: dict[int, Box], page_height: float) -> float:
     Returns:
         float: Share of the elements that share a row with one in another column.
     """
-    tallest = _LINE_HEIGHT * page_height
-    lines = [i for i, box in boxes.items() if box.bottom - box.top <= tallest]
+    lines = [i for i, box in boxes.items() if not is_multiline(box, page_height)]
     paired: set[int] = set()
     for n, i in enumerate(lines):
         for j in lines[n + 1 :]:
@@ -322,6 +326,28 @@ def _sort_graph(boxes: dict[int, Box], after: dict[int, set[int]]) -> _Graph:
         determinacy=joined / (len(order) - 1) if len(order) > 1 else 1.0,
         acyclic=1 - violated / edges if edges else 1.0,
     )
+
+
+def _sorted_within(body: list[int], order: list[int], chosen: set[int]) -> list[int]:
+    """Reorder some elements among their own places, as the graph orders them.
+
+    Args:
+        body (list[int]): All body elements, in docling's order.
+        order (list[int]): Order of the elements that took part in the graph.
+        chosen (set[int]): Elements to reorder.
+
+    Returns:
+        list[int]: Every body element once.
+    """
+    ranked = [i for i in order if i in chosen]
+    movable = set(ranked)
+    replacements = iter(ranked)
+    return [next(replacements) if i in movable else i for i in body]
+
+
+def is_multiline(box: Box, page_height: float) -> bool:
+    """Whether a box is taller than one line of text."""
+    return box.bottom - box.top > _LINE_HEIGHT * page_height
 
 
 def _with_unplaced(order: list[int], body: list[int]) -> list[int]:

@@ -135,7 +135,7 @@ a text layer ([ADR-004](adr/adr-004-input-file-per-document-class.md)).
 nothing and writes a DOM with status `halted` and the reason.
 
 **Tier.** Only an explicit tier in the metadata counts. The tier asked for is recorded in `requested_tier`, the tier
-that ran in `tier`, and a difference between them has a `TIER_FALLBACK` warning. With `VLM_ENABLED`, PDFs and page
+that ran in `processing_tier`, and a difference between them has a `TIER_FALLBACK` warning. With `VLM_ENABLED`, PDFs and page
 images of a document that asks for a VLM tier run through docling-serve's VLM pipeline (`vlm_assisted`). Office and HTML
 files have none and run `standard`. If the VLM run fails, the standard one runs. If it loses pages or reads little, the
 standard one runs too and supplies the pages it read better
@@ -174,8 +174,12 @@ Rules for consumers:
   print time with seconds). Content can be flagged when its number follows the pages by chance, when digits are joined
   to letters (INV000123), when only a cited page differs ("see p. 4"), or when a short line repeats exactly. Chinese,
   Japanese or Thai lines longer than about 50 characters are never flagged by repetition.
-- Documents only: `heading_path` lists the headings above an element, `continues_from` names the paragraph that a page
-  break cut, and `linked_to` names the table or picture of a caption or note.
+- A margin line is also flagged when docling labelled the same line as a header or footer at the same place on a
+  nearby page. A margin line that stands alike on a nearby page is never linked as the start or end of a paragraph.
+- A word that a hyphen split at a page break stays on the page where it starts.
+- Documents only: `heading_path` lists the headings above an element (at most 8 and 400 characters; a longer heading is
+  cut at 200), `continues_from` names the paragraph that a page break cut, and `linked_to` names the table or picture
+  of a caption or note.
 - `reading_order_confidence` is null where the order was not measured, which includes pages whose text lies mostly
   inside pictures. A low value also raises `LOW_READING_ORDER_CONFIDENCE`. On right-to-left pages, label and value
   rows are read column by column; such pages report a low value, as may a right-to-left page of two genuine columns of

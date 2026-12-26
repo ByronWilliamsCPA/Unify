@@ -5,8 +5,9 @@ page image; docling has no label for them. No producer sends these boxes yet, so
 is tested on hand-made input only.
 
 Boxes are compared as fractions of the page, which holds whatever the resolution.
-A flagged element is left out of Chunk's output, so a wrong flag loses content. Tables
-and long texts are therefore never flagged: a watermark often lies across them.
+A flagged element is left out of Chunk's output, so a wrong flag loses content. Tables,
+footnotes, captions and long texts are therefore never flagged: a watermark often lies
+across them.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Final, NamedTuple
 
 from foundry_unify.contracts.output import ParasiticType
-from foundry_unify.processing.parasitic import is_short
+from foundry_unify.processing.parasitic import NEVER_RUNNING, is_short
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -93,6 +94,7 @@ def apply_marks(pages: Sequence[ParsedPage], marks: dict[int, list[Mark]]) -> No
                 box is None
                 or element.parasitic_type is not None
                 or element.table is not None
+                or element.label in NEVER_RUNNING
                 or not is_short(element.text)
             ):
                 continue

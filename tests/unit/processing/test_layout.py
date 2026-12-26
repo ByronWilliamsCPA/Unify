@@ -74,7 +74,7 @@ def test_a_page_whose_layout_was_misread_is_reordered_by_geometry():
             _element("#/texts/0", 500),
             _element("#/texts/1", 100),
             number=2,
-            engine_order_suspect=True,
+            misread_refs={"#/texts/0", "#/texts/1"},
         ),
     )
 
@@ -180,7 +180,7 @@ def test_a_page_under_a_background_picture_is_still_ordered():
         backdrop,
         _element("#/texts/0", 500),
         _element("#/texts/1", 100),
-        engine_order_suspect=True,
+        misread_refs={"#/texts/0", "#/texts/1"},
     )
 
     analyse_layout([page])
@@ -206,3 +206,40 @@ def test_a_flagged_picture_takes_no_part_in_ordering_or_linking(layer):
     linked = [e.ref for e in second.elements if e.continues_from is not None]
     assert linked == ["#/texts/1"]
     assert second.reading_order_confidence == 1.0
+
+
+@pytest.mark.parametrize("boxed", [False, True], ids=["no_boxes", "one_box_for_both"])
+def test_a_caption_that_came_first_stays_first_where_boxes_do_not_tell(boxed: bool):
+    box = Box(50, 100, 450, 500) if boxed else None
+    caption = ParsedElement(
+        "#/texts/0", "caption", "Table 1", box=box, linked_ref="#/tables/0"
+    )
+    table = ParsedElement("#/tables/0", "table", "| a |", box=box)
+    note = ParsedElement(
+        "#/texts/1", "caption", "Source", box=box, linked_ref="#/tables/0"
+    )
+    page = _page(caption, table, note)
+
+    analyse_layout([page])
+
+    assert _refs(page) == ["#/texts/0", "#/tables/0", "#/texts/1"]
+
+
+@pytest.mark.parametrize("label_on_second", ["page_footer", "text"])
+def test_a_paragraph_is_not_continued_from_a_footer_docling_missed(
+    label_on_second: str,
+):
+    footer = "Northwind Ltd - Registered No. 04512345"
+    first = _page(
+        _element("#/texts/0", 400, text="The committee will meet to consider the"),
+        _element("#/texts/1", 940, text=footer),
+    )
+    second = _page(
+        _element("#/texts/2", 100, text="proposal in May."),
+        _element("#/texts/3", 940, label_on_second, footer),
+        number=2,
+    )
+
+    analyse_layout([first, second])
+
+    assert second.elements[0].continues_from is first.elements[0]

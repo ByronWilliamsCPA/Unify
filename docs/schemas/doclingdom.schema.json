@@ -306,7 +306,7 @@
           "description": "Why the element is parasitic. Null when it is not."
         },
         "heading_path": {
-          "description": "Texts of the headings above the element, outermost first. Documents only; see audio_fields for a transcript.",
+          "description": "Texts of the headings above the element, outermost first: at most 8, with 400 characters in all. A heading over 200 characters is cut and ends with an ellipsis. Documents only; see audio_fields for a transcript.",
           "items": {
             "type": "string"
           },

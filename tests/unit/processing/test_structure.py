@@ -186,3 +186,33 @@ def test_a_flagged_picture_does_not_take_the_text_under_it_out_of_the_flow(flag)
 
     links = [_text_of(e.continues_from) for e in document[1].elements]
     assert links == [None, "The committee decided that the", None]
+
+
+def test_a_long_heading_is_cut_short_in_the_paths_below_it():
+    document = pages(
+        [element("h" * 5000, "section_header", 1), element("a"), element("b")]
+    )
+
+    assign_heading_paths(document)
+
+    heading, first, second = document[0].elements
+    assert len(heading.text) == 5000
+    assert first.heading_path == ("h" * 199 + "\u2026",)
+    assert second.heading_path == first.heading_path
+
+
+@pytest.mark.parametrize(
+    ("headings", "length", "kept"),
+    [(20, 3, 8), (5, 150, 2), (2, 200, 2), (3, 200, 2)],
+    ids=["too_many", "too_long", "just_fits", "one_over"],
+)
+def test_a_long_path_keeps_the_nearest_headings(headings, length, kept):
+    names = [f"{n:02}".ljust(length, "x") for n in range(headings)]
+    document = pages(
+        [element(name, "section_header", n + 1) for n, name in enumerate(names)]
+        + [element("body")]
+    )
+
+    assign_heading_paths(document)
+
+    assert document[0].elements[-1].heading_path == tuple(names[-kept:])

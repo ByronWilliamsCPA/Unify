@@ -19,7 +19,7 @@ import math
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import replace
-from itertools import accumulate, islice, pairwise
+from itertools import accumulate, islice
 from typing import TYPE_CHECKING, Final, NamedTuple, cast
 
 from foundry_unify.contracts.output import (
@@ -35,6 +35,7 @@ from foundry_unify.processing.parsed import (
     ParsedElement,
     ParsedPage,
 )
+from foundry_unify.processing.reading_order import is_multiline
 from foundry_unify.processing.tables import build_table, render_table
 
 if TYPE_CHECKING:
@@ -70,6 +71,7 @@ _COMPONENTS = frozenset(
 _MAX_PAGE_NUMBER = 1_000_000
 _MAX_PLACEHOLDER_PAGES = 5_000
 _MAX_HEADING_LEVEL = 100  # docling's own upper bound
+_HYPHEN_SHIFT = 2  # the space and the hyphen that docling removes at a join
 _EMU_PER_POINT: Final = 12_700  # English Metric Units, PowerPoint's unit
 
 _STATUS_RANK: Final = {PageStatus.FAILED: 0, PageStatus.BLANK: 1, PageStatus.OK: 2}
@@ -666,9 +668,10 @@ class _Position(NamedTuple):
 def _split_by_page(text: str, positions: Sequence[_Position]) -> dict[int, str]:
     """Divide the text of an item that docling joined across pages.
 
-    docling computes the character ranges before it removes a hyphen at the join, so
-    they can be off by a character or two. Every range has to line up with the text,
-    otherwise a word would be cut in half and all text stays on the first page.
+    docling computes each character range as if the parts were joined by a space, and
+    keeps the ranges when it then joins a word that a hyphen split. That word stays on
+    the page where it starts. With ranges that do not line up otherwise, a word could
+    be cut in half, so all text stays on the first page.
 
     Args:
         text (str): Text of the whole item.
@@ -678,18 +681,39 @@ def _split_by_page(text: str, positions: Sequence[_Position]) -> dict[int, str]:
         dict[int, str]: Text by page number, in order of appearance.
     """
     unsplit = {positions[0].page_number: text}
-    one_page = len({position.page_number for position in positions}) == 1
-    if one_page or positions[0].start != 0 or positions[-1].end != len(text):
+    if (
+        len({position.page_number for position in positions}) == 1
+        or positions[0].start != 0
+        or positions[0].end >= positions[1].start
+        or positions[-1].end < len(text)
+        or any(position.start >= position.end for position in positions)
+    ):
         return unsplit
-    for before, after in pairwise(positions):
-        aligned = before.start < before.end <= after.start < len(text)
-        if not aligned or not text[after.start - 1].isspace():
+    starts = [0]
+    joined_at = 0  # where the part before was joined on
+    # Where each later part ends: before the space of the next join, or with the text.
+    limits = [position.start - 1 for position in positions[2:]] + [len(text)]
+    for position, limit in zip(positions[1:], limits, strict=True):
+        # docling removes the space, and often the hyphen, of a split word.
+        shift = max(position.end - limit, 0)
+        start = position.start - shift
+        if shift > _HYPHEN_SHIFT or not joined_at < start < len(text):
             return unsplit
+        joined_at = start
+        if shift:
+            start = next(
+                (i + 1 for i in range(start, len(text)) if text[i].isspace()),
+                len(text),
+            )
+        elif not text[start - 1].isspace():
+            return unsplit
+        starts.append(start)
     parts: defaultdict[int, list[str]] = defaultdict(list)
-    ends = [*(position.start for position in positions[1:]), len(text)]
-    for position, end in zip(positions, ends, strict=True):
-        parts[position.page_number].append(text[position.start : end])
-    return {number: "".join(part).strip() for number, part in parts.items()}
+    ends = [*starts[1:], len(text)]
+    for position, start, end in zip(positions, starts, ends, strict=True):
+        parts[position.page_number].append(text[start:end])
+    joined = {number: "".join(part).strip() for number, part in parts.items()}
+    return {number: part for number, part in joined.items() if part}
 
 
 class _Node(NamedTuple):
@@ -1119,29 +1143,32 @@ class _DocumentReader:
         )
         if table is not None or text or not swallowed:
             self._place(node, text, table)
-        else:
-            # Columns read as a table: the order docling found on this page is off.
-            for position in self._positions(node):
-                self._page(position.page_number).engine_order_suspect = True
         return nested
 
     def _note_columns(self, recovered: Sequence[_Node]) -> None:
-        """Remember the pages where recovered text stands in side-by-side columns.
+        """Remember where recovered text stands in side-by-side columns.
 
         docling hands such text over in the order it grouped it, which may run across
-        the columns line by line.
+        the columns line by line. Where every piece is a paragraph, the geometry puts
+        them in order. Single lines side by side may be labels and their values, or the
+        cells of a table that was not analysed, so those keep docling's order.
 
         Args:
             recovered (Sequence[_Node]): Items taken out of a false table.
         """
-        boxes: defaultdict[int, list[Box]] = defaultdict(list)
+        found: defaultdict[int, list[tuple[str, Box]]] = defaultdict(list)
         for node in recovered:
             for position in self._positions(node):
                 if position.box is not None:
-                    boxes[position.page_number].append(position.box)
-        self._column_pages.update(
-            number for number, found in boxes.items() if _in_columns(found)
-        )
+                    found[position.page_number].append((node.ref, position.box))
+        for number, items in found.items():
+            boxes = [box for _, box in items]
+            if not _in_columns(boxes):
+                continue
+            self._column_pages.add(number)
+            page = self._page(number)
+            if page.height and all(is_multiline(box, page.height) for box in boxes):
+                page.misread_refs.update(ref for ref, _ in items)
 
     def _read_cell(self, raw: JsonObject, loose: list[_Node]) -> TableCell:
         """Read a cell, including content docling stored outside the table.

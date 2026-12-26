@@ -44,6 +44,17 @@ def test_a_watermark_over_the_whole_page_leaves_the_text_under_it():
     assert page.elements[0].parasitic_type is None
 
 
+@pytest.mark.parametrize("label", ["footnote", "caption"])
+def test_footnotes_and_captions_are_never_flagged(label: str):
+    element = _element(Box(100, 200, 200, 250))
+    element.label = label
+    page = _page(element)
+
+    apply_marks([page], read_marks(_metadata(STAMP)))
+
+    assert page.elements[0].parasitic_type is None
+
+
 def test_tables_and_long_texts_are_never_flagged():
     box = Box(100, 200, 200, 250)
     table = _element(box, table=TableStructure(num_rows=0, num_cols=0))

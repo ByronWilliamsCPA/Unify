@@ -195,8 +195,10 @@ class LayoutElement(OutputModel):
     heading_path: list[str] = Field(
         default_factory=list,
         description=(
-            "Texts of the headings above the element, outermost first. Documents "
-            "only; see audio_fields for a transcript."
+            "Texts of the headings above the element, outermost first: at most 8, "
+            "with 400 characters in all. A heading over 200 characters is cut and "
+            "ends with an ellipsis. Documents only; see audio_fields for a "
+            "transcript."
         ),
     )
     continues_from: str | None = Field(
