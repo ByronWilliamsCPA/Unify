@@ -116,6 +116,8 @@ class ParsedPage:
         reading_order_confidence (float | None): How far the order can be trusted.
         engine_order_suspect (bool): docling misread the layout, so its order is not
             kept.
+        engine_options (dict[str, str | list[str]] | None): What docling-serve was
+            asked for, when this page's request differs from the document's.
     """
 
     page_number: int
@@ -128,6 +130,7 @@ class ParsedPage:
     parse_confidence: float | None = None
     reading_order_confidence: float | None = None
     engine_order_suspect: bool = False
+    engine_options: dict[str, str | list[str]] | None = None
 
 
 @dataclass(slots=True)

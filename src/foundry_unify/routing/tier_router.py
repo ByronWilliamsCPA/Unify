@@ -13,6 +13,8 @@ from foundry_unify.contracts.output import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from foundry_unify.contracts.document import DocumentMetadata
     from foundry_unify.routing.conversion import ConversionPlan
 
@@ -26,6 +28,7 @@ IMAGE_SUFFIXES: Final = frozenset(
 # #VERIFY: recheck when docling-serve is upgraded.
 _VLM_SUFFIXES: Final = IMAGE_SUFFIXES | {".pdf"}
 _VLM_FAILED: Final = "The VLM pipeline failed; the standard tier ran."
+_MAX_LISTED_RANGES: Final = 10
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +143,41 @@ def keep_vlm(plan: ConversionPlan) -> ConversionPlan:
         message="The standard pipeline failed; the VLM result was kept as it is.",
     )
     return replace(plan, warnings=(*plan.warnings, warning))
+
+
+def partly_standard(plan: ConversionPlan, pages: Sequence[int]) -> ConversionPlan:
+    """Say in a VLM plan which pages the standard pipeline supplied.
+
+    Args:
+        plan (ConversionPlan): The VLM plan, whose result supplies the other pages.
+        pages (Sequence[int]): Numbers of the pages taken from the standard result,
+            ascending and not empty.
+
+    Returns:
+        ConversionPlan: The plan with a warning that names those pages.
+    """
+    subject = "Page" if len(pages) == 1 else "Pages"
+    verb = "was" if len(pages) == 1 else "were"
+    message = (
+        f"{subject} {_page_ranges(pages)} {verb} read by the standard pipeline, which "
+        "got more than the VLM pipeline there."
+    )
+    return replace(plan, warnings=(*plan.warnings, _fallback(message)))
+
+
+def _page_ranges(pages: Sequence[int]) -> str:
+    """Write ascending page numbers as ranges, such as ``2-4, 7``."""
+    ranges: list[list[int]] = []
+    for number in pages:
+        if ranges and number == ranges[-1][1] + 1:
+            ranges[-1][1] = number
+        else:
+            ranges.append([number, number])
+    if len(ranges) > _MAX_LISTED_RANGES:
+        return f"({len(pages)} of them)"
+    return ", ".join(
+        str(first) if first == last else f"{first}-{last}" for first, last in ranges
+    )
 
 
 def _with_fallback(plan: ConversionPlan, message: str) -> ConversionPlan:

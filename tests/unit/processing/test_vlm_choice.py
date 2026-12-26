@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from foundry_unify.contracts.output import ParasiticType
+from foundry_unify.contracts.output import (
+    PageStatus,
+    ParasiticType,
+    ProcessingWarning,
+    WarningCode,
+)
 from foundry_unify.processing.layout import analyse_layout
 from foundry_unify.processing.parsed import (
     Box,
@@ -11,7 +16,7 @@ from foundry_unify.processing.parsed import (
     ParsedPage,
 )
 from foundry_unify.processing.upstream_marks import Mark
-from foundry_unify.processing.vlm_choice import reason_to_compare
+from foundry_unify.processing.vlm_choice import combine, reason_to_compare
 
 # A watermark that Prepare-Doc found in the middle of each page.
 WATERMARK = Mark(ParasiticType.WATERMARK, 0.2, 0.4, 0.8, 0.5)
@@ -53,3 +58,23 @@ def test_layout_analysis_may_repeat_the_marking():
 
     assert compared == alone
     assert compared.pages[0].elements[0].parasitic_type is ParasiticType.WATERMARK
+
+
+def test_a_warning_about_a_page_that_was_replaced_is_dropped():
+    failed = ProcessingWarning(
+        code=WarningCode.PAGE_FAILED, message="Page 2 was lost", page_number=2
+    )
+    total = ProcessingWarning(
+        code=WarningCode.PAGE_COUNT_MISMATCH, message="Metadata reports 1 page"
+    )
+    vlm = _document("One.", "")
+    vlm.pages[1] = ParsedPage(2, status=PageStatus.FAILED)
+    vlm.warnings = [failed, total]
+    standard = _document("Uno.", "Two.")
+    standard.warnings = [total]
+
+    combined, taken = combine(vlm, standard, {})
+
+    assert taken == [2]
+    assert combined.warnings == [total]
+    assert [page.status for page in combined.pages] == [PageStatus.OK] * 2

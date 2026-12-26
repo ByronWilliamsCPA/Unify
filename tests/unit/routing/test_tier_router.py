@@ -16,7 +16,7 @@ from foundry_unify.routing.conversion import (
     ConversionPlan,
     ConversionUnit,
 )
-from foundry_unify.routing.tier_router import select_tier, use_vlm
+from foundry_unify.routing.tier_router import partly_standard, select_tier, use_vlm
 from tests.support.fixtures import load_json
 
 
@@ -119,3 +119,24 @@ def test_vlm_pipeline_from_the_inverted_upstream_score_is_not_a_request() -> Non
 
     assert selection.requested is ProcessingTier.STANDARD
     assert selection.warnings == ()
+
+
+@pytest.mark.parametrize(
+    ("pages", "subject"),
+    [
+        ([3], "Page 3 was"),
+        ([2, 3, 4, 7, 9, 10], "Pages 2-4, 7, 9-10 were"),
+        (list(range(1, 40, 2)), "Pages (20 of them) were"),
+    ],
+)
+def test_the_pages_the_standard_pipeline_supplied_are_named(
+    pages: list[int], subject: str
+) -> None:
+    vlm = use_vlm(_plan("a.pdf"), None)
+
+    plan = partly_standard(vlm, pages)
+
+    assert plan.tier is ProcessingTier.VLM_ASSISTED
+    assert [(w.code, w.message.startswith(subject)) for w in plan.warnings] == [
+        (WarningCode.TIER_FALLBACK, True)
+    ]

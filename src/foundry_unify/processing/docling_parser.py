@@ -38,7 +38,7 @@ from foundry_unify.processing.parsed import (
 from foundry_unify.processing.tables import build_table, render_table
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Sequence
 
     from foundry_unify.contracts.docling import (
         ConversionIssue,
@@ -139,6 +139,49 @@ def merge_documents(
     if page_total is not None:
         warnings += _reconcile_page_total(pages, page_total)
     return ParsedDocument([pages[number] for number in sorted(pages)], warnings)
+
+
+def combine_pages(
+    preferred: ParsedDocument,
+    other: ParsedDocument,
+    replaces: Callable[[ParsedPage, ParsedPage], bool],
+) -> tuple[ParsedDocument, list[int]]:
+    """Take each page from one conversion unless the other's version is picked.
+
+    Unlike :func:`merge_documents`, the two are conversions of the same files by
+    different pipelines, and the caller says which version of a page is better.
+
+    Args:
+        preferred (ParsedDocument): Conversion whose pages are used by default.
+        other (ParsedDocument): The second conversion.
+        replaces (Callable[[ParsedPage, ParsedPage], bool]): Given the other's page
+            and the preferred one, tells whether to take the other's.
+
+    Returns:
+        tuple[ParsedDocument, list[int]]: The pages in ascending order with the
+            warnings that belong to them, and the numbers of the converted pages that
+            came from ``other``.
+    """
+    pages = {page.page_number: page for page in preferred.pages}
+    sources = dict.fromkeys(pages, 0)
+    for page in other.pages:
+        number = page.page_number
+        if number not in pages or replaces(page, pages[number]):
+            pages[number], sources[number] = page, 1
+    warnings: dict[tuple[WarningCode, int | None, str], ProcessingWarning] = {}
+    for index, part in enumerate((preferred, other)):
+        for warning in part.warnings:
+            number = warning.page_number
+            if number is None or sources.get(number, index) == index:
+                key = (warning.code, number, warning.message)
+                warnings.setdefault(key, warning)
+    taken = sorted(
+        number
+        for number, index in sources.items()
+        if index and pages[number].status is not PageStatus.FAILED
+    )
+    combined = [pages[number] for number in sorted(pages)]
+    return ParsedDocument(combined, list(warnings.values())), taken
 
 
 def readable_length(page: ParsedPage) -> int:

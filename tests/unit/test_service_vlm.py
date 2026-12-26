@@ -101,6 +101,13 @@ class Pipelines:
         """Always ready."""
 
 
+def _from_standard(subject: str) -> str:
+    return (
+        f"{subject} read by the standard pipeline, which got more than the VLM "
+        "pipeline there."
+    )
+
+
 def _reply(*pages: str | list[tuple[str, int]] | None) -> dict[str, Any]:
     """Build docling's answer from one entry per page.
 
@@ -374,15 +381,43 @@ def test_a_word_file_is_not_claimed_as_vlm_assisted(tmp_path: Path):
 
 
 @pytest.mark.parametrize(
-    ("vlm", "standard"),
+    ("vlm", "standard", "texts", "status", "warnings"),
     [
-        (("One.", "Two.", None), ("", "", "")),
-        (("From VLM.", None), (None, "From standard.")),
-        (("One.", None), ("Uno.", "")),
+        # A page the standard run found blank is not lost.
+        (
+            ("One.", "Two.", None),
+            ("", "", ""),
+            ["One.", "Two."],
+            ProcessingStatus.COMPLETE,
+            [_from_standard("Page 3 was")],
+        ),
+        # Each run lost another page.
+        (
+            ("From VLM.", None),
+            (None, "From standard."),
+            ["From VLM.", "From standard."],
+            ProcessingStatus.COMPLETE,
+            [_from_standard("Page 2 was")],
+        ),
+        # Both runs lost the same page.
+        (("One.", None), ("Uno.", None), ["One."], ProcessingStatus.PARTIAL, []),
+        # A picture is more than nothing.
+        (
+            ("One.", None),
+            ("Uno.", PICTURE),
+            ["One.", ""],
+            ProcessingStatus.COMPLETE,
+            [_from_standard("Page 2 was")],
+        ),
     ],
 )
-def test_a_vlm_result_with_a_lost_page_is_kept_unless_standard_reads_more(
-    vlm: tuple[str | None, ...], standard: tuple[str | None, ...], tmp_path: Path
+def test_a_lost_page_is_taken_from_the_standard_run_that_converts_it(
+    vlm: tuple[str | None, ...],
+    standard: tuple[str | None, ...],
+    texts: list[str],
+    status: ProcessingStatus,
+    warnings: list[str],
+    tmp_path: Path,
 ):
     converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
     service, written = _service(
@@ -393,32 +428,32 @@ def test_a_vlm_result_with_a_lost_page_is_kept_unless_standard_reads_more(
 
     assert [o.pipeline for o in converter.options] == ["vlm", "standard"]
     assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
-    assert dom.processing_status is ProcessingStatus.PARTIAL
-    assert _texts(dom) == [text for text in vlm if text]
-    assert _tier_warnings(dom) == []
+    assert dom.processing_status is status
+    assert _texts(dom) == texts
+    assert _tier_warnings(dom) == warnings
     assert _fallbacks(service) == _counted("failed_pages")
 
 
-def test_a_page_only_the_standard_run_converts_is_not_lost(tmp_path: Path):
-    converter = Pipelines(vlm=_reply("One.", None), standard=_reply("Uno.", PICTURE))
+def test_pages_from_the_two_runs_say_which_pipeline_read_them(tmp_path: Path):
+    converter = Pipelines(
+        vlm=_reply("One.", None, None), standard=_reply("Uno.", "Two.", "Three.")
+    )
 
-    dom = _process(tmp_path, converter, "vlm_assisted", vlm_enabled=True)
+    dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
 
-    assert dom.metadata.processing_tier is ProcessingTier.STANDARD
-    assert dom.processing_status is ProcessingStatus.COMPLETE
-    assert _tier_warnings(dom) == [RECOVERED]
+    assert _texts(dom) == ["One.", "Two.", "Three."]
+    assert _tier_warnings(dom) == [_from_standard("Pages 2-3 were")]
+    assert not [w for w in dom.warnings if w.code is WarningCode.PAGE_FAILED]
+    first, *others = [p.elements[0].ocr_engine_provenance for p in dom.pages]
+    assert first == "vlm"
+    assert not any(provenance and "vlm" in provenance for provenance in others)
 
 
 @pytest.mark.parametrize(
-    ("vlm", "reason"),
-    [
-        (("One.", None, None), "failed_pages"),
-        (("", "", ""), "textless_pages"),
-        ((PICTURE, PICTURE, PICTURE), "textless_pages"),
-    ],
+    "vlm", [("", "", ""), (PICTURE, PICTURE, PICTURE)], ids=["blank", "pictures"]
 )
-def test_the_standard_result_is_used_when_it_reads_more_pages(
-    vlm: tuple[str | None, ...], reason: str, tmp_path: Path
+def test_the_standard_tier_is_reported_when_no_vlm_page_is_used(
+    vlm: tuple[str, ...], tmp_path: Path
 ):
     converter = Pipelines(vlm=_reply(*vlm), standard=_reply("One.", "Two.", "Three."))
     service, written = _service(
@@ -429,11 +464,12 @@ def test_the_standard_result_is_used_when_it_reads_more_pages(
         dom = _run(service, written)
 
     assert dom.metadata.processing_tier is ProcessingTier.STANDARD
+    assert "pipeline" not in dom.metadata.engine_options
     assert _texts(dom) == ["One.", "Two.", "Three."]
     assert _tier_warnings(dom) == [RECOVERED]
-    assert _fallbacks(service) == _counted(reason)
+    assert _fallbacks(service) == _counted("textless_pages")
     logged = [r["reason"] for r in records if r["event"] == "vlm_fallback"]
-    assert logged == [reason]
+    assert logged == ["textless_pages"]
 
 
 def test_a_document_that_is_blank_to_both_pipelines_stays_vlm(tmp_path: Path):
@@ -486,6 +522,10 @@ def test_a_vlm_result_is_written_when_the_standard_run_cannot_convert(
         (("", ""), {"status": "failure"}, ValidationError),
         # A lost page may still be read by a later attempt.
         (("One.", None), LOST_TASK, ConversionTaskError),
+        # A lost task says nothing about the file: a textless result must not end
+        # the retries, or replace what an earlier attempt stored.
+        ((PICTURE, PICTURE), LOST_TASK, ConversionTaskError),
+        (("", ""), LOST_TASK, ConversionTaskError),
         # An outage says nothing about the task, so a retry is preferred.
         (
             (PICTURE, PICTURE),
@@ -577,82 +617,107 @@ def test_a_rejected_standard_upload_never_replaces_a_complete_dom(
 
 
 @pytest.mark.parametrize(
-    ("vlm", "standard"),
+    ("vlm", "standard", "texts"),
     [
-        # Noise on every page.
-        ((LETTER, CLAUSE, None), ("|", "~", "l")),
-        # Only a stamp that repeats, which is furniture.
-        (([(LETTER, 300)], [(CLAUSE, 300)], None), (STAMP, STAMP, STAMP)),
-        # A page each: taking the standard result would drop page two.
-        (("Page one.", "Page two.", None), ("Page one.", None, "Page three.")),
-        # One page is read worse, whatever the others gain.
-        ((LETTER, "", None), ("Dear Ms", CLAUSE, CLAUSE)),
+        # Noise replaces nothing that was read; it only fills the lost page.
+        ((LETTER, CLAUSE, None), ("|", "~", "l"), [LETTER, CLAUSE, "l"]),
+        # A stamp replaces nothing either.
+        (
+            ([(LETTER, 300)], [(CLAUSE, 300)], None),
+            (STAMP, STAMP, STAMP),
+            [LETTER, CLAUSE, "ACME CONFIDENTIAL"],
+        ),
+        # A page each.
+        (
+            ("Page one.", "Page two.", None),
+            ("Page one.", None, "Page three."),
+            ["Page one.", "Page two.", "Page three."],
+        ),
+        # A word from a logo on a page the standard run read as a picture.
+        (
+            ("Page one.", None, "ACME"),
+            ("Page one.", "Page two.", PICTURE),
+            ["Page one.", "Page two.", "ACME"],
+        ),
+        # A page the VLM run cut short.
+        (
+            (LETTER, "Clause 4:", None),
+            (LETTER, CLAUSE, "J. Doe"),
+            [LETTER, CLAUSE, "J. Doe"],
+        ),
     ],
 )
-def test_a_standard_result_that_gives_up_text_is_not_used(
-    vlm: tuple[Any, ...], standard: tuple[Any, ...], tmp_path: Path
+def test_each_page_comes_from_the_run_that_read_it(
+    vlm: tuple[Any, ...],
+    standard: tuple[Any, ...],
+    texts: list[str],
+    tmp_path: Path,
 ):
     converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
 
     dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
 
     assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
-    assert _texts(dom) == _texts_of(vlm)
-    assert _tier_warnings(dom) == []
+    assert _texts(dom) == texts
 
 
 @pytest.mark.parametrize(
-    ("vlm", "standard"),
+    ("vlm", "standard", "tier"),
     [
-        ((PICTURE, PICTURE, PICTURE), ("x", None, None)),
-        (("", "", ""), ("7", None, None)),
+        (
+            (PICTURE, PICTURE, PICTURE),
+            ("x", None, None),
+            ProcessingTier.VLM_ASSISTED,
+        ),
+        (("", "", ""), ("7", None, None), ProcessingTier.STANDARD),
     ],
 )
-def test_a_standard_result_that_loses_more_pages_is_not_used(
-    vlm: tuple[str, ...], standard: tuple[str | None, ...], tmp_path: Path
+def test_pages_the_standard_run_lost_stay_as_the_vlm_run_read_them(
+    vlm: tuple[str, ...],
+    standard: tuple[str | None, ...],
+    tier: ProcessingTier,
+    tmp_path: Path,
 ):
     converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
 
     dom = _process(tmp_path, converter, "vlm_assisted", pages=3, vlm_enabled=True)
 
-    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
+    assert dom.metadata.processing_tier is tier
     assert dom.processing_status is ProcessingStatus.COMPLETE
-    assert _tier_warnings(dom) == []
-
-
-@pytest.mark.parametrize("pages", [(PICTURE, PICTURE), ("", "")])
-def test_a_complete_vlm_result_is_written_when_the_standard_task_fails(
-    pages: tuple[str, ...], tmp_path: Path
-):
-    converter = Pipelines(vlm=_reply(*pages), standard=LOST_TASK)
-
-    dom = _process(tmp_path, converter, "vlm_assisted", vlm_enabled=True)
-
-    assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
-    assert dom.processing_status is ProcessingStatus.COMPLETE
-    assert [
-        w.message for w in dom.warnings if w.code is WarningCode.CONVERSION_ERROR
-    ] == [KEPT]
+    assert not [w for w in dom.warnings if w.code is WarningCode.PAGE_FAILED]
 
 
 @pytest.mark.parametrize(
-    ("vlm", "standard"),
+    ("vlm", "standard", "tier", "warning"),
     [
         (
             ("Page one.", "", "", ""),
             ("Page one.", "Page two.", "Page three.", "Page four."),
+            ProcessingTier.VLM_ASSISTED,
+            _from_standard("Pages 2-4 were"),
         ),
         # Half of the pages are enough.
-        (("Page one.", ""), ("Page one.", "Page two.")),
+        (
+            ("Page one.", ""),
+            ("Page one.", "Page two."),
+            ProcessingTier.VLM_ASSISTED,
+            _from_standard("Page 2 was"),
+        ),
         # A stamp is all the VLM run read.
         (
             (STAMP, STAMP, STAMP),
             tuple([*STAMP, (text, 300)] for text in (LETTER, CLAUSE, "J. Doe")),
+            ProcessingTier.STANDARD,
+            RECOVERED,
         ),
     ],
 )
 def test_the_standard_pipeline_runs_when_half_of_the_pages_have_no_text(
-    vlm: tuple[Any, ...], standard: tuple[Any, ...], tmp_path: Path
+    vlm: tuple[Any, ...],
+    standard: tuple[Any, ...],
+    tier: ProcessingTier,
+    warning: str,
+    tmp_path: Path,
 ):
     converter = Pipelines(vlm=_reply(*vlm), standard=_reply(*standard))
     service, written = _service(
@@ -661,9 +726,9 @@ def test_the_standard_pipeline_runs_when_half_of_the_pages_have_no_text(
 
     dom = _run(service, written)
 
-    assert dom.metadata.processing_tier is ProcessingTier.STANDARD
+    assert dom.metadata.processing_tier is tier
     assert _texts(dom) == _texts_of(standard)
-    assert _tier_warnings(dom) == [RECOVERED]
+    assert _tier_warnings(dom) == [warning]
     assert _fallbacks(service) == _counted("textless_pages")
 
 
@@ -708,4 +773,4 @@ def test_the_markup_of_a_sparse_table_is_not_counted_as_text(tmp_path: Path):
     dom = _process(tmp_path, converter, "vlm_assisted", vlm_enabled=True)
 
     assert dom.metadata.processing_tier is ProcessingTier.VLM_ASSISTED
-    assert _texts(dom) == [LETTER]
+    assert _texts(dom) == [LETTER, "Page two."]

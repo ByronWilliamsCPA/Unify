@@ -139,7 +139,12 @@ def assemble_document(
         for order, element in enumerate(page.elements, 1)
     }
     pages = [
-        _page(page, _provenance(page, context.engine_options), unknown, ids)
+        _page(
+            page,
+            _provenance(page, page.engine_options or context.engine_options),
+            unknown,
+            ids,
+        )
         for page in parsed.pages
     ]
     order_warnings = [

@@ -52,7 +52,7 @@ from foundry_unify.processing.dom_assembler import (
 from foundry_unify.processing.layout import analyse_layout
 from foundry_unify.processing.upstream_marks import read_marks
 from foundry_unify.processing.vlm_choice import (
-    prefer_standard,
+    combine,
     reason_to_compare,
     vlm_stands_in,
 )
@@ -63,6 +63,7 @@ from foundry_unify.routing.docling_options import (
 from foundry_unify.routing.source_planner import StageListing, plan_conversion
 from foundry_unify.routing.tier_router import (
     keep_vlm,
+    partly_standard,
     select_tier,
     use_vlm,
     vlm_failed,
@@ -412,8 +413,8 @@ class DocumentService:
     ) -> tuple[ParsedDocument, ConversionPlan]:
         """Try the standard pipeline too if the VLM result leaves something out.
 
-        :mod:`foundry_unify.processing.vlm_choice` states when that is and which of
-        the two results is used.
+        :mod:`foundry_unify.processing.vlm_choice` states when that is and which
+        pages of the two results are used.
 
         Args:
             parsed (ParsedDocument): What the VLM pipeline returned.
@@ -423,7 +424,8 @@ class DocumentService:
 
         Returns:
             tuple[ParsedDocument, ConversionPlan]: The pages to use, and the plan that
-                produced them.
+                produced them. Pages that another plan produced carry their own
+                options.
 
         Raises:
             ProjectBaseError: One of the standard run, when the VLM result cannot
@@ -443,13 +445,23 @@ class DocumentService:
             if not vlm_stands_in(parsed, exc):
                 raise
             return parsed, keep_vlm(vlm)
-        if not prefer_standard(other, parsed, marks):
+        combined, taken = combine(parsed, other, marks)
+        if not taken:
             return parsed, vlm
+        options = _engine_options(standard.units[0].options)
+        from_vlm = False
+        for page in combined.pages:
+            if page.page_number in taken:
+                page.engine_options = options
+            elif page.status is PageStatus.OK:
+                from_vlm = True
+        if from_vlm:
+            return combined, partly_standard(vlm, taken)
         message = (
             "The standard pipeline read more of the document than the VLM pipeline; "
             "the standard tier ran."
         )
-        return other, vlm_failed(standard, message)
+        return combined, vlm_failed(standard, message)
 
     def _list_stage(self, job: ProcessingJob, stage: Stage) -> StageListing:
         """List what is stored for one stage of the job's trace."""
