@@ -3,6 +3,9 @@
 Chunk builds its chunks from these: the headings above an element give it context, and
 a paragraph broken by a page break should end up in one chunk. Merging is Chunk's job,
 because it has to keep the page range, so elements are linked here and left as they are.
+
+Known limitation: a figure that covers most of a page counts as its background, so a
+label in it that starts in lower case can be linked as a continuation.
 """
 
 from __future__ import annotations

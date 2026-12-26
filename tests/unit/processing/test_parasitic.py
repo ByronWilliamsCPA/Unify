@@ -1,8 +1,12 @@
 """Running headers, footers and page numbers, on a 100 x 100 point page."""
 
+from difflib import SequenceMatcher
+from unittest import mock
+
 import pytest
 
 from foundry_unify.contracts.output import ParasiticType
+from foundry_unify.processing import parasitic
 from foundry_unify.processing.parasitic import mark_furniture, page_number_value
 from foundry_unify.processing.parsed import Box, ParsedElement, ParsedPage
 
@@ -212,6 +216,11 @@ def test_headings_that_differ_by_a_number_or_letter_are_not_running_titles(
         ["Invoice 4471", "Invoice 5120", "Invoice 6032"],
         ["Total due 120.00", "Total due 88.50", "Total due 240.10"],
         ["Balance carried 1200", "Balance carried 1850", "Balance carried 2100"],
+        # "Total of this page: N yuan", written without spaces.
+        [
+            f"\u672c\u9875\u5408\u8ba1\u91d1\u989d{n}\u5143"
+            for n in (12500, 12800, 12300)
+        ],
     ],
 )
 def test_data_lines_whose_numbers_do_not_follow_the_pages_are_kept(texts):
@@ -254,8 +263,32 @@ def test_footnotes_and_captions_in_a_margin_are_kept(label):
     assert flagged(pages) == {}
 
 
-def test_a_long_text_without_spaces_is_not_a_running_title():
-    pages = document(*([element("\u5951" * 201, 2)] for _ in range(4)))
+@pytest.mark.parametrize(("characters", "expected"), [(50, 4), (60, 0), (201, 0)])
+def test_text_without_spaces_counts_two_characters_as_a_word(characters, expected):
+    pages = document(*([element("\u5951" * characters, 2)] for _ in range(4)))
+
+    mark_furniture(pages)
+
+    assert len(flagged(pages)) == expected
+
+
+def test_a_disclaimer_of_few_long_words_is_a_running_title():
+    disclaimer = (
+        "Confidential: unauthorised reproduction, redistribution, retransmission or "
+        "publication of this information, notwithstanding any accompanying "
+        "acknowledgement, is strictly prohibited. Internationally registered."
+    )
+    pages = document(*([element(disclaimer, 95)] for _ in range(4)))
+
+    mark_furniture(pages)
+
+    assert len(disclaimer) > 200
+    assert len(flagged(pages)) == 4
+
+
+def test_a_margin_line_of_thousands_of_digits_is_left_alone():
+    # Python refuses to turn more than 4300 digits into a number.
+    pages = document(*([element("Ref " + "9" * 10_000, 95)] for _ in range(3)))
 
     mark_furniture(pages)
 
@@ -295,3 +328,141 @@ def test_page_numbers_need_three_pages_not_three_equal_values(per_page):
 )
 def test_page_number_value(text, value):
     assert page_number_value(text) == value
+
+
+@pytest.mark.parametrize("first", [1, 10])
+@pytest.mark.parametrize(
+    "footer",
+    ["\u7b2c{n}\u9875", "{n}\u30da\u30fc\u30b8", "{n}\ud398\uc774\uc9c0"],
+    ids=["chinese", "japanese", "korean"],
+)
+def test_footers_with_no_space_around_the_page_number_are_flagged(footer, first):
+    pages = document(
+        *([element(footer.format(n=n), 95)] for n in range(first, first + 12))
+    )
+
+    mark_furniture(pages)
+
+    assert list(flagged(pages).values()) == [ParasiticType.PAGE_FOOTER] * 12
+
+
+@pytest.mark.parametrize(
+    ("footer", "kind"),
+    [
+        ("Acme Ltd - Page {k} of 2", ParasiticType.PAGE_FOOTER),
+        ("Acme Ltd statement page {k}/2", ParasiticType.PAGE_FOOTER),
+        ("Acme Ltd, p. {k}", ParasiticType.PAGE_FOOTER),
+        ("Acme Ltd - pg {k}", ParasiticType.PAGE_FOOTER),
+        ("Page {k} of 2", ParasiticType.PAGE_NUMBER),
+    ],
+)
+def test_page_numbers_that_restart_after_a_page_word_are_flagged(footer, kind):
+    # Letters of two pages each, bundled into one file.
+    pages = document(*([element(footer.format(k=n % 2 + 1), 95)] for n in range(10)))
+
+    mark_furniture(pages)
+
+    assert list(flagged(pages).values()) == [kind] * 10
+
+
+@pytest.mark.parametrize("label", ["section_header", "title"])
+@pytest.mark.parametrize(
+    "head",
+    [
+        "{n} | Annual Report",
+        "Annual Report | {n}",
+        "Acme | {n} | Annual Report",
+        "Annual Report, page {n}",
+        "Page {n} of 40 | Annual Report",
+    ],
+)
+def test_running_heads_labelled_as_headings_may_differ_by_the_page_number(head, label):
+    pages = document(*([element(head.format(n=n), 2, label)] for n in range(5, 17)))
+
+    mark_furniture(pages)
+
+    assert list(flagged(pages).values()) == [ParasiticType.PAGE_HEADER] * 12
+
+
+@pytest.mark.parametrize(
+    "titles",
+    [
+        ["Annex 1 | Terms", "Annex 2 | Terms", "Annex 3 | Terms"],
+        ["7 | Results", "3 | Results", "12 | Results"],
+        ["1 | Results 2021", "2 | Results 2022", "3 | Results 2023"],
+        ["Results, page 1", "Results, page 2", "Results, page 1"],
+    ],
+    ids=["not_set_apart", "not_advancing", "another_number_differs", "restarting"],
+)
+def test_headings_that_differ_in_more_than_an_advancing_page_number_are_kept(titles):
+    pages = document(*([element(title, 2, "section_header")] for title in titles))
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
+def test_the_compared_forms_of_a_text_are_worked_out_once(monkeypatch):
+    pattern = mock.Mock(wraps=parasitic._NUMBER)
+    monkeypatch.setattr(parasitic, "_NUMBER", pattern)
+    pages = document(
+        *(
+            [element(f"Total {n * n}", 95), element(f"Sum {n * n}", 91)]
+            for n in range(1, 7)
+        )
+    )
+
+    mark_furniture(pages)
+
+    # One substitution for the key and one search for the numbers, for 12 texts.
+    assert pattern.sub.call_count + pattern.findall.call_count == 2 * 12
+
+
+def test_identical_texts_are_matched_before_similar_ones_are_compared(monkeypatch):
+    matcher = mock.Mock(wraps=SequenceMatcher)
+    monkeypatch.setattr(parasitic, "SequenceMatcher", matcher)
+    pages = document(
+        *(
+            [element("Strictly confidential copy", 2), element("Acme Report", 2)]
+            for _ in range(6)
+        )
+    )
+
+    mark_furniture(pages)
+
+    assert len(flagged(pages)) == 12
+    assert matcher.call_count == 1  # the two lines of page 1, compared with each other
+
+
+UNSEEN = [
+    {"layer": "invisible"},
+    {"layer": "invisible", "label": "page_footer"},
+    {"is_comment": True},
+]
+
+
+def _with_unseen_copies(texts, unseen):
+    """Three pages whose margin line is visible only on the last."""
+    lines = [element(text, 95) for text in texts]
+    for line in lines[:2]:
+        for name, value in unseen.items():
+            setattr(line, name, value)
+    pages = document(*([line] for line in lines))
+    mark_furniture(pages)
+    return [line.parasitic_type for line in lines]
+
+
+@pytest.mark.parametrize("unseen", UNSEEN, ids=["hidden", "hidden_footer", "comment"])
+def test_unseen_copies_do_not_make_a_visible_line_furniture(unseen):
+    types = _with_unseen_copies(["Payment is not refundable"] * 3, unseen)
+
+    assert types[2] is None
+    assert None not in types[:2]
+
+
+@pytest.mark.parametrize("unseen", UNSEEN, ids=["hidden", "hidden_footer", "comment"])
+def test_unseen_numbers_do_not_make_a_visible_number_a_page_number(unseen):
+    types = _with_unseen_copies(["1", "2", "3"], unseen)
+
+    assert types[2] is None
+    assert ParasiticType.PAGE_NUMBER not in types[:2]

@@ -254,16 +254,28 @@ def test_a_picture_over_the_whole_page_does_not_hide_the_order_of_its_text():
 def test_no_confidence_when_most_text_lay_inside_a_picture():
     elements = [
         element("P", 10, 10, 90, 60, "picture"),
-        element("x", 20, 20, 30, 25),
-        element("y", 40, 20, 50, 25),
-        element("z", 60, 20, 70, 25),
+        element("a_long_paragraph_in_the_picture", 20, 20, 70, 25),
         element("after", 10, 70, 90, 80),
     ]
 
     order = order_page(elements, page_size=(100, 100))
 
-    assert refs(elements, order) == "P x y z after"
+    assert refs(elements, order) == "P a_long_paragraph_in_the_picture after"
     assert order.confidence is None
+
+
+def test_tick_labels_of_a_chart_do_not_outweigh_the_text_of_the_page():
+    page = [
+        element("the right column of the page " * 4, 55, 10, 95, 45),
+        element("the left column of the page " * 4, 5, 10, 45, 45),
+        element("C", 5, 50, 95, 95, "chart"),
+    ]
+    ticks = [element(f"{n}0", 10, 52 + 4 * n, 15, 55 + 4 * n) for n in range(10)]
+
+    order = order_page([*page, *ticks], page_size=(100, 100))
+
+    assert order.confidence is not None
+    assert order.confidence == order_page(page, page_size=(100, 100)).confidence
 
 
 def form(rows):

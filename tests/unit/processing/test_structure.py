@@ -166,3 +166,23 @@ def test_a_note_of_a_table_is_not_part_of_the_running_text():
 
     links = [_text_of(e.continues_from) for e in document[1].elements]
     assert links == [None, "It was signed by"]
+
+
+@pytest.mark.parametrize(
+    "flag",
+    [ParasiticType.HIDDEN, ParasiticType.WATERMARK, ParasiticType.OTHER],
+)
+def test_a_flagged_picture_does_not_take_the_text_under_it_out_of_the_flow(flag):
+    document = pages(
+        [element("The committee decided that the")],
+        [
+            element("", "picture", parasitic=flag, box=Box(40, 120, 555, 700)),
+            element("proposal should be revised.", box=Box(60, 150, 300, 162)),
+            element("another line follows here.", box=Box(60, 740, 535, 752)),
+        ],
+    )
+
+    link_continuations(document)
+
+    links = [_text_of(e.continues_from) for e in document[1].elements]
+    assert links == [None, "The committee decided that the", None]

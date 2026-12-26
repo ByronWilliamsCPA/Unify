@@ -4,6 +4,13 @@ docling labels most of it. This module adds what repeats across pages but was la
 as text, and tells page numbers apart, for which docling has no label. The elements stay
 in the DOM; Chunk decides what to leave out, because some legal and financial footers
 carry content.
+
+Known limitations. A line is kept when its number differs between pages without
+following them: a numbering that restarts and is printed bare, as "1/2", after a word
+other than "page", "pg" and "p.", or in a heading, and a print time with seconds. A line
+is flagged although it is content when its number follows the pages by chance, when its
+digits are joined to letters, as in INV000123, or when only a page that it cites
+differs, as in "see p. 4".
 """
 
 from __future__ import annotations
@@ -23,8 +30,18 @@ if TYPE_CHECKING:
 
 _EDGE_ZONE = 0.12
 _MAX_WORDS = 25
-# Chinese, Japanese and Thai use few spaces, so a paragraph can count as one word.
-_MAX_CHARS = 200
+# Far above 25 words of most text. It also bounds int() on the numbers in a margin,
+# which refuses more than 4300 digits.
+_MAX_CHARS = 500
+# Characters of scripts written without spaces between words. Korean uses spaces.
+_UNSPACED = re.compile(
+    r"""
+    [\u0e00-\u0fff\u1000-\u109f\u1780-\u17ff]  # Thai, Lao, Tibetan, Myanmar, Khmer
+    | [\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]  # kana
+    | [\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]  # Han
+    """,
+    re.VERBOSE,
+)
 _MAX_PER_ZONE = 10
 _SAME_HEIGHT = 0.02
 _SAME_TEXT = 0.85
@@ -36,7 +53,22 @@ _MAX_GAP = 4
 _HEADINGS = frozenset({"section_header", "title"})
 # These belong to the text even where they sit in a margin.
 _NEVER_RUNNING = frozenset({"footnote", "caption"})
-_NUMBER = re.compile(r"\b\d+\b")  # not the digit inside a misread word
+# Not the digit inside a misread word or a code. Only Latin letters and digits join a
+# number to a word: Chinese, Japanese and Korean put no space around it.
+_NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?![A-Za-z0-9])")
+_DIGITS = re.compile(r"\d+")
+_PAGE_WORD = r"(?<![a-z])(?:page|pg\.?|p\.)\s*\d{1,4}"  # matched in casefolded text
+# A page word with its number and any total, as in "page 1 of 2" or "page 1/2".
+_PAGE_GROUP = re.compile(_PAGE_WORD + r"(?:\s*(?:of|/)\s*\d{1,4})?(?![a-z0-9])")
+# A page number that is set apart: after a page word, or alone between "|" bars.
+_PAGE_FIELD = re.compile(
+    _PAGE_WORD
+    + r"""(?![a-z0-9])
+    | (?: ^ | (?<=\|) ) \s* \d{1,4} \s* (?=\|)
+    | (?<=\|) \s* \d{1,4} $
+    """,
+    re.VERBOSE,
+)
 _ROMAN = re.compile(
     r"m{0,3}(cm|cd|d?c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})", re.IGNORECASE
 )
@@ -53,25 +85,66 @@ _PAGE_NUMBER = re.compile(
 )
 
 
-@dataclass(frozen=True, slots=True)
+def is_short(text: str) -> bool:
+    """Whether a text is short enough to be page furniture.
+
+    A paragraph in a script without spaces can count as one word, so there each
+    character counts as half a word.
+
+    Args:
+        text (str): Element text.
+
+    Returns:
+        bool: True for at most 25 words.
+    """
+    if len(text) > _MAX_CHARS:
+        return False
+    spaced, unspaced = _UNSPACED.subn("", text)
+    return len(spaced.split()) + unspaced / 2 <= _MAX_WORDS
+
+
+def _mask(pattern: re.Pattern[str], text: str) -> str:
+    """Replace the digits of every match with "#"."""
+
+    def hide(match: re.Match[str]) -> str:
+        """Keep the words of a match, not its digits."""
+        return _DIGITS.sub("#", match.group())
+
+    return pattern.sub(hide, text)
+
+
+@dataclass(slots=True)
 class _Candidate:
-    """A short text in the top or bottom margin of one page."""
+    """A short text in the top or bottom margin of one page.
+
+    The forms that are compared are worked out once, as each text is compared with many
+    others. ``key`` and ``numbers`` serve running text; ``title_key`` and
+    ``title_numbers`` serve headings, where less may differ.
+    """
 
     page: int
     element: ParsedElement
     zone: ParasiticType
     center: float
+    heading: bool = field(init=False)
+    key: str = field(init=False)
+    numbers: tuple[int, ...] = field(init=False)
+    title_key: str = field(init=False)
+    title_numbers: tuple[int, ...] = field(init=False)
 
-    @property
-    def text(self) -> str:
-        """The text with case and spacing evened out."""
-        return " ".join(self.element.text.split()).casefold()
-
-    @property
-    def numbers(self) -> list[int]:
-        """The numbers that stand on their own."""
-        found: list[str] = _NUMBER.findall(self.text)
-        return [int(digits) for digits in found]
+    def __post_init__(self) -> None:
+        """Even out case and spacing, then take the numbers out of the text."""
+        text = " ".join(self.element.text.split()).casefold()
+        self.heading = self.element.label in _HEADINGS
+        # The numbers after a page word may be anything: bundles restart them.
+        masked = _mask(_PAGE_GROUP, text)
+        self.key = _NUMBER.sub("#", masked)
+        found: list[str] = _NUMBER.findall(masked)
+        self.numbers = tuple(map(int, found))
+        self.title_key = _mask(_PAGE_FIELD, text)
+        fields: list[str] = _PAGE_FIELD.findall(text)
+        found = _DIGITS.findall(" ".join(fields))
+        self.title_numbers = tuple(map(int, found))
 
 
 @dataclass(slots=True)
@@ -119,10 +192,12 @@ def _edge_elements(page: ParsedPage) -> Iterable[_Candidate]:
     top: list[_Candidate] = []
     bottom: list[_Candidate] = []
     for element in page.elements:
-        words = len(element.text.split())
         if element.label in _NEVER_RUNNING or element.box is None:
             continue
-        if not 0 < words <= _MAX_WORDS or len(element.text) > _MAX_CHARS:
+        # Hidden text and remarks are no evidence that a visible line repeats.
+        if element.is_comment or element.layer == "invisible":
+            continue
+        if not element.text.strip() or not is_short(element.text):
             continue
         start, end = element.box.top / page.height, element.box.bottom / page.height
         center = (start + end) / 2
@@ -151,36 +226,53 @@ def _repeated(candidates: Iterable[_Candidate]) -> list[_Cluster]:
     # Comparing only with recently seen texts keeps this linear in the page count.
     recent: list[_Cluster] = []
     for candidate in candidates:
-        key = _NUMBER.sub("#", candidate.text)
-        if not any(char.isalpha() for char in key):
+        if not any(char.isalpha() for char in candidate.key):
             continue
-        heading = candidate.element.label in _HEADINGS
         recent = [c for c in recent if candidate.page - c.members[-1].page <= _MAX_GAP]
-        for cluster in recent:
-            if (
-                cluster.zone is candidate.zone
-                and abs(cluster.center - candidate.center) <= _SAME_HEIGHT
-                and _same_title(cluster, candidate)
-            ):
-                cluster.members.append(candidate)
-                cluster.has_heading |= heading
-                break
-        else:
-            cluster = _Cluster(
-                candidate.zone, key, candidate.center, [candidate], heading
-            )
+        level = [
+            c
+            for c in recent
+            if c.zone is candidate.zone
+            and abs(c.center - candidate.center) <= _SAME_HEIGHT
+        ]
+        cluster = _find(level, candidate)
+        if cluster is None:
+            cluster = _Cluster(candidate.zone, candidate.key, candidate.center)
             clusters.append(cluster)
             recent.append(cluster)
+        cluster.members.append(candidate)
+        cluster.has_heading |= candidate.heading
     return clusters
+
+
+def _find(clusters: Sequence[_Cluster], candidate: _Candidate) -> _Cluster | None:
+    """Find the cluster a text belongs to, trying identical texts before similar ones.
+
+    Args:
+        clusters (Sequence[_Cluster]): Recent clusters at the height of the text.
+        candidate (_Candidate): A text further down in the document.
+
+    Returns:
+        _Cluster | None: The cluster, or None when the text starts a new one.
+    """
+    for identical in (True, False):
+        for cluster in clusters:
+            if (cluster.key == candidate.key) is identical and _same_title(
+                cluster, candidate
+            ):
+                return cluster
+    return None
 
 
 def _same_title(cluster: _Cluster, candidate: _Candidate) -> bool:
     """Whether a margin text is another instance of a cluster's running title.
 
-    A heading names its section, so "Annex A" and "Annex B" are two of them: headings
-    must be identical. Elsewhere a few recognition errors are allowed, and a number may
-    differ only where it advances with the pages, as a page or section number does. An
-    invoice number or a total does not, and is content.
+    A heading names its section, so "Annex 1" and "Annex 2" are two of them: headings
+    must be identical, apart from a page number that is set apart and advances with the
+    pages. Elsewhere a few recognition errors are allowed. A number after a page word
+    may be anything, and any other number may differ only where it advances with the
+    pages, as a section number does. An invoice number or a total does not, and is
+    content.
 
     Args:
         cluster (_Cluster): Margin texts that repeat.
@@ -190,33 +282,46 @@ def _same_title(cluster: _Cluster, candidate: _Candidate) -> bool:
         bool: True when the text belongs to the cluster.
     """
     first, last = cluster.members[0], cluster.members[-1]
-    if cluster.has_heading or candidate.element.label in _HEADINGS:
-        return candidate.text == first.text == last.text
-    key = _NUMBER.sub("#", candidate.text)
-    return _similar(cluster.key, key) and _numbers_fit((candidate, first, last))
+    if cluster.has_heading or candidate.heading:
+        return candidate.title_key == first.title_key == last.title_key and (
+            _numbers_fit(
+                (candidate.page, first.page, last.page),
+                (candidate.title_numbers, first.title_numbers, last.title_numbers),
+            )
+        )
+    # The numbers first: comparing them costs far less than comparing the texts.
+    return _numbers_fit(
+        (candidate.page, first.page, last.page),
+        (candidate.numbers, first.numbers, last.numbers),
+    ) and _similar(cluster.key, candidate.key)
 
 
-def _numbers_fit(candidates: Sequence[_Candidate]) -> bool:
+def _numbers_fit(
+    pages: tuple[int, int, int],
+    numbers: tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]],
+) -> bool:
     """Whether each number stays the same or advances with the pages.
 
     Every cluster holds, at each position, either one value or one difference between
     value and page. Its first and last member therefore stand for all of them.
 
     Args:
-        candidates (Sequence[_Candidate]): A text and two members of a cluster.
+        pages (tuple[int, int, int]): Pages of a text, then of the first and the last
+            member of a cluster.
+        numbers (tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]]): Their
+            numbers, in the same order.
 
     Returns:
         bool: True when the text fits the numbers seen so far.
     """
-    numbers = [candidate.numbers for candidate in candidates]
-    if len({len(found) for found in numbers}) > 1:
+    new, old, latest = numbers
+    if not len(new) == len(old) == len(latest):
         return False
-    for position in range(len(numbers[0])):
-        values = [found[position] for found in numbers]
-        offsets = {v - c.page for v, c in zip(values, candidates, strict=True)}
-        if len(set(values)) > 1 and len(offsets) > 1:
-            return False
-    return True
+    page, first_page, last_page = pages
+    return all(
+        (a == b == c) or (a - b == page - first_page and a - c == page - last_page)
+        for a, b, c in zip(new, old, latest, strict=True)
+    )
 
 
 def _similar(a: str, b: str) -> bool:

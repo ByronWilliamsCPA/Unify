@@ -119,8 +119,11 @@ def order_page(
             coverage=_coverage(elements, body),
             engine_order=[i for i in body if i in boxes] if trusted else None,
         )
+        # Weighed by characters: a chart's tick labels are many but say little.
         boxed = [i for i in body if elements[i].box is not None]
-        if 2 * len(inside.intersection(boxed)) > len(boxed):
+        compared = sum(len(elements[i].text) for i in boxed if i not in inside)
+        pictured = sum(len(elements[i].text) for i in boxed if i in inside)
+        if pictured > compared:
             confidence = None  # most of the text was never compared
         # #EDGE: data-integrity: label and value rows of a right-to-left page were
         # read column by column.
@@ -144,6 +147,9 @@ def inside_pictures(
 ) -> set[int]:
     """Find the elements that lie mostly inside a picture or chart.
 
+    A picture that is itself furniture or hidden holds nothing, so that the text it
+    covers is read as usual.
+
     Args:
         elements (Sequence[ParsedElement]): The elements of one page.
         page_size (tuple[float | None, float | None]): Width and height of the page. A
@@ -156,7 +162,9 @@ def inside_pictures(
     pictures = [
         i
         for i, box in boxes.items()
-        if elements[i].label in PICTURE_LABELS and not _is_backdrop(box, page_size)
+        if elements[i].label in PICTURE_LABELS
+        and not elements[i].is_parasitic
+        and not _is_backdrop(box, page_size)
     ]
     return {
         i
@@ -184,7 +192,8 @@ def _placed_boxes(
     """Collect the boxes that take part in ordering.
 
     Text inside a picture follows the picture, so it would only add conflicts. A
-    picture that covers the page is left out itself, so that its text is ordered.
+    picture that covers the page, is furniture or is hidden is left out itself, so that
+    the text under it is ordered without conflicts.
 
     Args:
         elements (Sequence[ParsedElement]): All elements of the page.
@@ -199,7 +208,10 @@ def _placed_boxes(
         i: box
         for i in outside
         if (box := elements[i].box) is not None
-        and not (elements[i].label in PICTURE_LABELS and _is_backdrop(box, page_size))
+        and not (
+            elements[i].label in PICTURE_LABELS
+            and (elements[i].is_parasitic or _is_backdrop(box, page_size))
+        )
     }
     if right_to_left:
         return {

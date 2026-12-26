@@ -48,8 +48,8 @@ def test_tables_and_long_texts_are_never_flagged():
     box = Box(100, 200, 200, 250)
     table = _element(box, table=TableStructure(num_rows=0, num_cols=0))
     long_text = _element(box, text="word " * 40)
-    # Chinese is written without spaces, so this paragraph counts as one word.
-    unspaced = _element(box, text="\u5951" * 201)
+    # Chinese is written without spaces, so this paragraph is one word to split().
+    unspaced = _element(box, text="\u5951" * 60)
     page = _page(table, long_text, unspaced)
 
     apply_marks([page], read_marks(_metadata(STAMP)))
@@ -127,3 +127,11 @@ def test_the_contract_example_yields_its_furniture():
         ParasiticType.STAMP,
         ParasiticType.SIGNATURE,
     } <= kinds
+
+
+def test_a_short_text_without_spaces_is_still_flagged():
+    page = _page(_element(Box(100, 200, 200, 250), text="\u5951" * 50))
+
+    apply_marks([page], read_marks(_metadata(STAMP)))
+
+    assert page.elements[0].parasitic_type is ParasiticType.STAMP

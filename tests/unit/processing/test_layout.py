@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from foundry_unify.contracts.output import (
     ParasiticType,
     TableCell,
@@ -184,3 +186,23 @@ def test_a_page_under_a_background_picture_is_still_ordered():
     analyse_layout([page])
 
     assert _refs(page) == ["#/pictures/0", "#/texts/1", "#/texts/0"]
+
+
+@pytest.mark.parametrize("layer", ["invisible", "background", "furniture"])
+def test_a_flagged_picture_takes_no_part_in_ordering_or_linking(layer):
+    first = _page(_element("#/texts/0", 500, text="The committee decided that the"))
+    picture = ParsedElement(
+        "#/pictures/0", "picture", "", box=Box(40, 80, 460, 700), layer=layer
+    )
+    second = _page(
+        picture,
+        _element("#/texts/1", 100, text="proposal should be revised."),
+        _element("#/texts/2", 800, text="another line follows here."),
+        number=2,
+    )
+
+    analyse_layout([first, second])
+
+    linked = [e.ref for e in second.elements if e.continues_from is not None]
+    assert linked == ["#/texts/1"]
+    assert second.reading_order_confidence == 1.0

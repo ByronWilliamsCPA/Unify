@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Final, NamedTuple
 
 from foundry_unify.contracts.output import ParasiticType
+from foundry_unify.processing.parasitic import is_short
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -24,9 +25,6 @@ if TYPE_CHECKING:
 # Both boxes must mostly coincide. A watermark box over a whole page then leaves the
 # paragraphs under it alone.
 _MIN_SHARED: Final = 0.5
-_MAX_WORDS: Final = 25
-# Chinese, Japanese and Thai use few spaces, so a paragraph can count as one word.
-_MAX_CHARS: Final = 200
 
 _TYPES: Final = {
     "watermark": ParasiticType.WATERMARK,
@@ -95,8 +93,7 @@ def apply_marks(pages: Sequence[ParsedPage], marks: dict[int, list[Mark]]) -> No
                 box is None
                 or element.parasitic_type is not None
                 or element.table is not None
-                or len(element.text.split()) > _MAX_WORDS
-                or len(element.text) > _MAX_CHARS
+                or not is_short(element.text)
             ):
                 continue
             fraction = (
