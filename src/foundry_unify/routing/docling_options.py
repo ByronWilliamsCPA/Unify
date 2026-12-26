@@ -2,7 +2,8 @@
 
 Prepare-Doc describes its choices in the vocabulary of the ``docling`` command line.
 The HTTP API uses other names and drops unknown fields without an error, so every
-parameter is translated here and the ones with no equivalent are reported.
+parameter is translated here. The ones with no equivalent, and the ones whose value
+could not be read, are reported.
 """
 
 from __future__ import annotations
@@ -45,6 +46,8 @@ _LANGUAGES_BY_PRESET: Final = {
 
 _RIGHT_TO_LEFT: Final = frozenset({"ar", "ara", "fa", "fas", "he", "heb", "ur", "urd"})
 
+_UNREADABLE: Final = "its value could not be read"
+
 _NOT_APPLIED: Final = {
     "pipeline": "the processing tier decides the pipeline",
     "vlm_model": "Unify does not select a VLM model",
@@ -58,19 +61,24 @@ _NOT_APPLIED: Final = {
 
 def map_routing_params(
     params: DoclingRoutingParams | None,
+    *,
+    unreadable: bool = False,
 ) -> tuple[ConversionOptions, tuple[ProcessingWarning, ...]]:
     """Translate Prepare-Doc's routing parameters.
 
     Args:
         params (DoclingRoutingParams | None): Upstream parameters, or None when
             Prepare-Doc sent none, which means docling's defaults with OCR on.
+        unreadable (bool): Prepare-Doc sent parameters that could not be read at
+            all, so ``params`` is None.
 
     Returns:
         tuple[ConversionOptions, tuple[ProcessingWarning, ...]]: Options for the
             whole document, and one warning per parameter that was not applied.
     """
     if params is None:
-        return ConversionOptions(), ()
+        lost = (_not_applied("docling_params", _UNREADABLE),) if unreadable else ()
+        return ConversionOptions(), lost
     engine = params.ocr_engine.strip().lower()
     preset = engine if engine in _LANGUAGES_BY_PRESET else "auto"
     languages, every_language_usable = _translate_languages(params.ocr_lang, preset)
@@ -93,16 +101,23 @@ def map_routing_params(
         "psm": params.psm is not None,
         "page_batch_size": params.page_batch_size is not None,
     }
-    # The messages name the parameter only: its value is untrusted upstream text.
-    warnings = tuple(
-        ProcessingWarning(
-            code=WarningCode.ROUTING_PARAM_NOT_APPLIED,
-            message=f"Routing parameter {name} was not applied: {reason}.",
-        )
-        for name, reason in _NOT_APPLIED.items()
-        if dropped[name]
+    warnings = (
+        *(_not_applied(name, _UNREADABLE) for name in params.unreadable),
+        *(
+            _not_applied(name, reason)
+            for name, reason in _NOT_APPLIED.items()
+            if dropped[name]
+        ),
     )
     return options, warnings
+
+
+def _not_applied(name: str, reason: str) -> ProcessingWarning:
+    """Report a parameter by its name only: its value is untrusted upstream text."""
+    return ProcessingWarning(
+        code=WarningCode.ROUTING_PARAM_NOT_APPLIED,
+        message=f"Routing parameter {name} was not applied: {reason}.",
+    )
 
 
 def is_right_to_left(params: DoclingRoutingParams | None) -> bool:

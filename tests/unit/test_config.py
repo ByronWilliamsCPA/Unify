@@ -153,6 +153,12 @@ def test_one_bucket_needs_one_environment() -> None:
     assert settings.gcs_bucket_template == "one-bucket"
 
 
+def test_page_ranges_are_off_by_default_and_cannot_be_negative() -> None:
+    assert load().docling_page_range_size == 0
+    with pytest.raises(ValidationError, match="docling_page_range_size"):
+        load(docling_page_range_size=-1)
+
+
 def test_env_example_lists_every_setting_with_its_default() -> None:
     example = Path(__file__).parents[2] / ".env.example"
     listed = dict(

@@ -22,6 +22,7 @@ from dataclasses import replace
 from itertools import accumulate, islice
 from typing import TYPE_CHECKING, Final, NamedTuple, cast
 
+from foundry_unify.contracts.docling import JoinedResponse
 from foundry_unify.contracts.output import (
     PageStatus,
     ProcessingWarning,
@@ -38,7 +39,7 @@ from foundry_unify.processing.parsed import (
 from foundry_unify.processing.tables import build_table, render_table
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
     from foundry_unify.contracts.docling import (
         ConversionIssue,
@@ -93,7 +94,10 @@ def parse_conversion(
     content = response.document.json_content
     if response.status == "failure" or content is None:
         return _failed_conversion(response.errors, page_number)
-    reader = _DocumentReader(content, page_number)
+    continuations = (
+        response.continuations if isinstance(response, JoinedResponse) else {}
+    )
+    reader = _DocumentReader(content, page_number, continuations)
     reader.read()
     # Settled first: a page that only an error mentions is added on the way.
     warnings = [*_settle_pages(reader, response), *reader.warnings()]
@@ -943,8 +947,17 @@ def _join_inline_groups(
 class _DocumentReader:
     """Walks one DoclingDocument and places its items on pages."""
 
-    def __init__(self, content: JsonObject, page_number: int | None) -> None:
+    def __init__(
+        self,
+        content: JsonObject,
+        page_number: int | None,
+        continuations: Mapping[str, str],
+    ) -> None:
         self.page_number = page_number
+        # Paragraphs that continue an earlier one across the end of a page range.
+        self._continuations = continuations
+        self._continued = frozenset(continuations.values())
+        self._ends: dict[str, ParsedElement] = {}  # last part of each of those
         self._body = _Node("#/body", _object(content.get("body")))
         self._nodes = _index_nodes(content)
         origin = _object(content.get("origin"))
@@ -1208,7 +1221,9 @@ class _DocumentReader:
     ) -> None:
         """Add an item to the page it is on, or its parts to the pages they are on.
 
-        An item without a position goes on the page of the item before it.
+        An item without a position goes on the page of the item before it. An item
+        that continues another across the end of a page range is tied to it as the
+        parts of one item are to each other, since docling would have made them one.
 
         Args:
             node (_Node): The item.
@@ -1227,7 +1242,7 @@ class _DocumentReader:
         is_comment = node.ref in self._comments or (
             node.layer == "notes" and not self._has_speaker_notes
         )
-        earlier: ParsedElement | None = None
+        earlier = self._ends.get(self._continuations.get(node.ref, ""))
         for number, part in parts.items():
             # "2.5%" starts like the number "2." without carrying it.
             numbered = part == mark or (
@@ -1252,6 +1267,8 @@ class _DocumentReader:
             self._page(number).elements.append(element)
             earlier = element
             self._current_page = number
+        if earlier is not None and node.ref in self._continued:
+            self._ends[node.ref] = earlier
 
     def _positions(self, node: _Node) -> list[_Position]:
         positions: list[_Position] = []

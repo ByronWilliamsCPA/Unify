@@ -21,11 +21,16 @@ from tests.support.fixtures import FIXTURES, load_json
 # Rows and columns of each genuine table, or None where docling found no grid.
 GENUINE: dict[str, dict[str, tuple[int, int] | None]] = {
     "real_async_result": {"#/tables/0": (4, 4)},
+    "real_boundaries_pages_5_6": {"#/tables/0": (2, 3)},
+    "real_boundaries_whole": {"#/tables/0": (2, 3)},
     "real_docx_formatted": {"#/tables/0": (2, 2)},
     "real_pdf_two_pages": {"#/tables/0": (4, 4)},
     # A page image with a genuine table, converted with OCR off (ADR-009).
     "real_png_page2": {"#/tables/0": None},
     "real_pptx_deck": {"#/tables/0": (2, 2)},
+    "real_range_pages_1_2": {"#/tables/0": (4, 3)},
+    "real_range_pages_3_on": {"#/tables/0": (4, 3)},
+    "real_range_whole": {"#/tables/0": (4, 3), "#/tables/1": (4, 3)},
     # The second one is on a hidden sheet.
     "real_xlsx_workbook": {"#/tables/0": (3, 3), "#/tables/1": (1, 1)},
     "synthetic_full_born_digital": {"#/tables/0": (4, 3)},

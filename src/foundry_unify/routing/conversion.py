@@ -27,6 +27,10 @@ class ConversionOptions:
         pipeline (Literal["standard", "vlm"]): docling-serve pipeline. The VLM one
             ignores the OCR, table and enrichment options.
         vlm_preset (str | None): VLM model preset; the server's default when None.
+        page_range (tuple[int, int] | None): First and last page of a PDF to convert,
+            starting at 1; None for the whole file.
+        max_result_bytes (int | None): Largest result to accept, where that is less
+            than the converter's own limit. Not sent to docling-serve.
     """
 
     do_ocr: bool = True
@@ -39,6 +43,8 @@ class ConversionOptions:
     do_formula_enrichment: bool = False
     pipeline: Literal["standard", "vlm"] = "standard"
     vlm_preset: str | None = None
+    page_range: tuple[int, int] | None = None
+    max_result_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,11 +56,14 @@ class ConversionUnit:
         options (ConversionOptions): How to convert it.
         page_number (int | None): For a page image, the page it shows in the original
             document, starting at 1. None when the file is the whole document.
+        page_ranges (tuple[tuple[int, int], ...]): For a long PDF, the page ranges it
+            is converted in, one request each; empty to convert the file whole.
     """
 
     source: ArtifactPath
     options: ConversionOptions
     page_number: int | None = None
+    page_ranges: tuple[tuple[int, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

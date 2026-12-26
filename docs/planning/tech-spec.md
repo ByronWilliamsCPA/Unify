@@ -124,12 +124,15 @@ Every stage shares one bucket per environment. Paths are defined in `adapters/st
 - Document metadata needs only `document_id`. Unknown fields are ignored, and null counts as absent.
 - Both naming styles are read, for example `dqs.degradation_score` and `quality_assessment.degradation_score`.
 - An unusable optional value takes its default: a score outside 0 to 1, an unknown tier or an unknown PDF type, for
-  example, becomes null.
+  example, becomes null. A routing parameter that is dropped this way is named in a warning.
 - Audio needs `source_track`, a `docling_document` with text, and `transcription.full_text`.
 
 **File choice.** The original is converted in one request. A scan is converted from its corrected page images instead,
 if every page has one. A hybrid PDF adds the images of its pages mapped as scanned. OCR is on wherever a page may lack
-a text layer ([ADR-004](adr/adr-004-input-file-per-document-class.md)).
+a text layer ([ADR-004](adr/adr-004-input-file-per-document-class.md)). With `DOCLING_PAGE_RANGE_SIZE` set, a PDF
+original longer than that is converted one page range per request and the results are joined before anything else
+happens to them; heading levels and paragraphs that cross a range can differ from a whole conversion
+([configuration](../guides/configuration.md#long-pdfs)).
 
 **Halted documents.** If Prepare-Doc reports `halted` or `failed`, for example for an encrypted PDF, Unify converts
 nothing and writes a DOM with status `halted` and the reason. That DOM also replaces a complete one from an earlier
@@ -208,7 +211,8 @@ defaults, are in `core/config.py`. These matter most in a deployment:
 | `GCS_BUCKET_TEMPLATE` | `rag-pipeline-{env}` | Must contain `{env}` if several environments are allowed |
 | `DOCLING_SERVE_URL` | `http://localhost:5001` | http or https, without credentials |
 | `DOCLING_API_KEY` | none | Sent as `X-Api-Key` when set |
-| `DOCLING_TIMEOUT_SECONDS` | 300 | For one converted file. No limit covers a whole document |
+| `DOCLING_TIMEOUT_SECONDS` | 300 | For one converted file or page range. No limit covers a whole document |
+| `DOCLING_PAGE_RANGE_SIZE` | 0 | Pages per request for a longer PDF; 0 converts it whole |
 | `MAX_CONCURRENT_DOCUMENTS` | 2 | More requests get 503 |
 | `MAX_PARALLEL_PAGES` | 4 | Page images converted at once for one document |
 | `DOCS_ENABLED` | true | Turn it off in production |
@@ -241,9 +245,9 @@ All values from requests, from upstream JSON and from docling-serve are untruste
 | Some pages fail in docling | DOM with status `partial`. The lost pages are marked `failed` |
 | No page can be converted | `CONVERSION_FAILED`. Nothing is written |
 | docling-serve is down or too slow | Limited retries, then a retryable error. Nothing is written |
-| A file is not converted within its time limit | `DOCLING_TIMEOUT`, also when docling returns the pages it finished. Raise `DOCLING_TIMEOUT_SECONDS` for long documents |
+| A file is not converted within its time limit | `DOCLING_TIMEOUT`, also when docling returns the pages it finished. For long documents raise `DOCLING_TIMEOUT_SECONDS`, or set `DOCLING_PAGE_RANGE_SIZE` for PDFs |
 | Upload succeeds, but docling reports `failure` with HTTP 200 | Treated as a failure. The body is always checked |
-| A routing setting has no equivalent | Warning in the DOM. Processing continues |
+| A routing setting has no equivalent, or cannot be read | Warning in the DOM. Processing continues |
 | Low signal-to-noise ratio in a recording | `AUDIO_QUALITY_LOW` warning. Processing continues |
 | Unify restarts during a job | The job is lost, and the earlier output stays. The caller must repeat the request |
 | An attempt fails after an earlier success | The earlier output stays unchanged |

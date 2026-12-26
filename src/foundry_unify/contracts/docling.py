@@ -49,9 +49,29 @@ class ConfidenceReport(DoclingResponseModel):
 
 
 class ConvertResponse(DoclingResponseModel):
-    """Body of ``GET /v1/result/{task_id}`` for a single JSON conversion."""
+    """Body of ``GET /v1/result/{task_id}`` for a single JSON conversion.
+
+    ``wire_bytes`` is not part of the body: the client sets it to the body's size.
+    """
 
     document: ExportedDocument = Field(default_factory=ExportedDocument)
     status: str
     errors: list[ConversionIssue] = Field(default_factory=list)
     confidence: ConfidenceReport | None = None
+    wire_bytes: int = 0
+
+
+class JoinedResponse(ConvertResponse):
+    """The results of consecutive page ranges, joined into one.
+
+    :mod:`foundry_unify.routing.page_ranges` builds it. A response read from
+    docling-serve is never one, so nothing the server sends can set
+    ``continuations``.
+
+    Attributes:
+        continuations (dict[str, str]): For each paragraph that opens a range and that
+            docling would have joined to an earlier one, had both been converted
+            together: its reference, and the reference of that earlier paragraph.
+    """
+
+    continuations: dict[str, str] = Field(default_factory=dict)

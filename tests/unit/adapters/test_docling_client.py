@@ -56,6 +56,19 @@ class Chunks(httpx.SyncByteStream):
             yield chunk
 
 
+class Counted(httpx.SyncByteStream):
+    """A response body in pieces of 100 bytes, counting those taken."""
+
+    def __init__(self, length):
+        self.length = length
+        self.taken = 0
+
+    def __iter__(self):
+        for _ in range(self.length // 100):
+            self.taken += 100
+            yield b" " * 100
+
+
 def reply(status=200, body=None, **kwargs):
     if body is not None:
         kwargs["json"] = body
@@ -228,6 +241,22 @@ class TestConversion:
         convert(make_client(), options=ConversionOptions(pipeline="vlm"))
 
         assert fields_of(server.requests[0])["vlm_pipeline_preset"] == ["default"]
+
+    def test_a_page_range_is_sent_as_two_fields(self, server, make_client):
+        convert(make_client(), options=ConversionOptions(page_range=(51, 100)))
+
+        assert fields_of(server.requests[0])["page_range"] == ["51", "100"]
+
+    def test_no_page_range_field_without_a_range(self, server, make_client):
+        convert(make_client())
+
+        assert "page_range" not in fields_of(server.requests[0])
+
+    def test_the_size_of_the_result_is_recorded(self, server, make_client):
+        body = b'{"status": "failure", "document": {}, "wire_bytes": 1}'
+        server.scripts["result"] = [reply(content=body)]
+
+        assert convert(make_client()).wire_bytes == len(body)
 
     def test_exactly_one_file_is_sent_in_the_files_field(self, server, make_client):
         convert(make_client())
@@ -638,6 +667,62 @@ class TestBadResponses:
         ]
 
         assert failure_of(make_client()).error_code == ErrorCode.DOCLING_BAD_RESPONSE
+
+
+class TestResultBudget:
+    """A caller may allow less for a result than the client's own limit."""
+
+    def test_a_result_over_the_budget_stops_arriving(self, server, make_client):
+        stream = Counted(5000)
+        server.scripts["result"] = [reply(stream=stream)]
+
+        with pytest.raises(APIError) as raised:
+            convert(make_client(), options=ConversionOptions(max_result_bytes=250))
+
+        assert raised.value.error_code == ErrorCode.ARTIFACT_TOO_LARGE
+        assert stream.taken == 300
+        assert server.count("result") == 1
+
+    def test_a_result_of_exactly_the_budget_is_taken(self, server, make_client):
+        size = len(httpx.Response(200, json=RESULT).content)
+
+        response = convert(
+            make_client(), options=ConversionOptions(max_result_bytes=size)
+        )
+
+        assert response.wire_bytes == size
+
+    def test_the_budget_cannot_raise_the_clients_limit(self, server, make_client):
+        with pytest.raises(APIError) as raised:
+            convert(
+                make_client(max_response_bytes=1000),
+                options=ConversionOptions(max_result_bytes=10**9),
+            )
+
+        assert raised.value.error_code == ErrorCode.ARTIFACT_TOO_LARGE
+
+    def test_only_the_result_is_held_to_the_budget(self, server, make_client):
+        with pytest.raises(APIError) as raised:
+            convert(make_client(), options=ConversionOptions(max_result_bytes=0))
+
+        assert raised.value.error_code == ErrorCode.ARTIFACT_TOO_LARGE
+        assert [server.count(route) for route in ("submit", "poll", "result")] == [
+            1,
+            1,
+            1,
+        ]
+
+    def test_an_error_reply_over_the_budget_is_still_retried(self, server, make_client):
+        size = len(httpx.Response(200, json=RESULT).content)
+        busy = reply(503, content=b"x" * (size + 1))
+        server.scripts["result"] = [busy, reply(body=RESULT)]
+
+        response = convert(
+            make_client(), options=ConversionOptions(max_result_bytes=size)
+        )
+
+        assert response.status == "success"
+        assert server.count("result") == 2
 
 
 class TestClosed:
