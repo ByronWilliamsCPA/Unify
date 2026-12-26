@@ -166,6 +166,7 @@ nav:
       - Overview: guides/overview.md
       - Configuration: guides/configuration.md
       - Usage: guides/usage.md
+      - Layout Overlay: guides/layout-overlay.md
 
   - API Reference:
       - Overview: api-reference.md
@@ -176,6 +177,7 @@ nav:
       - Pipeline Level 0 Context: architecture/diagrams/level-0/index.md
       - Pipeline Level 1: architecture/diagrams/level-1/index.md
       - Testing: development/testing.md
+      - Live Run: development/live-run.md
       - Code Quality: development/code-quality.md
       - Contributing: development/contributing.md
 

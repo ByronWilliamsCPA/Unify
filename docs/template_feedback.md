@@ -473,6 +473,23 @@ the commit.
 
 ---
 
+### Documentation site ships a second changelog that is never updated
+
+- **Priority**: Low
+- **Category**: Documentation
+- **Discovered**: 2026-12-26
+
+**Issue**: The template generates `docs/project/changelog.md` as a stub next to the root `CHANGELOG.md`. Nothing
+updates it.
+
+**Context**: After releases 0.3.0 and 0.4.0 the documentation site still listed only the initial project structure.
+
+**Suggested Fix**: Generate the site page as a pointer to, or an include of, the root `CHANGELOG.md`.
+
+**Affected Files**: `docs/project/changelog.md`
+
+---
+
 ## Submitting Feedback
 
 Once you've collected feedback, you can:

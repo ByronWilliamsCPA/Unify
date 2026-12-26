@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Developer tool `tools/render_overlay.py`: one SVG per page of a `DoclingDOM.json`, to check reading order, furniture
+  flags and links by eye. See `docs/guides/layout-overlay.md`. The service neither runs nor ships it.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

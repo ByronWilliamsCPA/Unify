@@ -1,0 +1,88 @@
+# Container Start Check for Foundry Unify
+# Builds the image, starts it as docker-compose.yml does (local storage backend,
+# read-only filesystem, no capabilities) and asks its health routes. The scan in
+# container-security.yml builds the image but never runs it.
+#
+# docling-serve is not started, so readiness answers 200 with "degraded". The check
+# asks that storage is usable, which is what decides readiness.
+name: Container Start
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'docker-compose.yml'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'README.md'
+      - 'src/**'
+      - '.github/workflows/container-start.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'docker-compose.yml'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'README.md'
+      - 'src/**'
+      - '.github/workflows/container-start.yml'
+  workflow_dispatch:
+
+# Cancel in-progress runs for same PR/branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    name: Build and Start Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@ccd8616d44fd3846e67624a50d5aad6d37bf2d25 # v2.22.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        run: docker compose build app
+
+      - name: Start the service
+        run: docker compose up --detach --no-deps --no-build app
+
+      # The answer is kept in a variable, not piped, so that a failed request fails
+      # the step.
+      - name: Check liveness
+        run: |
+          body="$(curl --fail --silent --show-error --max-time 5 \
+            --retry 30 --retry-delay 1 --retry-all-errors \
+            http://127.0.0.1:8000/health/live)"
+          echo "$body"
+          jq --exit-status '.status == "ok"' <<<"$body"
+
+      - name: Check readiness
+        run: |
+          body="$(curl --fail --silent --show-error --max-time 10 \
+            http://127.0.0.1:8000/health/ready)"
+          echo "$body"
+          jq --exit-status '.checks.storage == "ok"' <<<"$body"
+
+      - name: Show the service log
+        if: failure()
+        run: docker compose logs app
+
+      - name: Remove the container
+        if: always()
+        run: docker compose down --volumes
