@@ -1,0 +1,23 @@
+{
+ "_provenance": "Recorded from docling-serve 1.43.0 for a small synthetic PDF with page_range ['2', '9223372036854775807']. Timings removed.",
+ "document": {
+  "filename": "unreadable.pdf",
+  "md_content": null,
+  "json_content": null,
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "failure",
+ "errors": [
+  {
+   "component_type": "document_backend",
+   "module_name": "preprocess",
+   "error_message": "Page 2 failed to parse.",
+   "category": "backend_failure",
+   "page_no": 2
+  }
+ ],
+ "confidence": null
+}

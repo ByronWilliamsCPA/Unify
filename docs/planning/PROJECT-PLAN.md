@@ -25,10 +25,10 @@ A task is checked only when it is merged to `main`.
 | Phase | Goal | Status |
 | --- | --- | --- |
 | B0 | Required checks pass again, unused packages removed | Done, [PR 56](https://github.com/ByronWilliamsCPA/Unify/pull/56) |
-| B1 | One document or transcript in, one valid `DoclingDOM.json` out | Merged, [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59), released in 0.3.0. One criterion is open |
+| B1 | One document or transcript in, one valid `DoclingDOM.json` out | Done, [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59), released in 0.3.0 |
 | B2 | Trustworthy reading order; headers, footers and stamps flagged | Done, [PR 62](https://github.com/ByronWilliamsCPA/Unify/pull/62), version 0.4.0. One item declined |
 | B3 | Tables, pictures, captions and footnotes repaired and linked; specialist engines | In progress: no specialist engine yet |
-| B4 | VLM tiers, metrics, limits for production | In progress: `vlm_assisted`, metrics and page overlays are done |
+| B4 | VLM tiers, metrics, limits for production | In progress: `vlm_assisted`, metrics, page overlays and page ranges are done |
 
 **The main risk is not in this repository.** No upstream service writes the files that Unify's contracts describe. The
 document track can work with what Prepare-Doc writes today. The audio track cannot receive any real input until
@@ -193,8 +193,8 @@ importance.
 
 ### B1: Documents and audio, end to end
 
-Merged in [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59) and released in 0.3.0. One acceptance criterion
-is still open.
+Merged in [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59) and released in 0.3.0. The last acceptance criterion,
+one routing test per field, is met since 0.5.0.
 
 - [x] Contracts: tolerant input models, `DoclingDOM` 1.0.0, error codes, settings
 - [x] Storage adapters: Google Cloud Storage and local directory
@@ -213,7 +213,7 @@ is still open.
 **Acceptance criteria**
 
 - [x] A recorded two-page docling-serve response becomes a `DoclingDOM.json` in storage that validates against the models
-- [ ] Each field of `DoclingRoutingParams` is found in the encoded request or in a warning, one test case per field
+- [x] Each field of `DoclingRoutingParams` is found in the encoded request or in a warning, one test case per field
 - [x] An audio fixture with two speakers gives utterances in time order and makes no call to docling-serve
 - [x] A missing `source_track` returns 422 `MISSING_SOURCE_TRACK`; audio without a DOM returns 422 `MISSING_DOCLING_DOM`
 - [x] A failed re-run leaves the earlier output unchanged, byte for byte
@@ -278,7 +278,7 @@ which one and where it runs.
 - [x] Prometheus metrics for documents, pages, stage times and fallbacks (`unify_vlm_fallbacks_total{reason}`)
 - [x] Optional page overlays that show boxes, labels and order, as a developer tool
   ([layout overlay](../guides/layout-overlay.md))
-- [ ] Split very large files by page range and merge the results
+- [x] Split very large files by page range and merge the results
 - [ ] Performance baseline on the real deployment
 - [ ] Shared job store, only if more than one replica is needed
 
@@ -322,7 +322,7 @@ The CI review of 2026-12-25 reported these. None blocked a phase, but each weake
 | Producers adopt a contract that differs from both today's output and the document | Medium | High | Tolerant input models; agree on a sample file with each team before they build |
 | docling-serve changes its fields or response | High while unpinned | High | Pin the image; replay recorded responses; repeat the recordings on each upgrade |
 | Chunk rejects the schema additions | Low | High | Get acceptance before Chunk builds on the schema (now 1.1.0); additions are optional |
-| Long documents exceed the deadline on CPU | Medium | Medium | The deadline is a setting; measure in B4; split by page range |
+| Long documents exceed the deadline on CPU | Medium | Medium | The deadline is a setting; PDFs can be converted in page ranges (`DOCLING_PAGE_RANGE_SIZE`); measure in B4 |
 | A structure repair damages a genuine table | Low in B1, medium in B3 | High | One fixed shape in B1; report-only mode in B3 |
 | Unify restarts during a conversion | Medium | Low | Nothing is written until the end; the caller retries |
 | Unsupported OCR language makes the conversion fail | Medium | Medium | Send only languages the engine supports; report the rest as not applied |

@@ -56,6 +56,7 @@ allowed environment's bucket, and to replace an existing `DoclingDOM.json`.
 | `FOUNDRY_UNIFY_DOCLING_POLL_INTERVAL_SECONDS` | `2` | Pause between status polls. |
 | `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` | `3` | Tries per exchange on transient failures. See below. |
 | `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` | `67108864` | Largest conversion result. See [Memory](#memory). |
+| `FOUNDRY_UNIFY_DOCLING_PAGE_RANGE_SIZE` | `0` | Convert a longer PDF in ranges of this many pages; `0` converts every file whole. See [Long PDFs](#long-pdfs). |
 | `FOUNDRY_UNIFY_VLM_ENABLED` | `false` | Use the VLM pipeline for PDF and image files that ask for a VLM tier; other formats run `standard`. See [VLM tier](#vlm-tier). |
 | `FOUNDRY_UNIFY_VLM_PRESET` | unset | VLM model preset. If unset, Unify asks for `default`, which is docling-serve's `DOCLING_SERVE_DEFAULT_VLM_PRESET`. |
 
@@ -64,8 +65,8 @@ docling-serve is told to stop after 90% of the time left for a file. A file it c
 `FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` for long documents: retrying alone does not help them.
 
 The limit applies to each converted file, and none applies to a whole document. A PDF is one file, so a long one needs a
-higher value. A scan converted from page images is one file per page: each page gets the full limit, and the request can
-take many times longer. Set the caller's HTTP timeout with that in mind.
+higher value, or [page ranges](#long-pdfs). A scan converted from page images is one file per page: each page gets the
+full limit, and the request can take many times longer. Set the caller's HTTP timeout with that in mind.
 
 An upload gets at most `FOUNDRY_UNIFY_DOCLING_MAX_ATTEMPTS` tries, because it may start a conversion. Status and
 result requests change nothing, so while docling-serve is unreachable or busy they are repeated for up to 60 s,
@@ -76,6 +77,53 @@ Unify is tested against docling-serve 1.43.0. Pin the version you deploy.
 
 The stock image ships a limited set of Tesseract language packs. For Arabic, Persian, Urdu or Hebrew documents,
 add the `ara`, `fas`, `urd` and `heb` packs to the docling-serve image.
+
+## Long PDFs
+
+A PDF that docling-serve cannot convert within `FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` fails however often it is
+retried. Set `FOUNDRY_UNIFY_DOCLING_PAGE_RANGE_SIZE`, for example to `50`, to convert a PDF whose metadata reports more
+pages than that in ranges of that many pages. The ranges are converted one after another, each with the whole time
+limit, and the results are joined into one DOM. `0`, the default, converts every file whole.
+
+Page ranges are verified with docling-serve's local engine only (its default, tried against docling-serve 1.43.0). Leave
+the setting at `0` with another engine until you have tried it there. On the Ray engine with PDF page slicing on
+(`DOCLING_SERVE_ENG_RAY_ENABLE_PDF_PAGE_SLICE_FANOUT`, off by default), a page count so much too high that a range
+starts past the last page is an internal task error and not a page failure: the document would fail with the retryable
+`DOCLING_UNAVAILABLE` on every attempt, although it converts with the setting at `0`. This comes from reading
+docling-jobkit 3.11.0, not from a run. The RQ engine has not been tried.
+
+- Only a PDF original is split, never page images, other formats or a file sent to the VLM pipeline. When a VLM run
+  falls back to `standard`, that run is split.
+- The metadata must give the number of pages (`num_pages`, or its list of pages). The last range runs to the end of the
+  file, so no page is lost when the number is too low; the pages beyond it are then all in the last range, which may
+  take too long. When the number is too high, the local engine marks the extra pages `failed`, as without ranges.
+- The request takes as long as all ranges together, and holds one of the `MAX_CONCURRENT_DOCUMENTS` places meanwhile.
+  Set the caller's HTTP timeout with that in mind. Small ranges add overhead: every range uploads the whole file again.
+- A range that fails fails the file, as the whole file would have, and the pages of the other ranges are not kept. The
+  request then fails and nothing is written, with one exception that also applies without ranges: when docling-serve
+  returns a failed result (not a timeout, nor a result over the size limit) for a PDF that also has page images, a
+  `partial` DOM is written from those images and replaces an earlier one. Pages that cannot be parsed do not fail a
+  range: they are marked `failed` and the rest is kept. The log record `converting_page_range` before a failure names
+  the range.
+- The results of all ranges together are held to `MAX_DOCLING_RESPONSE_BYTES`. Each range may only use what the ranges
+  before it have left, and the document is refused while the range that passes the limit is still arriving. The
+  [memory](#memory) formula does not change.
+
+docling sees one range at a time, so the DOM can differ from that of a whole conversion:
+
+- **PDF bookmarks do not protect heading levels across ranges.** docling ranks the headings of one range among
+  themselves, with or without bookmarks. A range that starts inside a chapter can rank its sections as high as chapters:
+  their `heading_level` then says chapter, and their `heading_path` lacks the chapter, until the next chapter heading.
+  Long documents with chapters longer than a range are the ones affected. Use the largest range size that converts
+  within the deadline.
+- A paragraph is not joined across the end of a range. Unify applies the rule docling joins by there and links the two
+  parts with `continues_from`: the first part ends in a lower-case letter from a to z, a comma or a hyphen, the second
+  starts with a Latin letter, and tables, pictures, captions, footnotes, headers, footers and blank pages between them
+  are looked past. The texts stay in two elements, so a word split by a hyphen stays in two pieces. A table or picture
+  above the rest of the paragraph on its page stays first in the element order; a whole conversion lists the rest of the
+  paragraph before it. Because of that order, links to the following page can also differ.
+- `docling_ref` numbers the items of the joined ranges, so it can differ from that of a whole conversion.
+- `engine_options` records the planned `page_range_size`.
 
 ## VLM tier
 
@@ -90,11 +138,12 @@ request that runs both pipelines takes the time of both.
 The two results are combined page by page. A VLM page is kept unless the standard pipeline converted the page and the
 VLM pipeline did not, or read more than twice as much readable text on it, or found something on a page that the VLM
 pipeline reported as blank. On an element with text, an `ocr_engine_provenance` that starts with `vlm` says the VLM
-pipeline read it; any other value, including none, says the standard pipeline did. A `TIER_FALLBACK` warning names the
-pages taken from the standard run, or only counts them when they are scattered; when no page with content is left from
-the VLM run, it says that the standard tier ran. The reported tier is `vlm_assisted` while any page with content comes
-from the VLM run, and `standard` otherwise. Text that docling joined across pages and Unify could not divide stays on
-its first page, so it can appear twice when those two pages come from different pipelines.
+pipeline read it; any other value, including none, says the standard pipeline did. An element without text has none. A
+`TIER_FALLBACK` warning names the pages taken from the standard run, or only counts them when they are scattered; when
+no page with content is left from the VLM run, it says that the standard tier ran. The reported tier is `vlm_assisted`
+while any page with content comes from the VLM run, and `standard` otherwise. Text that docling joined across pages and
+Unify could not divide stays on its first page, so it can appear twice when those two pages come from different
+pipelines.
 
 If the standard run fails, the VLM result is written, with a `CONVERSION_ERROR` warning, only when the failure is about
 the file (it cannot be converted, or its result is over the size limit) and the VLM run converted at least one page.

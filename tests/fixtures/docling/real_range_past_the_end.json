@@ -1,0 +1,23 @@
+{
+ "_provenance": "Recorded from docling-serve 1.43.0 for a small synthetic PDF with page_range ['5', '9223372036854775807']. Timings removed.",
+ "document": {
+  "filename": "four.pdf",
+  "md_content": null,
+  "json_content": null,
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "failure",
+ "errors": [
+  {
+   "component_type": "user_input",
+   "module_name": "",
+   "error_message": "Document has 4 pages, fewer than the requested page_range start 5.",
+   "category": "policy",
+   "page_no": null
+  }
+ ],
+ "confidence": null
+}

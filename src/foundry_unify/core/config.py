@@ -94,6 +94,12 @@ class Settings(BaseSettings):
         docling_max_attempts (int): Tries per HTTP exchange on transient failures.
             Status and result requests also wait out a short outage.
         max_docling_response_bytes (int): Largest accepted conversion result.
+        docling_page_range_size (int): Convert a PDF with more pages than this in
+            ranges of this many pages, each with its own time limit; 0 converts every
+            file whole. Verified with docling-serve's local engine only. On a Ray
+            engine with PDF page slicing on, a range that starts past the last page is
+            an internal task error, so a document whose page count is too high by that
+            much would fail as retryable on every attempt.
         vlm_enabled (bool): Run the VLM pipeline for documents that ask for a VLM
             tier. docling-serve needs the VLM models installed.
         vlm_preset (str | None): VLM model preset; docling-serve's default if unset.
@@ -145,6 +151,11 @@ class Settings(BaseSettings):
     docling_poll_interval_seconds: float = Field(default=2.0, gt=0)
     docling_max_attempts: int = Field(default=3, ge=1)
     max_docling_response_bytes: int = Field(default=64 * 1024 * 1024, ge=1)
+    # #ASSUME: external resources: docling-serve runs its local engine, which answers a
+    # range past the last page with a failed result that names the page count. The Ray
+    # behaviour above is read from docling-jobkit 3.11.0, not run; RQ is not tried.
+    # #VERIFY: try ranges on the engine in use before setting this above 0.
+    docling_page_range_size: int = Field(default=0, ge=0)
     vlm_enabled: bool = False
     vlm_preset: str | None = None
 

@@ -225,6 +225,35 @@ def test_dom_records_the_options_that_were_sent(harness: Harness) -> None:
     assert WarningCode.ROUTING_PARAM_NOT_APPLIED in codes(dom)
 
 
+@pytest.mark.parametrize(
+    ("docling_params", "name"),
+    [
+        ({"table_mode": "zzsecret", "tables_enabled": False}, "table_mode"),
+        ("zzsecret", "docling_params"),
+    ],
+    ids=["one_value", "whole_object"],
+)
+def test_unreadable_routing_value_is_reported_and_processing_succeeds(
+    harness: Harness, docling_params: object, name: str
+) -> None:
+    harness.put_born_digital(docling_params=docling_params)
+
+    outcome = harness.process()
+
+    dom = harness.dom()
+    assert outcome.processing_status is ProcessingStatus.COMPLETE
+    reported = [
+        warning.message
+        for warning in dom.warnings
+        if warning.code is WarningCode.ROUTING_PARAM_NOT_APPLIED
+    ]
+    assert reported == [
+        f"Routing parameter {name} was not applied: its value could not be read."
+    ]
+    assert "zzsecret" not in dom.model_dump_json()
+    assert dom.metadata.engine_options["table_mode"] == "accurate"
+
+
 def test_tier_that_cannot_run_falls_back_and_says_so(harness: Harness) -> None:
     harness.put_born_digital(tier="vlm_assisted")
 

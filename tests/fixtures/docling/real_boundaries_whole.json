@@ -1,0 +1,678 @@
+{
+ "_provenance": "Recorded from docling-serve 1.43.0 for a small synthetic PDF. Timings removed.",
+ "document": {
+  "filename": "eight.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "eight",
+   "origin": {
+    "mimetype": "application/pdf",
+    "binary_hash": 16021687268620424714,
+    "filename": "eight.pdf",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/texts/0"
+     },
+     {
+      "$ref": "#/texts/1"
+     },
+     {
+      "$ref": "#/texts/2"
+     },
+     {
+      "$ref": "#/tables/0"
+     },
+     {
+      "$ref": "#/texts/3"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 1,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 475.5459999999997,
+        "b": 697.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        79
+       ]
+      }
+     ],
+     "orig": "The committee reviewed the accounts and found that they had been prepared well.",
+     "text": "The committee reviewed the accounts and found that they had been prepared well.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 2,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 411.34999999999985,
+        "b": 681.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        102
+       ]
+      },
+      {
+       "page_no": 3,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 442.491,
+        "b": 697.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        103,
+        180
+       ]
+      }
+     ],
+     "orig": "The agreement was finally signed on behalf of the board by the acting director of the company known as Northwind Holdings Limited of London, as the articles of association require.",
+     "text": "The agreement was finally signed on behalf of the board by the acting director of the company known as Northwind Holdings Limited of London, as the articles of association require.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/2",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 4,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 449.25599999999986,
+        "b": 681.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        144
+       ]
+      },
+      {
+       "page_no": 5,
+       "bbox": {
+        "l": 72.0,
+        "t": 647.898,
+        "r": 424.7809999999999,
+        "b": 637.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        145,
+        217
+       ]
+      }
+     ],
+     "orig": "The amounts paid to each supplier during the year are set out in the schedule which follows, subject to the conditions that were agreed with the external auditor before the accounts were signed, as the minutes record.",
+     "text": "The amounts paid to each supplier during the year are set out in the schedule which follows, subject to the conditions that were agreed with the external auditor before the accounts were signed, as the minutes record.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/3",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 6,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 493.8939999999998,
+        "b": 697.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        83
+       ]
+      },
+      {
+       "page_no": 8,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 476.1619999999998,
+        "b": 697.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        84,
+        166
+       ]
+      }
+     ],
+     "orig": "The agreement was signed on behalf of the board by the chair and the members of the finance committee, who had each been given authority to do so at the last meeting.",
+     "text": "The agreement was signed on behalf of the board by the chair and the members of the finance committee, who had each been given authority to do so at the last meeting.",
+     "formatting": null,
+     "hyperlink": null
+    }
+   ],
+   "pictures": [],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 5,
+       "bbox": {
+        "l": 71.15372467041016,
+        "t": 740.6261291503906,
+        "r": 450.58831787109375,
+        "b": 699.3161773681641,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": {
+         "l": 80.0,
+         "t": 58.82000000000005,
+         "r": 99.45,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Item",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 210.0,
+         "t": 58.82000000000005,
+         "r": 231.12,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "Year",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 340.0,
+         "t": 58.82000000000005,
+         "r": 374.46,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "Amount",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 80.0,
+         "t": 78.82000000000005,
+         "r": 105.57000000000001,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Alpha",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 210.0,
+         "t": 78.82000000000005,
+         "r": 232.24,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "2024",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 340.0,
+         "t": 78.82000000000005,
+         "r": 365.02,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "1,200",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       }
+      ],
+      "num_rows": 2,
+      "num_cols": 3,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": {
+          "l": 80.0,
+          "t": 58.82000000000005,
+          "r": 99.45,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Item",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 210.0,
+          "t": 58.82000000000005,
+          "r": 231.12,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "Year",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 340.0,
+          "t": 58.82000000000005,
+          "r": 374.46,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "Amount",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": {
+          "l": 80.0,
+          "t": 78.82000000000005,
+          "r": 105.57000000000001,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Alpha",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 210.0,
+          "t": 78.82000000000005,
+          "r": 232.24,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "2024",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 340.0,
+          "t": 78.82000000000005,
+          "r": 365.02,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "1,200",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "1": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 1
+    },
+    "2": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 2
+    },
+    "3": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 3
+    },
+    "4": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 4
+    },
+    "5": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 5
+    },
+    "6": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 6
+    },
+    "7": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 7
+    },
+    "8": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 8
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.7850428484380245,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.8300214242190123,
+  "low_score": 0.7895407060161233,
+  "mean_grade": "good",
+  "low_grade": "fair",
+  "pages": {
+   "1": {
+    "parse_score": 1.0,
+    "layout_score": 0.8954410552978516,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9477205276489258,
+    "low_score": 0.900669002532959,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "2": {
+    "parse_score": 1.0,
+    "layout_score": 0.9026199579238892,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9513099789619446,
+    "low_score": 0.9074889600276947,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "4": {
+    "parse_score": 1.0,
+    "layout_score": 0.9285498857498169,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9642749428749084,
+    "low_score": 0.932122391462326,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "3": {
+    "parse_score": 1.0,
+    "layout_score": 0.8946015238761902,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9473007619380951,
+    "low_score": 0.8998714476823807,
+    "mean_grade": "excellent",
+    "low_grade": "good",
+    "pages": {}
+   },
+   "5": {
+    "parse_score": 1.0,
+    "layout_score": 0.9037440121173859,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9518720060586929,
+    "low_score": 0.9085568115115166,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   },
+   "6": {
+    "parse_score": 1.0,
+    "layout_score": 0.8537855744361877,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9268927872180939,
+    "low_score": 0.8610962957143784,
+    "mean_grade": "excellent",
+    "low_grade": "good",
+    "pages": {}
+   },
+   "7": {
+    "parse_score": null,
+    "layout_score": 0.0,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.0,
+    "low_score": 0.0,
+    "mean_grade": "poor",
+    "low_grade": "poor",
+    "pages": {}
+   },
+   "8": {
+    "parse_score": 1.0,
+    "layout_score": 0.9016007781028748,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9508003890514374,
+    "low_score": 0.906520739197731,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

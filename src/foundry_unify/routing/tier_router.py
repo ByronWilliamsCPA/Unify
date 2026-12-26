@@ -103,8 +103,13 @@ def use_vlm(plan: ConversionPlan, preset: str | None) -> ConversionPlan:
     if plan.requested_tier is ProcessingTier.VLM_VALIDATED:
         message = "Tier vlm_validated is not available; vlm_assisted ran."
         warnings = (*warnings, _fallback(message))
+    # The VLM pipeline gets each file whole: it has not been tried with page ranges.
     units = tuple(
-        replace(unit, options=replace(unit.options, pipeline="vlm", vlm_preset=preset))
+        replace(
+            unit,
+            options=replace(unit.options, pipeline="vlm", vlm_preset=preset),
+            page_ranges=(),
+        )
         for unit in plan.units
     )
     return replace(

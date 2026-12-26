@@ -90,7 +90,8 @@ def link_continuations(pages: Sequence[ParsedPage]) -> None:
         flow = [
             e for i, e in enumerate(page.elements) if i not in inside and _in_flow(e)
         ]
-        # docling reported the parts of one item as one text, whatever they look like.
+        # docling reported the parts of one item as one text, or would have across
+        # the end of a page range, whatever they look like.
         parts = [e for e in flow if id(e.split_from) in seen]
         for element in parts:
             element.continues_from = element.split_from

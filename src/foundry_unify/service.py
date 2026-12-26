@@ -13,6 +13,7 @@ from contextvars import copy_context
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
+from threading import Event
 from typing import TYPE_CHECKING, Final, NoReturn, cast
 
 import pydantic
@@ -60,6 +61,11 @@ from foundry_unify.routing.docling_options import (
     is_right_to_left,
     map_routing_params,
 )
+from foundry_unify.routing.page_ranges import (
+    convert_in_ranges,
+    in_page_ranges,
+    is_pdf,
+)
 from foundry_unify.routing.source_planner import StageListing, plan_conversion
 from foundry_unify.routing.tier_router import (
     keep_vlm,
@@ -74,6 +80,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from foundry_unify.adapters.storage import ArtifactStore
+    from foundry_unify.contracts.docling import ConvertResponse
     from foundry_unify.contracts.output import DoclingDOM
     from foundry_unify.core.config import Environment, Settings
     from foundry_unify.jobs import ProcessingJob
@@ -314,9 +321,14 @@ class DocumentService:
         context: DocumentContext,
     ) -> DoclingDOM:
         """Plan, convert and assemble a document that was not halted."""
-        options, option_warnings = map_routing_params(metadata.docling_params)
+        options, option_warnings = map_routing_params(
+            metadata.docling_params, unreadable=metadata.routing_unreadable
+        )
         originals = self._list_stage(job, Stage.SOURCE)
         plan = plan_conversion(metadata, originals, preprocessed, options)
+        plan = in_page_ranges(
+            plan, metadata.page_total, self._settings.docling_page_range_size
+        )
         with self.metrics.stage("document", "convert"):
             parsed, plan = self._run_plan(plan, metadata)
         first = plan.units[0]
@@ -327,8 +339,9 @@ class DocumentService:
             tier=plan.tier,
             ocr_applied=plan.ocr_applied,
             source=context.source.model_copy(update={"uri": self._store.uri(source)}),
-            # Units of one plan differ in their files, never in their options.
-            engine_options=_engine_options(first.options),
+            # Units of one plan differ in their files, never in their options. Only
+            # the first can be a PDF that is converted in page ranges.
+            engine_options=_engine_options(first),
         )
         layout_warnings = analyse_layout(
             parsed.pages,
@@ -455,7 +468,7 @@ class DocumentService:
         combined, taken = combine(parsed, other, marks)
         if not taken:
             return parsed, vlm
-        options = _engine_options(standard.units[0].options)
+        options = _engine_options(standard.units[0])
         from_vlm = False
         for page in combined.pages:
             if page.page_number in taken:
@@ -530,12 +543,13 @@ class DocumentService:
             list[ParsedDocument]: One result per unit, in the order of the units.
         """
         workers = min(self._settings.max_parallel_pages, len(units))
+        stop = Event()
         pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="convert")
         try:
             # Each thread gets its own copy of the context, which carries the
             # correlation id into its log lines.
             futures = [
-                pool.submit(copy_context().run, self._convert_unit, unit)
+                pool.submit(copy_context().run, self._convert_unit, unit, stop)
                 for unit in units
             ]
             finished, _ = wait(futures, return_when=FIRST_EXCEPTION)
@@ -546,17 +560,30 @@ class DocumentService:
                     future.result()
             return [future.result() for future in futures]
         finally:
+            # A file converted in page ranges would otherwise go on to its end.
+            stop.set()
             pool.shutdown(cancel_futures=True)
 
-    def _convert_unit(self, unit: ConversionUnit) -> ParsedDocument:
+    def _convert_unit(self, unit: ConversionUnit, stop: Event) -> ParsedDocument:
         """Read, convert and parse one file."""
         # Read here, so that only the files being converted are held in memory.
         content = self._store.read(
             unit.source, max_bytes=self._settings.max_source_bytes
         )
-        response = self._converter.convert(
-            PurePosixPath(unit.source.name).name, content, unit.options
-        )
+        name = PurePosixPath(unit.source.name).name
+
+        def convert(options: ConversionOptions) -> ConvertResponse:
+            return self._converter.convert(name, content, options)
+
+        if unit.page_ranges and is_pdf(content):
+            response = convert_in_ranges(
+                convert,
+                unit,
+                max_bytes=self._settings.max_docling_response_bytes,
+                stop=stop,
+            )
+        else:
+            response = convert(unit.options)
         return parse_conversion(response, page_number=unit.page_number)
 
 
@@ -678,15 +705,20 @@ def _merge(parts: Sequence[ParsedDocument], page_total: int | None) -> ParsedDoc
     return parsed
 
 
-def _engine_options(options: ConversionOptions) -> dict[str, str | list[str]]:
+def _engine_options(unit: ConversionUnit) -> dict[str, str | list[str]]:
     """Record the options under the names docling-serve gives them.
 
+    ``page_range_size`` is Unify's own: the size of the ranges planned for the file,
+    with one ``page_range`` per request. A file named ``.pdf`` that is not a PDF is
+    sent whole all the same.
+
     Args:
-        options (ConversionOptions): What was asked for.
+        unit (ConversionUnit): A planned conversion.
 
     Returns:
         dict[str, str | list[str]]: The options as text, for audit and replay.
     """
+    options = unit.options
     flags = {
         "do_ocr": options.do_ocr,
         "force_ocr": options.force_ocr,
@@ -704,6 +736,8 @@ def _engine_options(options: ConversionOptions) -> dict[str, str | list[str]]:
         recorded["vlm_pipeline_preset"] = options.vlm_preset
     if options.ocr_lang:
         recorded["ocr_lang"] = list(options.ocr_lang)
+    if unit.page_ranges:
+        recorded["page_range_size"] = str(unit.page_ranges[0][1])
     return recorded
 
 

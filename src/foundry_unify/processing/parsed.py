@@ -59,6 +59,8 @@ class ParsedElement:
             too, so it is not taken to begin or end a paragraph.
         split_from (ParsedElement | None): The part of the same docling item on an
             earlier page, when docling had joined the text across the page break.
+            Across the end of a page range, where docling could not join, the
+            paragraph it would have joined this one to.
     """
 
     ref: str

@@ -1,0 +1,456 @@
+{
+ "_provenance": "Recorded from docling-serve 1.43.0 for a small synthetic PDF with page_range ['5', '6']. Timings removed.",
+ "document": {
+  "filename": "eight.pdf",
+  "md_content": null,
+  "json_content": {
+   "schema_name": "DoclingDocument",
+   "version": "1.13.0",
+   "name": "eight",
+   "origin": {
+    "mimetype": "application/pdf",
+    "binary_hash": 16021687268620424714,
+    "filename": "eight.pdf",
+    "uri": null
+   },
+   "furniture": {
+    "self_ref": "#/furniture",
+    "parent": null,
+    "children": [],
+    "content_layer": "furniture",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "body": {
+    "self_ref": "#/body",
+    "parent": null,
+    "children": [
+     {
+      "$ref": "#/tables/0"
+     },
+     {
+      "$ref": "#/texts/0"
+     },
+     {
+      "$ref": "#/texts/1"
+     }
+    ],
+    "content_layer": "body",
+    "meta": null,
+    "name": "_root_",
+    "label": "unspecified"
+   },
+   "groups": [],
+   "texts": [
+    {
+     "self_ref": "#/texts/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 5,
+       "bbox": {
+        "l": 72.0,
+        "t": 647.898,
+        "r": 424.7809999999999,
+        "b": 637.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        72
+       ]
+      }
+     ],
+     "orig": "external auditor before the accounts were signed, as the minutes record.",
+     "text": "external auditor before the accounts were signed, as the minutes record.",
+     "formatting": null,
+     "hyperlink": null
+    },
+    {
+     "self_ref": "#/texts/1",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "text",
+     "prov": [
+      {
+       "page_no": 6,
+       "bbox": {
+        "l": 72.0,
+        "t": 707.898,
+        "r": 493.8939999999998,
+        "b": 697.723,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        83
+       ]
+      }
+     ],
+     "orig": "The agreement was signed on behalf of the board by the chair and the members of the",
+     "text": "The agreement was signed on behalf of the board by the chair and the members of the",
+     "formatting": null,
+     "hyperlink": null
+    }
+   ],
+   "pictures": [],
+   "tables": [
+    {
+     "self_ref": "#/tables/0",
+     "parent": {
+      "$ref": "#/body"
+     },
+     "children": [],
+     "content_layer": "body",
+     "meta": null,
+     "label": "table",
+     "prov": [
+      {
+       "page_no": 5,
+       "bbox": {
+        "l": 71.15372467041016,
+        "t": 740.6261291503906,
+        "r": 450.58831787109375,
+        "b": 699.3161773681641,
+        "coord_origin": "BOTTOMLEFT"
+       },
+       "charspan": [
+        0,
+        0
+       ]
+      }
+     ],
+     "captions": [],
+     "references": [],
+     "footnotes": [],
+     "image": null,
+     "data": {
+      "table_cells": [
+       {
+        "bbox": {
+         "l": 80.0,
+         "t": 58.82000000000005,
+         "r": 99.45,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Item",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 210.0,
+         "t": 58.82000000000005,
+         "r": 231.12,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "Year",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 340.0,
+         "t": 58.82000000000005,
+         "r": 374.46,
+         "b": 68.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "Amount",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 80.0,
+         "t": 78.82000000000005,
+         "r": 105.57000000000001,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+        "text": "Alpha",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 210.0,
+         "t": 78.82000000000005,
+         "r": 232.24,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 1,
+        "end_col_offset_idx": 2,
+        "text": "2024",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       },
+       {
+        "bbox": {
+         "l": 340.0,
+         "t": 78.82000000000005,
+         "r": 365.02,
+         "b": 88.07000000000005,
+         "coord_origin": "TOPLEFT"
+        },
+        "row_span": 1,
+        "col_span": 1,
+        "start_row_offset_idx": 1,
+        "end_row_offset_idx": 2,
+        "start_col_offset_idx": 2,
+        "end_col_offset_idx": 3,
+        "text": "1,200",
+        "column_header": false,
+        "row_header": false,
+        "row_section": false,
+        "fillable": false
+       }
+      ],
+      "num_rows": 2,
+      "num_cols": 3,
+      "orientation": "rot_0",
+      "grid": [
+       [
+        {
+         "bbox": {
+          "l": 80.0,
+          "t": 58.82000000000005,
+          "r": 99.45,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Item",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 210.0,
+          "t": 58.82000000000005,
+          "r": 231.12,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "Year",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 340.0,
+          "t": 58.82000000000005,
+          "r": 374.46,
+          "b": 68.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 0,
+         "end_row_offset_idx": 1,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "Amount",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ],
+       [
+        {
+         "bbox": {
+          "l": 80.0,
+          "t": 78.82000000000005,
+          "r": 105.57000000000001,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 0,
+         "end_col_offset_idx": 1,
+         "text": "Alpha",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 210.0,
+          "t": 78.82000000000005,
+          "r": 232.24,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 1,
+         "end_col_offset_idx": 2,
+         "text": "2024",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        },
+        {
+         "bbox": {
+          "l": 340.0,
+          "t": 78.82000000000005,
+          "r": 365.02,
+          "b": 88.07000000000005,
+          "coord_origin": "TOPLEFT"
+         },
+         "row_span": 1,
+         "col_span": 1,
+         "start_row_offset_idx": 1,
+         "end_row_offset_idx": 2,
+         "start_col_offset_idx": 2,
+         "end_col_offset_idx": 3,
+         "text": "1,200",
+         "column_header": false,
+         "row_header": false,
+         "row_section": false,
+         "fillable": false
+        }
+       ]
+      ]
+     },
+     "annotations": []
+    }
+   ],
+   "key_value_items": [],
+   "form_items": [],
+   "pages": {
+    "5": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 5
+    },
+    "6": {
+     "size": {
+      "width": 612.0,
+      "height": 792.0
+     },
+     "image": null,
+     "page_no": 6
+    }
+   }
+  },
+  "html_content": null,
+  "text_content": null,
+  "doctags_content": null,
+  "doclang_content": null
+ },
+ "status": "success",
+ "errors": [],
+ "confidence": {
+  "parse_score": 1.0,
+  "layout_score": 0.8787647932767868,
+  "table_score": null,
+  "ocr_score": null,
+  "mean_score": 0.9393823966383934,
+  "low_score": 0.8848265536129475,
+  "mean_grade": "excellent",
+  "low_grade": "good",
+  "pages": {
+   "6": {
+    "parse_score": 1.0,
+    "layout_score": 0.8537855744361877,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9268927872180939,
+    "low_score": 0.8610962957143784,
+    "mean_grade": "excellent",
+    "low_grade": "good",
+    "pages": {}
+   },
+   "5": {
+    "parse_score": 1.0,
+    "layout_score": 0.9037440121173859,
+    "table_score": null,
+    "ocr_score": null,
+    "mean_score": 0.9518720060586929,
+    "low_score": 0.9085568115115166,
+    "mean_grade": "excellent",
+    "low_grade": "excellent",
+    "pages": {}
+   }
+  }
+ }
+}

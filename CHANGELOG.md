@@ -7,10 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
 ### Added
 
+- Long PDFs can be converted in page ranges, so that each range has `FOUNDRY_UNIFY_DOCLING_TIMEOUT_SECONDS` to itself.
+  Off unless `FOUNDRY_UNIFY_DOCLING_PAGE_RANGE_SIZE` is set. A PDF original whose metadata reports more pages is
+  converted one range after another and joined into one DOM; `engine_options` then records `page_range_size`. A
+  paragraph cut by the end of a range is not joined, but its parts are linked with `continues_from` by the rule docling
+  joins them by. Heading levels are ranked within each range, bookmarks included, so the output can differ from a whole
+  conversion. Verified with docling-serve's local engine only. See the configuration guide.
 - Developer tool `tools/render_overlay.py`: one SVG per page of a `DoclingDOM.json`, to check reading order, furniture
   flags and links by eye. See `docs/guides/layout-overlay.md`. The service neither runs nor ships it.
+
+### Fixed
+
+- A value in `docling_params` that cannot be read, or a `docling_params` that cannot be read at all, no longer takes the
+  default silently: a `ROUTING_PARAM_NOT_APPLIED` warning names the field, without quoting the value.
 
 ## [0.4.0] - 2026-12-26
 

@@ -8,7 +8,8 @@ schemas that match neither. The models below accept the first two and require on
 Values that decide routing are normalized here. A value nobody can interpret safely
 takes its field's default rather than failing the document. The exceptions are the
 identity fields, ``processing_status`` and lists longer than any real document's,
-where a default would skip a check.
+where a default would skip a check. A routing parameter that took its default this
+way is remembered, so that the output can say it was not applied.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    PrivateAttr,
     ValidationError,
     field_validator,
     model_validator,
@@ -33,7 +35,11 @@ from foundry_unify.contracts.output import ProcessingTier
 from foundry_unify.contracts.values import valid_unicode
 
 if TYPE_CHECKING:
-    from pydantic import ValidationInfo, ValidatorFunctionWrapHandler
+    from pydantic import (
+        ModelWrapValidatorHandler,
+        ValidationInfo,
+        ValidatorFunctionWrapHandler,
+    )
 
 MAX_PAGES: Final = 10_000
 """Largest document this service takes. Longer page lists are refused."""
@@ -217,10 +223,12 @@ class TolerantInputModel(DocumentInputModel):
             )
 
 
-class DoclingRoutingParams(TolerantInputModel):
+class DoclingRoutingParams(DocumentInputModel):
     """Docling settings pre-computed by Prepare-Doc.
 
     :mod:`foundry_unify.routing.docling_options` maps these to docling-serve options.
+    An unusable value takes its default, as in a :class:`TolerantInputModel`, and its
+    field is named in ``unreadable``. A null or absent value is not unusable.
     """
 
     pipeline: Annotated[str, BeforeValidator(_normalized)] = "standard"
@@ -237,6 +245,37 @@ class DoclingRoutingParams(TolerantInputModel):
     enrich_code: bool = False
     enrich_formula: bool = False
     page_batch_size: int | None = None
+
+    _unreadable: tuple[str, ...] = PrivateAttr(default=())
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _default_when_unusable(
+        cls,
+        data: object,
+        handler: ModelWrapValidatorHandler[DoclingRoutingParams],
+    ) -> DoclingRoutingParams:
+        try:
+            return handler(data)
+        except ValidationError as exc:
+            # Only the names of the fields are taken from the error, never a value.
+            unusable = {str(error["loc"][0]) for error in exc.errors() if error["loc"]}
+            if not unusable or not isinstance(data, dict):
+                raise
+        fields = cast("dict[str, object]", data)
+        kept = {name: value for name, value in fields.items() if name not in unusable}
+        params: DoclingRoutingParams = handler(kept)
+        params._unreadable = tuple(n for n in cls.model_fields if n in unusable)
+        return params
+
+    @property
+    def unreadable(self) -> tuple[str, ...]:
+        """Fields whose values could not be read and took their defaults.
+
+        Returns:
+            tuple[str, ...]: Field names, in the order the model declares them.
+        """
+        return self._unreadable
 
 
 class DetectedElement(DocumentInputModel):
@@ -357,6 +396,32 @@ class DocumentMetadata(TolerantInputModel):
     pages: Annotated[list[PageMetadata], BeforeValidator(_page_list)] = Field(
         default_factory=list, max_length=MAX_PAGES
     )
+
+    _routing_unreadable: bool = PrivateAttr(default=False)
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _note_unreadable_routing(
+        cls,
+        data: object,
+        handler: ModelWrapValidatorHandler[DocumentMetadata],
+    ) -> DocumentMetadata:
+        document: DocumentMetadata = handler(data)
+        if isinstance(data, dict):
+            sent = cast("dict[str, object]", data).get("docling_params")
+            document._routing_unreadable = (
+                sent is not None and document.docling_params is None
+            )
+        return document
+
+    @property
+    def routing_unreadable(self) -> bool:
+        """Whether ``docling_params`` was sent but could not be read at all.
+
+        Returns:
+            bool: True when ``docling_params`` is None although a value was there.
+        """
+        return self._routing_unreadable
 
     @property
     def is_halted(self) -> bool:

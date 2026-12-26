@@ -147,7 +147,9 @@ class DoclingServeClient:
     ) -> ConvertResponse:
         """Convert one file and wait for the result.
 
-        A task that the server lost or could not run is submitted once more.
+        A task that the server lost or could not run is submitted once more. A result
+        over ``options.max_result_bytes`` or the client's own limit, whichever is
+        less, is refused while it is still arriving.
 
         Args:
             file_name (str): Name including the extension, which selects the format.
@@ -170,10 +172,13 @@ class DoclingServeClient:
         upload = _Upload(
             {"files": (_upload_name(file_name), content)}, _form_fields(options)
         )
+        max_bytes = self._config.max_response_bytes
+        if options.max_result_bytes is not None:
+            max_bytes = min(max_bytes, options.max_result_bytes)
         resubmitted = False
         while True:
             try:
-                return self._convert_once(upload, deadline)
+                return self._convert_once(upload, deadline, max_bytes)
             except APIError as exc:
                 if resubmitted or not isinstance(exc, _TaskError):
                     raise
@@ -199,7 +204,9 @@ class DoclingServeClient:
                 ErrorCode.DOCLING_UNAVAILABLE, msg, status_code=response.status_code
             )
 
-    def _convert_once(self, upload: _Upload, deadline: float) -> ConvertResponse:
+    def _convert_once(
+        self, upload: _Upload, deadline: float, max_bytes: int
+    ) -> ConvertResponse:
         """Submit the file, wait for the task and fetch its result."""
         task_id = self._submit(upload, deadline)
         while True:
@@ -212,7 +219,7 @@ class DoclingServeClient:
                     left = max(0.0, deadline - self._clock())
                     self._sleep(min(self._config.poll_interval_seconds, left))
                 case "success" | "partial_success" | "skipped":
-                    return self._fetch_result(task_id, deadline)
+                    return self._fetch_result(task_id, deadline, max_bytes)
                 case "failure":
                     return _task_failure(state)
                 case _:
@@ -232,12 +239,15 @@ class DoclingServeClient:
             raise _error(ErrorCode.DOCLING_BAD_RESPONSE, msg)
         return task_id
 
-    def _fetch_result(self, task_id: str, deadline: float) -> ConvertResponse:
+    def _fetch_result(
+        self, task_id: str, deadline: float, max_bytes: int
+    ) -> ConvertResponse:
         """Get the result of a finished task and check its shape."""
-        reply = self._request(f"/v1/result/{task_id}", deadline)
+        reply = self._request(f"/v1/result/{task_id}", deadline, max_bytes=max_bytes)
         if reply.status == HTTPStatus.NOT_FOUND:
             raise _task_lost()
         response = _parse(ConvertResponse, reply.body)
+        response.wire_bytes = len(reply.body)
         # A converted document without its JSON means the service broke the
         # contract; passing it on would blame the file.
         converted = response.status in {"success", "partial_success"}
@@ -259,7 +269,12 @@ class DoclingServeClient:
         return response
 
     def _request(
-        self, path: str, deadline: float, upload: _Upload | None = None
+        self,
+        path: str,
+        deadline: float,
+        upload: _Upload | None = None,
+        *,
+        max_bytes: int | None = None,
     ) -> _Reply:
         """Send one request, retrying transient failures.
 
@@ -269,6 +284,8 @@ class DoclingServeClient:
         A POST may start a job, so it gets ``max_attempts`` tries. A GET changes
         nothing, so while the server is unreachable or busy it is repeated for up to
         ``_OUTAGE_GRACE_SECONDS``, which covers a restart.
+
+        ``max_bytes`` is passed on to :meth:`_exchange`.
         """
         attempt = 0
         failures = 0  # the tries that count against max_attempts
@@ -278,7 +295,7 @@ class DoclingServeClient:
             retry_after = 0.0
             cause: httpx.RequestError | None = None
             try:
-                reply = self._exchange(path, deadline, upload)
+                reply = self._exchange(path, deadline, upload, max_bytes=max_bytes)
             except httpx.RequestError as exc:
                 cause = exc
                 failure, cautious = _transport_failure(exc, posted=upload is not None)
@@ -314,8 +331,20 @@ class DoclingServeClient:
             )
             self._sleep(delay)
 
-    def _exchange(self, path: str, deadline: float, upload: _Upload | None) -> _Reply:
-        """Perform one HTTP exchange within the deadline."""
+    def _exchange(
+        self,
+        path: str,
+        deadline: float,
+        upload: _Upload | None,
+        *,
+        max_bytes: int | None,
+    ) -> _Reply:
+        """Perform one HTTP exchange within the deadline.
+
+        ``max_bytes`` caps the body of a successful reply; None applies the client's
+        limit. An error reply always gets the client's limit, so that a small one
+        left for a result cannot hide why the request failed.
+        """
         # #EDGE: concurrency: at shutdown the client is closed while threads may
         # still be converting for requests that were cut off.
         # #VERIFY: report that as SHUTTING_DOWN. httpx would raise a RuntimeError,
@@ -336,10 +365,13 @@ class DoclingServeClient:
             data=None if upload is None else upload.data,
             timeout=min(self._config.request_timeout_seconds, left),
         ) as response:
+            limit = self._config.max_response_bytes
+            if max_bytes is not None and response.is_success:
+                limit = max_bytes
             # No chunk size: httpx would hold a trickle back until a chunk filled.
             for chunk in response.iter_bytes():
                 body += chunk
-                if len(body) > self._config.max_response_bytes:
+                if len(body) > limit:
                     # Not retryable: the same file gives the same result.
                     msg = "The conversion result is larger than the configured limit"
                     raise _error(ErrorCode.ARTIFACT_TOO_LARGE, msg)
@@ -412,6 +444,9 @@ def _form_fields(options: ConversionOptions) -> dict[str, str | list[str]]:
     fields.update({name: "true" if on else "false" for name, on in flags.items()})
     if options.ocr_lang:
         fields["ocr_lang"] = list(options.ocr_lang)
+    if options.page_range is not None:
+        # The two numbers of the array are two fields of the same name.
+        fields["page_range"] = [str(page) for page in options.page_range]
     if options.pipeline == "vlm":
         # #ASSUME: external resources: without a preset docling-serve runs a fixed
         # local model, not the preset it is configured with. "default" names that one.
