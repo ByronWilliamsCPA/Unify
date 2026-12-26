@@ -419,6 +419,26 @@ the template's CI.
 
 ---
 
+### Generated projects carry documents that are not true of them
+
+- **Priority**: Medium
+- **Category**: Documentation
+- **Discovered**: 2026-12-25
+
+**Issue**: The template ships a summary of its own configuration files with a path on the author's machine, an OpenSSF
+page claiming fuzzing that does not exist, and a compatibility guide claiming a Python version that the package
+refuses to install on.
+
+**Context**: Found while reviewing the repository. The three files were removed.
+
+**Suggested Fix**: Do not ship template working notes, and generate compliance and compatibility claims only from
+what the generated project is configured to do.
+
+**Affected Files**: `CONFIG_TEMPLATES_SUMMARY.md`, `docs/OPENSSF_COMPLIANCE.md`, `docs/PYTHON_COMPATIBILITY.md`,
+`configs/.gitkeep`
+
+---
+
 ## Submitting Feedback
 
 Once you've collected feedback, you can:
