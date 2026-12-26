@@ -230,3 +230,32 @@ def test_application_wired_from_settings_processes_audio(tmp_path: Path) -> None
 
     assert response.status_code == 200
     assert pipeline.dom().source_track == "audio"
+
+
+def test_metrics_are_off_unless_enabled(pipeline: Pipeline) -> None:
+    assert pipeline.client.get("/metrics").status_code == 404
+
+
+def test_metrics_count_what_the_service_did(tmp_path: Path) -> None:
+    settings = Settings(
+        _env_file=None,
+        storage_backend="local",
+        local_storage_root=tmp_path,
+        metrics_enabled=True,
+    )
+    service = DocumentService(
+        LocalArtifactStore(tmp_path, settings.gcs_bucket_template),
+        FakeConverter(),
+        settings,
+    )
+    with TestClient(create_app(settings, service=service)) as client:
+        client.post(
+            "/v1/process",
+            json={"trace_id": TRACE, "document_id": "x", "source_track": "audio"},
+        )
+        response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert 'unify_failures_total{error_code="ARTIFACT_NOT_FOUND"' in response.text
+    assert TRACE not in response.text

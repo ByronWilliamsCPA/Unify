@@ -23,7 +23,7 @@ from foundry_unify.contracts.docling import (
     DoclingResponseModel,
 )
 from foundry_unify.core.errors import ErrorCode
-from foundry_unify.core.exceptions import APIError
+from foundry_unify.core.exceptions import APIError, ConversionTaskError
 from foundry_unify.utils.logging import get_logger
 
 if TYPE_CHECKING:
@@ -96,7 +96,7 @@ class _TaskState(DoclingResponseModel):
     failure: _TaskFailure | None = None
 
 
-class _TaskError(APIError):
+class _TaskError(ConversionTaskError):
     """A task the server lost or could not run, worth one fresh submission."""
 
 
@@ -163,7 +163,8 @@ class DoclingServeClient:
                 ``DOCLING_TIMEOUT`` also covers a conversion that docling-serve cut
                 short, whose pages would be incomplete. With ``ARTIFACT_TOO_LARGE``
                 when the result is over the size limit, and ``SHUTTING_DOWN`` when the
-                client has been closed.
+                client has been closed. It is a ``ConversionTaskError`` when the
+                server lost or could not run the task both times.
         """
         deadline = self._clock() + self._config.timeout_seconds
         upload = _Upload(
@@ -403,7 +404,7 @@ def _form_fields(options: ConversionOptions) -> dict[str, str | list[str]]:
     }
     fields: dict[str, str | list[str]] = {
         "to_formats": "json",
-        "pipeline": "standard",
+        "pipeline": options.pipeline,
         "image_export_mode": "placeholder",
         "ocr_preset": options.ocr_preset,
         "table_mode": options.table_mode,
@@ -411,6 +412,11 @@ def _form_fields(options: ConversionOptions) -> dict[str, str | list[str]]:
     fields.update({name: "true" if on else "false" for name, on in flags.items()})
     if options.ocr_lang:
         fields["ocr_lang"] = list(options.ocr_lang)
+    if options.pipeline == "vlm":
+        # #ASSUME: external resources: without a preset docling-serve runs a fixed
+        # local model, not the preset it is configured with. "default" names that one.
+        # #VERIFY: recheck when docling-serve is upgraded.
+        fields["vlm_pipeline_preset"] = options.vlm_preset or "default"
     return fields
 
 

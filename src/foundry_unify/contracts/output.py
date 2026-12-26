@@ -20,7 +20,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 """Semver of the artifact. Optional additions bump minor; anything else bumps major."""
 
 Score = Annotated[float, Field(ge=0.0, le=1.0, allow_inf_nan=False)]
@@ -73,6 +73,20 @@ class ElementType(StrEnum):
     KEY_VALUE = "KeyValue"
 
 
+class ParasiticType(StrEnum):
+    """Why an element is no part of what the document says."""
+
+    PAGE_HEADER = "page_header"
+    PAGE_FOOTER = "page_footer"
+    PAGE_NUMBER = "page_number"
+    WATERMARK = "watermark"
+    STAMP = "stamp"
+    SIGNATURE = "signature"
+    COMMENT = "comment"
+    HIDDEN = "hidden"
+    OTHER = "other_furniture"
+
+
 class WarningCode(StrEnum):
     """Conditions a consumer may want to act on without failing the document."""
 
@@ -81,12 +95,14 @@ class WarningCode(StrEnum):
     BLANK_ELEMENTS_DROPPED = "BLANK_ELEMENTS_DROPPED"
     CONVERSION_ERROR = "CONVERSION_ERROR"
     DOCUMENT_ID_MISMATCH = "DOCUMENT_ID_MISMATCH"
+    LOW_READING_ORDER_CONFIDENCE = "LOW_READING_ORDER_CONFIDENCE"
     PAGE_COUNT_MISMATCH = "PAGE_COUNT_MISMATCH"
     PAGE_FAILED = "PAGE_FAILED"
     PAGE_IMAGES_INCOMPLETE = "PAGE_IMAGES_INCOMPLETE"
     PAGE_TEXT_REDUCED = "PAGE_TEXT_REDUCED"
     READING_ORDER_UNRELIABLE = "READING_ORDER_UNRELIABLE"
     ROUTING_PARAM_NOT_APPLIED = "ROUTING_PARAM_NOT_APPLIED"
+    TABLE_MAY_BE_TEXT_COLUMNS = "TABLE_MAY_BE_TEXT_COLUMNS"
     TIER_FALLBACK = "TIER_FALLBACK"
     TIMING_MISSING = "TIMING_MISSING"
     UNKNOWN_ELEMENT_TYPE = "UNKNOWN_ELEMENT_TYPE"
@@ -171,6 +187,27 @@ class LayoutElement(OutputModel):
             "Page furniture, hidden content or a comment. Kept for provenance; "
             "not for RAG chunks."
         ),
+    )
+    parasitic_type: ParasiticType | None = Field(
+        default=None,
+        description="Why the element is parasitic. Null when it is not.",
+    )
+    heading_path: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Texts of the headings above the element, outermost first: at most 8, "
+            "with 400 characters in all. A heading over 200 characters is cut and "
+            "ends with an ellipsis. Documents only; see audio_fields for a "
+            "transcript."
+        ),
+    )
+    continues_from: str | None = Field(
+        default=None,
+        description="element_id of the paragraph this one finishes.",
+    )
+    linked_to: str | None = Field(
+        default=None,
+        description="For a caption or footnote: element_id of its table or picture.",
     )
     ocr_engine_provenance: str | None = Field(
         default=None, description="Engine that produced ``text``."

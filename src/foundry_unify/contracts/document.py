@@ -24,6 +24,7 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    ValidationError,
     field_validator,
     model_validator,
 )
@@ -40,6 +41,10 @@ MAX_PAGES: Final = 10_000
 HALTED_STATUSES = frozenset({"halted", "failed"})
 
 _MAX_PAGE_KEY_LENGTH = 9
+# Far more than a page of furniture boxes; the rest is ignored.
+_MAX_DETECTED_ELEMENTS: Final = 500
+# Far more than a scan of the largest page; a far larger number cannot be divided by.
+_MAX_PIXELS: Final = 1_000_000
 # A default would skip the identity or halted check, or hide a list past its limit.
 _STRICT_FIELDS: Final = frozenset(
     {
@@ -234,11 +239,69 @@ class DoclingRoutingParams(TolerantInputModel):
     page_batch_size: int | None = None
 
 
+class DetectedElement(DocumentInputModel):
+    """One element Prepare-Doc found on a page image.
+
+    Only what marks page furniture is read. ``bbox`` is ``[x, y, width, height]`` in
+    pixels of that image.
+    """
+
+    element_type: str = Field(
+        default="", validation_alias=AliasChoices("element_type", "category")
+    )
+    bbox: tuple[float, float, float, float] | None = None
+    is_parasitic: bool = Field(
+        default=False,
+        validation_alias=AliasChoices(
+            AliasPath("classifications", "is_parasitic"), "is_parasitic"
+        ),
+    )
+    parasitic_type: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            AliasPath("classifications", "parasitic_type"), "parasitic_type"
+        ),
+    )
+
+
+def _detected_elements(value: object) -> list[DetectedElement]:
+    """Keep the entries that can be read. They only refine the output."""
+    if not isinstance(value, list):
+        return []
+    elements: list[DetectedElement] = []
+    for entry in cast("list[object]", value)[:_MAX_DETECTED_ELEMENTS]:
+        try:
+            elements.append(DetectedElement.model_validate(entry))
+        except ValidationError:
+            continue
+    return elements
+
+
 class PageMetadata(TolerantInputModel):
     """One page as Prepare-Doc saw it. ``page_index`` starts at 0."""
 
     page_index: int | None = Field(default=None, ge=0)
+    width_px: int | None = Field(
+        default=None,
+        gt=0,
+        le=_MAX_PIXELS,
+        validation_alias=AliasChoices("width_px", AliasPath("dimensions", "width_px")),
+    )
+    height_px: int | None = Field(
+        default=None,
+        gt=0,
+        le=_MAX_PIXELS,
+        validation_alias=AliasChoices(
+            "height_px", AliasPath("dimensions", "height_px")
+        ),
+    )
     corrected_image_path: str | None = None
+    detected_elements: Annotated[
+        list[DetectedElement], BeforeValidator(_detected_elements)
+    ] = Field(
+        default_factory=list,
+        validation_alias=AliasChoices("detected_elements", "elements"),
+    )
 
 
 class DocumentMetadata(TolerantInputModel):

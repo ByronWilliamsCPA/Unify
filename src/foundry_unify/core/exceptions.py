@@ -12,6 +12,7 @@ Exception Hierarchy:
     ├── AuthorizationError (permission/access denied)
     ├── ExternalServiceError (third-party service failures)
     │   ├── APIError (external API errors)
+    │   │   └── ConversionTaskError (a conversion that was accepted but did not run)
     │   └── DatabaseError (database operation errors)
     └── BusinessLogicError (domain/business rule violations)
 
@@ -322,6 +323,17 @@ class APIError(ExternalServiceError):
         )
 
 
+class ConversionTaskError(APIError):
+    """A conversion task that the converter lost or could not run.
+
+    The converter answered, so this is not an outage: the fault may lie with the
+    pipeline that was asked for, and another one may well work.
+
+    Example:
+        >>> raise ConversionTaskError("The conversion task failed")
+    """
+
+
 class DatabaseError(ExternalServiceError):
     """Database operation errors.
 
@@ -410,6 +422,7 @@ __all__ = [
     "AuthorizationError",
     "BusinessLogicError",
     "ConfigurationError",
+    "ConversionTaskError",
     "DatabaseError",
     "ExternalServiceError",
     "ProjectBaseError",

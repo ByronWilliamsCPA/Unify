@@ -1,0 +1,874 @@
+{
+  "$defs": {
+    "AudioFields": {
+      "description": "Timing and speaker data, present only on the audio track.",
+      "properties": {
+        "start_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Ms"
+        },
+        "end_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Ms"
+        },
+        "speaker_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speaker Id"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "speaker_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speaker Label"
+        },
+        "playback_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "As produced upstream; today a relative media fragment.",
+          "title": "Playback Url"
+        },
+        "utterance_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Utterance Id"
+        },
+        "is_summary": {
+          "default": false,
+          "title": "Is Summary",
+          "type": "boolean"
+        }
+      },
+      "title": "AudioFields",
+      "type": "object"
+    },
+    "BoundingBox": {
+      "description": "Element position in PDF points, measured from the page's top-left corner.",
+      "properties": {
+        "left": {
+          "title": "Left",
+          "type": "number"
+        },
+        "top": {
+          "title": "Top",
+          "type": "number"
+        },
+        "right": {
+          "title": "Right",
+          "type": "number"
+        },
+        "bottom": {
+          "title": "Bottom",
+          "type": "number"
+        }
+      },
+      "required": [
+        "left",
+        "top",
+        "right",
+        "bottom"
+      ],
+      "title": "BoundingBox",
+      "type": "object"
+    },
+    "DocumentQuality": {
+      "description": "Upstream quality signals, carried so Chunk can score trust from one file.\n\nPrepare-Doc's two degradation scales disagree about which end is good, so\n``degradation_score`` is passed through for inspection and never routed on.",
+      "properties": {
+        "pre_ocr_risk": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1.0 is hardest.",
+          "title": "Pre Ocr Risk"
+        },
+        "degradation_score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Degradation Score"
+        },
+        "structural_complexity_score": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Structural Complexity Score"
+        },
+        "text_layer_quality": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Layer Quality"
+        },
+        "audio_snr_db": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audio Snr Db"
+        }
+      },
+      "title": "DocumentQuality",
+      "type": "object"
+    },
+    "ElementType": {
+      "description": "Layout element classes, using the spec's spelling.",
+      "enum": [
+        "Title",
+        "SectionHeader",
+        "Text",
+        "ListItem",
+        "Table",
+        "Picture",
+        "Formula",
+        "Code",
+        "Caption",
+        "Footnote",
+        "PageHeader",
+        "PageFooter",
+        "Handwriting",
+        "Form",
+        "KeyValue"
+      ],
+      "title": "ElementType",
+      "type": "string"
+    },
+    "LayoutElement": {
+      "description": "One element on a page.",
+      "properties": {
+        "element_id": {
+          "description": "Unique within the document.",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "element_type": {
+          "$ref": "#/$defs/ElementType"
+        },
+        "source_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The label the producing engine used.",
+          "title": "Source Label"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null when no position exists, as for audio."
+        },
+        "reading_order": {
+          "description": "1..n within the page.",
+          "minimum": 1,
+          "title": "Reading Order",
+          "type": "integer"
+        },
+        "heading_level": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading Level"
+        },
+        "is_parasitic": {
+          "default": false,
+          "description": "Page furniture, hidden content or a comment. Kept for provenance; not for RAG chunks.",
+          "title": "Is Parasitic",
+          "type": "boolean"
+        },
+        "parasitic_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParasiticType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the element is parasitic. Null when it is not."
+        },
+        "heading_path": {
+          "description": "Texts of the headings above the element, outermost first: at most 8, with 400 characters in all. A heading over 200 characters is cut and ends with an ellipsis. Documents only; see audio_fields for a transcript.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Heading Path",
+          "type": "array"
+        },
+        "continues_from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "element_id of the paragraph this one finishes.",
+          "title": "Continues From"
+        },
+        "linked_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a caption or footnote: element_id of its table or picture.",
+          "title": "Linked To"
+        },
+        "ocr_engine_provenance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Engine that produced ``text``.",
+          "title": "Ocr Engine Provenance"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableStructure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "audio_fields": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AudioFields"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "docling_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "JSON pointer into the source DoclingDocument.",
+          "title": "Docling Ref"
+        }
+      },
+      "required": [
+        "element_id",
+        "element_type",
+        "text",
+        "reading_order"
+      ],
+      "title": "LayoutElement",
+      "type": "object"
+    },
+    "PageDOM": {
+      "description": "One page. A failed page stays in the list so page numbers remain true.",
+      "properties": {
+        "page_number": {
+          "minimum": 1,
+          "title": "Page Number",
+          "type": "integer"
+        },
+        "status": {
+          "$ref": "#/$defs/PageStatus",
+          "default": "ok"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "PDF points.",
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "PDF points.",
+          "title": "Height"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/LayoutElement"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "reading_order_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Low values tell Chunk to use its fallback chunking.",
+          "title": "Reading Order Confidence"
+        },
+        "layout_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layout Confidence"
+        },
+        "ocr_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Confidence"
+        },
+        "parse_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parse Confidence"
+        }
+      },
+      "required": [
+        "page_number"
+      ],
+      "title": "PageDOM",
+      "type": "object"
+    },
+    "PageStatus": {
+      "description": "Outcome for one page.",
+      "enum": [
+        "ok",
+        "blank",
+        "failed"
+      ],
+      "title": "PageStatus",
+      "type": "string"
+    },
+    "ParasiticType": {
+      "description": "Why an element is no part of what the document says. Known values: page_header, page_footer, page_number, watermark, stamp, signature, comment, hidden, other_furniture. Readers accept others.",
+      "title": "ParasiticType",
+      "type": "string"
+    },
+    "ProcessingMetadata": {
+      "description": "How the DOM was produced.",
+      "properties": {
+        "processing_tier": {
+          "$ref": "#/$defs/ProcessingTier",
+          "description": "The tier that really ran."
+        },
+        "requested_tier": {
+          "$ref": "#/$defs/ProcessingTier"
+        },
+        "page_count": {
+          "minimum": 0,
+          "title": "Page Count",
+          "type": "integer"
+        },
+        "layout_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layout Confidence"
+        },
+        "ocr_applied": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null when the engine was free to decide.",
+          "title": "Ocr Applied"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceInfo"
+        },
+        "quality": {
+          "$ref": "#/$defs/DocumentQuality"
+        },
+        "engine_options": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "description": "Options sent to docling-serve, for audit and replay.",
+          "title": "Engine Options",
+          "type": "object"
+        },
+        "halt_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Halt Reason"
+        },
+        "unify_version": {
+          "title": "Unify Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "processing_tier",
+        "requested_tier",
+        "page_count",
+        "unify_version"
+      ],
+      "title": "ProcessingMetadata",
+      "type": "object"
+    },
+    "ProcessingStatus": {
+      "description": "Outcome for the whole document.",
+      "enum": [
+        "complete",
+        "partial",
+        "halted"
+      ],
+      "title": "ProcessingStatus",
+      "type": "string"
+    },
+    "ProcessingTier": {
+      "description": "Processing depth chosen for a document.",
+      "enum": [
+        "standard",
+        "vlm_assisted",
+        "vlm_validated"
+      ],
+      "title": "ProcessingTier",
+      "type": "string"
+    },
+    "ProcessingWarning": {
+      "description": "A non-fatal condition found while building the DOM.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/WarningCode"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "page_number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Number"
+        },
+        "element_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Element Id"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ProcessingWarning",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "description": "Where the content came from.",
+      "properties": {
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Name"
+        },
+        "mime_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mime Type"
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uri"
+        }
+      },
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "TableCell": {
+      "description": "One logical table cell, listed once even when it spans rows or columns.",
+      "properties": {
+        "row": {
+          "minimum": 0,
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "minimum": 0,
+          "title": "Col",
+          "type": "integer"
+        },
+        "row_span": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Row Span",
+          "type": "integer"
+        },
+        "col_span": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Col Span",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "is_header": {
+          "default": false,
+          "title": "Is Header",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "row",
+        "col",
+        "text"
+      ],
+      "title": "TableCell",
+      "type": "object"
+    },
+    "TableStructure": {
+      "description": "Recovered table grid. The element's ``text`` holds a Markdown rendering.",
+      "properties": {
+        "num_rows": {
+          "minimum": 0,
+          "title": "Num Rows",
+          "type": "integer"
+        },
+        "num_cols": {
+          "minimum": 0,
+          "title": "Num Cols",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/TableCell"
+          },
+          "title": "Cells",
+          "type": "array"
+        }
+      },
+      "required": [
+        "num_rows",
+        "num_cols"
+      ],
+      "title": "TableStructure",
+      "type": "object"
+    },
+    "WarningCode": {
+      "description": "Conditions a consumer may want to act on without failing the document. Known values: AUDIO_QUALITY_LOW, AUDIO_QUALITY_UNKNOWN, BLANK_ELEMENTS_DROPPED, CONVERSION_ERROR, DOCUMENT_ID_MISMATCH, LOW_READING_ORDER_CONFIDENCE, PAGE_COUNT_MISMATCH, PAGE_FAILED, PAGE_IMAGES_INCOMPLETE, PAGE_TEXT_REDUCED, READING_ORDER_UNRELIABLE, ROUTING_PARAM_NOT_APPLIED, TABLE_MAY_BE_TEXT_COLUMNS, TIER_FALLBACK, TIMING_MISSING, UNKNOWN_ELEMENT_TYPE. Readers accept others.",
+      "title": "WarningCode",
+      "type": "string"
+    }
+  },
+  "description": "The document written to ``03-docling-dom/DoclingDOM.json``.",
+  "properties": {
+    "schema_version": {
+      "default": "1.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "trace_id": {
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "source_track": {
+      "enum": [
+        "document",
+        "audio"
+      ],
+      "title": "Source Track",
+      "type": "string"
+    },
+    "processing_status": {
+      "$ref": "#/$defs/ProcessingStatus"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ProcessingMetadata"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/PageDOM"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/ProcessingWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "document_id",
+    "trace_id",
+    "source_track",
+    "processing_status",
+    "created_at",
+    "metadata"
+  ],
+  "title": "DoclingDOM",
+  "type": "object"
+}

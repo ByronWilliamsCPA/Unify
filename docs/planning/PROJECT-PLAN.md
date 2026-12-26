@@ -26,9 +26,9 @@ A task is checked only when it is merged to `main`.
 | --- | --- | --- |
 | B0 | Required checks pass again, unused packages removed | Done, [PR 56](https://github.com/ByronWilliamsCPA/Unify/pull/56) |
 | B1 | One document or transcript in, one valid `DoclingDOM.json` out | In progress |
-| B2 | Trustworthy reading order; headers, footers and stamps flagged | Not started |
-| B3 | Tables, pictures, captions and footnotes repaired and linked; specialist engines | Not started |
-| B4 | VLM tiers, metrics, limits for production | Not started |
+| B2 | Trustworthy reading order; headers, footers and stamps flagged | Done |
+| B3 | Tables, pictures, captions and footnotes repaired and linked; specialist engines | In progress |
+| B4 | VLM tiers, metrics, limits for production | In progress |
 
 **The main risk is not in this repository.** No upstream service writes the files that Unify's contracts describe. The
 document track can work with what Prepare-Doc writes today. The audio track cannot receive any real input until
@@ -224,30 +224,34 @@ Every task below is in progress. None is merged.
 
 ### B2: Reading order and page furniture
 
-- [ ] Publish the DoclingDOM JSON Schema and a sample file for each track, and test that they match the models
-- [ ] Reading order from element geometry, used as a check on docling's order and as a replacement after a repair
-- [ ] `reading_order_confidence`, documented as a heuristic
-- [ ] Footnotes after the main text, captions next to their table or picture
-- [ ] Repeated headers, footers and page numbers found across pages
-- [ ] `parasitic_type`, and use of upstream watermark, stamp and signature boxes when they are present
-- [ ] Heading path, and a link between paragraphs that continue on the next page
-- [ ] A test that no document text is logged at INFO level
+- [x] Publish the DoclingDOM JSON Schema and a sample file for each track, and test that they match the models
+- [x] Reading order from element geometry, used as a check on docling's order and as a replacement on right-to-left
+  pages
+- [ ] Text recovered from a false table put in order by geometry. It keeps docling's order, see ADR-009
+- [x] `reading_order_confidence`, documented as a heuristic
+- [x] Footnotes after the main text, captions next to their table or picture
+- [x] Repeated headers, footers and page numbers found across pages
+- [x] `parasitic_type`, and use of upstream watermark, stamp and signature boxes when they are present
+- [x] Heading path, and a link between paragraphs that continue on the next page
+- [x] A test that no document text is logged at INFO level
 
 **Depends on**: B1. Upstream boxes can be tested only on hand-made input until Prepare-Doc emits them.
 
 **Acceptance criteria**
 
-- [ ] The order is exact on a set of synthetic layouts: one, two and three columns, wide titles, figures, footnotes
-- [ ] Property tests: the result is a permutation of the input, does not depend on input order, and scores stay in 0 to 1
-- [ ] A watermark box that covers a whole page does not flag the body text under it
-- [ ] A two-page document produces no repeated-header findings
-- [ ] The schema version is 1.1.0, and a 1.0.0 file still validates
+- [x] The geometry order is exact on a set of synthetic layouts: one, two and three columns, wide titles, figures, footnotes
+- [x] Property tests: the result is a permutation of the input, the geometry order does not depend on input order, and
+  scores stay in 0 to 1
+- [x] A watermark box that covers a whole page does not flag the body text under it
+- [x] A two-page document produces no repeated-header findings
+- [x] The schema version is 1.1.0, and a 1.0.0 file still validates
 
 ### B3: Structure repair, links and specialist engines
 
-- [ ] KI-002 geometry gate, report-only by default
-- [ ] KI-003 text gate for pictures that contain dense text
-- [ ] Caption and footnote links, using docling's references first
+- [x] KI-002 geometry gate: report-only, as the warning `TABLE_MAY_BE_TEXT_COLUMNS`
+- [x] KI-003: text docling finds inside a picture is kept as text. A picture without such text needs a picture
+  inspector, which is not built
+- [x] Caption and footnote links from docling's references (no fallback by geometry)
 - [ ] Dispatch table from element type to engine, as a pure function
 - [ ] Engine registry with fallback: if an engine is missing or fails, docling's text stays and the fallback is recorded
 - [ ] First specialist engine behind the registry
@@ -258,15 +262,16 @@ which one and where it runs.
 **Acceptance criteria**
 
 - [ ] The genuine tables in the test fixtures are never demoted
-- [ ] In report-only mode the output differs only by warnings
+- [x] In report-only mode the output differs only by warnings
 - [ ] Every row of the dispatch table and every fallback reason has a test
 - [ ] Provenance always names the engine that produced the text, not the one that was requested
 
 ### B4: VLM tiers and production readiness
 
-- [ ] `vlm_assisted`: conversion with docling-serve's VLM pipeline, with fallback to `standard`
+- [x] `vlm_assisted`: conversion of PDF and image files with docling-serve's VLM pipeline, with fallback to `standard`,
+  page by page where the VLM result falls short. Off by default; not yet run against a server with VLM models
 - [ ] `vlm_validated`: both pipelines, the second text stored as an alternate with an agreement figure
-- [ ] Prometheus metrics for documents, pages, stage times and fallbacks
+- [x] Prometheus metrics for documents, pages, stage times and fallbacks (`unify_vlm_fallbacks_total{reason}`)
 - [ ] Optional page overlays that show boxes, labels and order
 - [ ] Split very large files by page range and merge the results
 - [ ] Performance baseline on the real deployment
@@ -276,10 +281,11 @@ which one and where it runs.
 
 **Acceptance criteria**
 
-- [ ] With the VLM pipeline unavailable, the document completes, reports tier `standard` and carries `TIER_FALLBACK`
-- [ ] The output never claims a VLM tier that did not run
-- [ ] No metric label contains a trace id, document id or file name
-- [ ] Assembling a synthetic document of 100 pages with 50 elements each takes under 5 seconds, docling excluded
+- [x] When a VLM task fails or is lost, the document completes, reports tier `standard` and carries `TIER_FALLBACK`. An
+  unreachable docling-serve is still a 503
+- [x] The output never claims a VLM tier that did not run
+- [x] No metric label contains a trace id, document id or file name
+- [x] Assembling a synthetic document of 100 pages with 50 elements each takes under 5 seconds, docling excluded
 - [ ] The baseline is written down with hardware, docling-serve version and document set
 
 ### Evaluation backlog

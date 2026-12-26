@@ -6,7 +6,12 @@ from typing import Any
 
 import pytest
 
-from foundry_unify.contracts.output import ElementType, PageDOM, WarningCode
+from foundry_unify.contracts.output import (
+    ElementType,
+    PageDOM,
+    ParasiticType,
+    WarningCode,
+)
 from foundry_unify.core.errors import ErrorCode
 from foundry_unify.core.exceptions import ValidationError
 from foundry_unify.processing.audio_normalizer import (
@@ -616,7 +621,9 @@ def test_page_furniture_is_kept_and_marked_parasitic(item):
     page = _normalize(_payload(_said("hello", 10), item)).page
 
     assert _element(page, "Page 3").is_parasitic
+    assert _element(page, "Page 3").parasitic_type is ParasiticType.OTHER
     assert not _element(page, "hello").is_parasitic
+    assert _element(page, "hello").parasitic_type is None
 
 
 @pytest.mark.parametrize(("level", "expected"), [(2, 2), (0, None), (True, None)])

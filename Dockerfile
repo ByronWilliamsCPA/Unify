@@ -53,7 +53,7 @@ FROM cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db1
 # Metadata labels (OCI standard)
 LABEL org.opencontainers.image.title="Foundry Unify"
 LABEL org.opencontainers.image.description="OCR orchestration and layout analysis service for the Foundry RAG pipeline"
-LABEL org.opencontainers.image.version="0.3.1"
+LABEL org.opencontainers.image.version="0.4.0"
 LABEL org.opencontainers.image.authors="Byron Williams <byronawilliams@gmail.com>"
 LABEL org.opencontainers.image.url="https://github.com/ByronWilliamsCPA/Unify"
 LABEL org.opencontainers.image.source="https://github.com/ByronWilliamsCPA/Unify"

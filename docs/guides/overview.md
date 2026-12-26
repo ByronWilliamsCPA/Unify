@@ -15,11 +15,12 @@ OCR orchestration and layout analysis service for the Foundry RAG pipeline
 
 - One output shape for scanned, born-digital and spoken sources
 - Page status and warnings, so a lost page is visible downstream
+- A reading-order check, with a confidence for pages whose elements have positions
+- Headers, footers and page numbers flagged; headings and page breaks recorded
 - Google Cloud Storage and local directory backends
 - API key, required with cloud storage, and an allow-list of environments
 
-The reading-order check, header and footer detection by repetition, VLM tiers and specialist engines are planned,
-not built. See the [project plan](../planning/PROJECT-PLAN.md).
+Specialist engines and the `vlm_validated` tier are planned, not built. See the [project plan](../planning/PROJECT-PLAN.md).
 
 ## Getting Started
 

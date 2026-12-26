@@ -19,7 +19,7 @@ import math
 from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import replace
-from itertools import accumulate, islice, pairwise
+from itertools import accumulate, islice
 from typing import TYPE_CHECKING, Final, NamedTuple, cast
 
 from foundry_unify.contracts.output import (
@@ -38,7 +38,7 @@ from foundry_unify.processing.parsed import (
 from foundry_unify.processing.tables import build_table, render_table
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Sequence
 
     from foundry_unify.contracts.docling import (
         ConversionIssue,
@@ -70,6 +70,7 @@ _COMPONENTS = frozenset(
 _MAX_PAGE_NUMBER = 1_000_000
 _MAX_PLACEHOLDER_PAGES = 5_000
 _MAX_HEADING_LEVEL = 100  # docling's own upper bound
+_HYPHEN_SHIFT = 2  # the space and the hyphen that docling removes at a join
 _EMU_PER_POINT: Final = 12_700  # English Metric Units, PowerPoint's unit
 
 _STATUS_RANK: Final = {PageStatus.FAILED: 0, PageStatus.BLANK: 1, PageStatus.OK: 2}
@@ -127,7 +128,7 @@ def merge_documents(
             if current is None:
                 pages[number], sources[number] = page, index
             elif _rank(page) >= _rank(current):
-                if 2 * _readable_length(page) < _readable_length(current):
+                if 2 * readable_length(page) < readable_length(current):
                     message = (
                         f"Page {number} was taken from its page image, which has less "
                         "than half the text of the original file"
@@ -141,8 +142,53 @@ def merge_documents(
     return ParsedDocument([pages[number] for number in sorted(pages)], warnings)
 
 
-def _readable_length(page: ParsedPage) -> int:
+def combine_pages(
+    preferred: ParsedDocument,
+    other: ParsedDocument,
+    replaces: Callable[[ParsedPage, ParsedPage], bool],
+) -> tuple[ParsedDocument, list[int]]:
+    """Take each page from one conversion unless the other's version is picked.
+
+    Unlike :func:`merge_documents`, the two are conversions of the same files by
+    different pipelines, and the caller says which version of a page is better.
+
+    Args:
+        preferred (ParsedDocument): Conversion whose pages are used by default.
+        other (ParsedDocument): The second conversion.
+        replaces (Callable[[ParsedPage, ParsedPage], bool]): Given the other's page
+            and the preferred one, tells whether to take the other's.
+
+    Returns:
+        tuple[ParsedDocument, list[int]]: The pages in ascending order with the
+            warnings that belong to them, and the numbers of the converted pages that
+            came from ``other``.
+    """
+    pages = {page.page_number: page for page in preferred.pages}
+    sources = dict.fromkeys(pages, 0)
+    for page in other.pages:
+        number = page.page_number
+        if number not in pages or replaces(page, pages[number]):
+            pages[number], sources[number] = page, 1
+    warnings: dict[tuple[WarningCode, int | None, str], ProcessingWarning] = {}
+    for index, part in enumerate((preferred, other)):
+        for warning in part.warnings:
+            number = warning.page_number
+            if number is None or sources.get(number, index) == index:
+                key = (warning.code, number, warning.message)
+                warnings.setdefault(key, warning)
+    taken = sorted(
+        number
+        for number, index in sources.items()
+        if index and pages[number].status is not PageStatus.FAILED
+    )
+    combined = [pages[number] for number in sorted(pages)]
+    return ParsedDocument(combined, list(warnings.values())), taken
+
+
+def readable_length(page: ParsedPage) -> int:
     """Count the characters of a page that are part of what the document says.
+
+    A table counts by its cells: the bars and rules of its Markdown are not text.
 
     Args:
         page (ParsedPage): The page.
@@ -150,11 +196,13 @@ def _readable_length(page: ParsedPage) -> int:
     Returns:
         int: Characters other than white space in elements that are not parasitic.
     """
-    return sum(
-        len("".join(element.text.split()))
-        for element in page.elements
-        if not element.is_parasitic
-    )
+    total = 0
+    for element in page.elements:
+        if not element.is_parasitic:
+            cells = element.table.cells if element.table else []
+            text = " ".join(cell.text for cell in cells).strip() or element.text
+            total += len("".join(text.split()))
+    return total
 
 
 def _rank(page: ParsedPage) -> tuple[int, int]:
@@ -171,7 +219,7 @@ def _rank(page: ParsedPage) -> tuple[int, int]:
         tuple[int, int]: Larger is better.
     """
     status = _STATUS_RANK[page.status]
-    if page.status is PageStatus.OK and not _readable_length(page):
+    if page.status is PageStatus.OK and not readable_length(page):
         return _STATUS_RANK[PageStatus.BLANK], status
     return status, status
 
@@ -619,9 +667,10 @@ class _Position(NamedTuple):
 def _split_by_page(text: str, positions: Sequence[_Position]) -> dict[int, str]:
     """Divide the text of an item that docling joined across pages.
 
-    docling computes the character ranges before it removes a hyphen at the join, so
-    they can be off by a character or two. Every range has to line up with the text,
-    otherwise a word would be cut in half and all text stays on the first page.
+    docling computes each character range as if the parts were joined by a space, and
+    keeps the ranges when it then joins a word that a hyphen split. That word stays on
+    the page where it starts. With ranges that do not line up otherwise, a word could
+    be cut in half, so all text stays on the first page.
 
     Args:
         text (str): Text of the whole item.
@@ -631,18 +680,39 @@ def _split_by_page(text: str, positions: Sequence[_Position]) -> dict[int, str]:
         dict[int, str]: Text by page number, in order of appearance.
     """
     unsplit = {positions[0].page_number: text}
-    one_page = len({position.page_number for position in positions}) == 1
-    if one_page or positions[0].start != 0 or positions[-1].end != len(text):
+    if (
+        len({position.page_number for position in positions}) == 1
+        or positions[0].start != 0
+        or positions[0].end >= positions[1].start
+        or positions[-1].end < len(text)
+        or any(position.start >= position.end for position in positions)
+    ):
         return unsplit
-    for before, after in pairwise(positions):
-        aligned = before.start < before.end <= after.start < len(text)
-        if not aligned or not text[after.start - 1].isspace():
+    starts = [0]
+    joined_at = 0  # where the part before was joined on
+    # Where each later part ends: before the space of the next join, or with the text.
+    limits = [position.start - 1 for position in positions[2:]] + [len(text)]
+    for position, limit in zip(positions[1:], limits, strict=True):
+        # docling removes the space, and often the hyphen, of a split word.
+        shift = max(position.end - limit, 0)
+        start = position.start - shift
+        if shift > _HYPHEN_SHIFT or not joined_at < start < len(text):
             return unsplit
+        joined_at = start
+        if shift:
+            start = next(
+                (i + 1 for i in range(start, len(text)) if text[i].isspace()),
+                len(text),
+            )
+        elif not text[start - 1].isspace():
+            return unsplit
+        starts.append(start)
     parts: defaultdict[int, list[str]] = defaultdict(list)
-    ends = [*(position.start for position in positions[1:]), len(text)]
-    for position, end in zip(positions, ends, strict=True):
-        parts[position.page_number].append(text[position.start : end])
-    return {number: "".join(part).strip() for number, part in parts.items()}
+    ends = [*starts[1:], len(text)]
+    for position, start, end in zip(positions, starts, ends, strict=True):
+        parts[position.page_number].append(text[start:end])
+    joined = {number: "".join(part).strip() for number, part in parts.items()}
+    return {number: part for number, part in joined.items() if part}
 
 
 class _Node(NamedTuple):
@@ -890,6 +960,13 @@ class _DocumentReader:
             ref for ref, node in self._nodes.items() if node.label == "comment_section"
         ]
         self._comments = {node.ref for node in _walk(self._nodes, sections, set())}
+        # docling may list a caption before its table, so the links are read first.
+        self._owners = {
+            ref: owner.ref
+            for owner in self._nodes.values()
+            if owner.label in _TABLE_LABELS | _PICTURE_LABELS
+            for ref in owner.links("captions", "footnotes")
+        }
         self._visited: set[str] = set()
         self._blank_count = 0
         self._column_pages: set[int] = set()
@@ -1071,7 +1148,8 @@ class _DocumentReader:
         """Remember the pages where recovered text stands in side-by-side columns.
 
         docling hands such text over in the order it grouped it, which may run across
-        the columns line by line.
+        the columns line by line. That order is kept: label and value pairs have the
+        same shape, and reading those column by column would part them.
 
         Args:
             recovered (Sequence[_Node]): Items taken out of a false table.
@@ -1149,6 +1227,7 @@ class _DocumentReader:
         is_comment = node.ref in self._comments or (
             node.layer == "notes" and not self._has_speaker_notes
         )
+        earlier: ParsedElement | None = None
         for number, part in parts.items():
             # "2.5%" starts like the number "2." without carrying it.
             numbered = part == mark or (
@@ -1157,21 +1236,21 @@ class _DocumentReader:
             if mark and not numbered:
                 part = f"{mark} {part}".strip()
             mark = ""
-            self._page(number).elements.append(
-                ParsedElement(
-                    ref=node.ref,
-                    label=node.label,
-                    text=part,
-                    box=_union(boxes[number]),
-                    layer=node.layer,
-                    heading_level=min(
-                        _natural(node.data.get("level")), _MAX_HEADING_LEVEL
-                    )
-                    or None,
-                    table=table,
-                    is_comment=is_comment,
-                )
+            element = ParsedElement(
+                ref=node.ref,
+                label=node.label,
+                text=part,
+                box=_union(boxes[number]),
+                layer=node.layer,
+                heading_level=min(_natural(node.data.get("level")), _MAX_HEADING_LEVEL)
+                or None,
+                table=table,
+                is_comment=is_comment,
+                linked_ref=self._owners.get(node.ref),
+                split_from=earlier,
             )
+            self._page(number).elements.append(element)
+            earlier = element
             self._current_page = number
 
     def _positions(self, node: _Node) -> list[_Position]:

@@ -17,7 +17,7 @@ from foundry_unify.contracts.output import ProcessingWarning, WarningCode
 from foundry_unify.core.errors import ErrorCode
 from foundry_unify.core.exceptions import ResourceNotFoundError, ValidationError
 from foundry_unify.routing.conversion import ConversionPlan, ConversionUnit
-from foundry_unify.routing.tier_router import select_tier
+from foundry_unify.routing.tier_router import IMAGE_SUFFIXES, select_tier
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from foundry_unify.contracts.document import DocumentMetadata
     from foundry_unify.routing.conversion import ConversionOptions
 
-_IMAGE_SUFFIXES = frozenset({".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"})
 _NUMBER = re.compile(r"\d+")
 
 
@@ -353,7 +352,7 @@ def _base_name(path: str | None) -> str:
 
 def _is_image(name: str) -> bool:
     """Tell by the suffix whether a file is a raster image."""
-    return PurePosixPath(name).suffix.lower() in _IMAGE_SUFFIXES
+    return PurePosixPath(name).suffix.lower() in IMAGE_SUFFIXES
 
 
 def _is_bookkeeping(name: str) -> bool:

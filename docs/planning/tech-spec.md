@@ -39,7 +39,7 @@ flowchart LR
 | `jobs.py` | Admits, tracks and refuses jobs |
 | `contracts/` | Data models for each boundary: `document`, `audio`, `docling` (its response), `output` |
 | `routing/` | Which files to convert, with which docling-serve options, at which tier. Pure functions |
-| `processing/` | docling JSON to pages and elements, structure repair, transcript ordering, assembly. No I/O |
+| `processing/` | docling JSON to pages and elements, structure repair, layout analysis, transcript ordering, assembly. No I/O |
 | `adapters/` | All I/O: storage (Google Cloud Storage or a local directory) and the docling-serve client |
 | `middleware/` | Correlation id, response headers, body size limit |
 | `core/` | Settings, error codes, exceptions |
@@ -58,6 +58,7 @@ component diagram from the spec.
 | `GET /v1/status/{trace_id}?env=` | State of a trace: processing, completed or failed |
 | `GET /health/live` | The process answers. Never calls another service |
 | `GET /health/ready` | Reports storage and docling-serve. 503 only when storage is unusable |
+| `GET /metrics` | Prometheus metrics. Only with `METRICS_ENABLED`, and without a key |
 
 `POST /v1/process` takes `trace_id`, `document_id`, `source_track` (`document` or `audio`) and `env` (`dev`, `staging` or
 `prod`, default `dev`). On success it returns 200 with `trace_id`, `document_id`, `output_path`, `processing_tier` and
@@ -133,20 +134,25 @@ a text layer ([ADR-004](adr/adr-004-input-file-per-document-class.md)).
 **Halted documents.** If Prepare-Doc reports `halted` or `failed`, for example for an encrypted PDF, Unify converts
 nothing and writes a DOM with status `halted` and the reason.
 
-**Tier.** Only an explicit tier in the metadata counts. B1 runs `standard` for every document. A request for a VLM tier
-is recorded in `requested_tier`, with a `TIER_FALLBACK` warning.
+**Tier.** Only an explicit tier in the metadata counts. The tier asked for is recorded in `requested_tier`, the tier
+that ran in `processing_tier`, and a difference between them has a `TIER_FALLBACK` warning. With `VLM_ENABLED`, PDFs and page
+images of a document that asks for a VLM tier run through docling-serve's VLM pipeline (`vlm_assisted`). Office and HTML
+files have none and run `standard`. If the VLM run fails, the standard one runs. If it loses pages or reads little, the
+standard one runs too and supplies the pages it read better
+([configuration](../guides/configuration.md#vlm-tier)). `vlm_validated` is not built.
 
 ## 4. Output
 
-`DoclingDOM.json`, schema version 1.0.0, is defined in `contracts/output.py`
-([ADR-003](adr/adr-003-doclingdom-schema.md)). It is the same for both tracks.
+`DoclingDOM.json`, schema version 1.1.0, is defined in `contracts/output.py`
+([ADR-003](adr/adr-003-doclingdom-schema.md)) and published in
+[`docs/schemas`](https://github.com/ByronWilliamsCPA/Unify/tree/main/docs/schemas). It is the same for both tracks.
 
 | Object | Holds |
 | --- | --- |
 | `DoclingDOM` | Schema version, ids, track, status, creation time, metadata, pages, warnings |
 | `ProcessingMetadata` | Requested and actual tier, page count, source file, upstream quality, options sent, version |
 | `PageDOM` | Number, status, size, elements, and scores for reading order, layout, OCR and text layer |
-| `LayoutElement` | Id, type, text, box, reading order, parasitic flag, provenance, table grid or audio fields |
+| `LayoutElement` | Id, type, text, box, reading order, parasitic flag and type, heading path, links, provenance, table grid or audio fields |
 
 Rules for consumers:
 
@@ -162,11 +168,30 @@ Rules for consumers:
   element.
 - `processing_status` is `complete`, `partial` (at least one page was lost) or `halted`. A lost page has status `failed`.
 - `is_parasitic` marks page furniture, hidden content and review comments. It is kept for provenance and should not go
-  into chunks. Speaker notes of presentations, and footnotes, are part of the document.
+  into chunks; `parasitic_type` says why. Speaker notes of presentations, and footnotes, are part of the document.
+- Running headers and footers are detected heuristically. A margin line whose number changes without following the
+  pages is kept (a restarting bare "1/2", a page word other than page, pg or p., a restarting number in a heading, a
+  print time with seconds). Content can be flagged when its number follows the pages by chance, when digits are joined
+  to letters (INV000123), when only a cited page differs ("see p. 4"), or when a short line repeats exactly. Chinese,
+  Japanese or Thai lines longer than about 50 characters are never flagged by repetition.
+- A margin line is also flagged when docling labelled the same line as a header or footer at the same place on a
+  nearby page. A margin line that stands alike on a nearby page is never linked as the start or end of a paragraph.
+- A word that a hyphen split at a page break stays on the page where it starts. The two parts of a text that docling
+  had joined across pages are linked with `continues_from`.
+- Documents only: `heading_path` lists the headings above an element (at most 8 and 400 characters; a longer heading is
+  cut at 200), `continues_from` names the paragraph that a page break cut, and `linked_to` names the table or picture
+  of a caption or note.
+- `reading_order_confidence` is null where the order was not measured, which includes pages whose text lies mostly
+  inside pictures. A low value also raises `LOW_READING_ORDER_CONFIDENCE`. On right-to-left pages, label and value
+  rows are read column by column; such pages report a low value, as may a right-to-left page of two genuine columns of
+  one-line items.
+- A figure covering more than 80% of a page counts as background, so a lower-case label in it can be linked as a
+  continuation.
+- `TABLE_MAY_BE_TEXT_COLUMNS` marks a table that may be columns of text; it is kept.
 - `warnings` has stable codes. `ROUTING_PARAM_NOT_APPLIED`, for example, names a setting that had no effect.
   `PAGE_TEXT_REDUCED` marks a page image used although it has less than half the text of the original page.
   `READING_ORDER_UNRELIABLE` marks text recovered from a false table that stands in columns.
-- Ignore unknown fields. Reject an unknown major version.
+- Ignore unknown fields, warning codes and parasitic types. Reject an unknown major version.
 
 ## 5. Configuration
 
@@ -186,6 +211,9 @@ defaults, are in `core/config.py`. These matter most in a deployment:
 | `MAX_CONCURRENT_DOCUMENTS` | 2 | More requests get 503 |
 | `MAX_PARALLEL_PAGES` | 4 | Page images converted at once for one document |
 | `DOCS_ENABLED` | true | Turn it off in production |
+| `VLM_ENABLED` | false | Needs a docling-serve with VLM models |
+| `VLM_PRESET` | none | docling-serve's default preset when unset |
+| `METRICS_ENABLED` | false | `/metrics` has no key, so keep it off a public network |
 
 The size limits start with `MAX_`. Their defaults are chosen to fit a 4 GiB container; the
 [configuration guide](../guides/configuration.md#memory) has the sizes. Invalid settings stop the service at startup.

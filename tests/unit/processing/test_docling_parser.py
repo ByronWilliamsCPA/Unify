@@ -991,6 +991,68 @@ def test_item_across_two_pages_is_split_by_character_ranges() -> None:
 
     assert [texts(parsed, 0), texts(parsed, 1)] == [["first"], ["rest"]]
     assert all(page.elements[0].box == Box(10, 10, 100, 30) for page in parsed.pages)
+    first, second = (page.elements[0] for page in parsed.pages)
+    assert first.split_from is None
+    assert second.split_from is first
+
+
+@pytest.mark.parametrize(
+    ("joined", "spans", "expected"),
+    [
+        # A hyphen that split a word is removed with the space.
+        (
+            "shall indemnify the landlord",
+            ([0, 12], [13, 30]),
+            [["shall indemnify"], ["the landlord"]],
+        ),
+        # A hyphen that belongs to the word stays; only the space goes.
+        (
+            "see the X-ray of it",
+            ([0, 10], [11, 20]),
+            [["see the X-ray"], ["of it"]],
+        ),
+        # Nothing follows the split word on the second page.
+        ("shall indemnify", ([0, 12], [13, 17]), [["shall indemnify"], []]),
+    ],
+    ids=["soft_break", "kept_hyphen", "only_the_word"],
+)
+def test_a_word_split_by_a_hyphen_at_a_page_break_stays_with_its_start(
+    joined: str, spans: tuple[list[int], list[int]], expected: list[list[str]]
+) -> None:
+    # docling computes the ranges before it removes the space and the hyphen.
+    positions = [prov(1, span=spans[0]), prov(2, span=spans[1])]
+
+    parsed = parse(content(texts=[item(text=joined, prov=positions)], pages=2))
+
+    assert [texts(parsed, 0), texts(parsed, 1)] == expected
+
+
+def test_a_page_that_holds_only_a_split_word_gets_no_element() -> None:
+    # "shall indem-" + "nify" + "the landlord".
+    positions = [prov(1, span=[0, 12]), prov(2, span=[13, 17]), prov(3, span=[16, 28])]
+    joined = item(text="shall indemnify the landlord", prov=positions)
+
+    parsed = parse(content(texts=[joined], pages=3))
+
+    assert [texts(parsed, n) for n in range(3)] == [
+        ["shall indemnify"],
+        [],
+        ["the landlord"],
+    ]
+
+
+def test_a_hyphen_join_before_a_plain_join_splits_three_pages() -> None:
+    # "shall indem-" + "nify the" + "landlord now", as docling records them.
+    positions = [prov(1, span=[0, 12]), prov(2, span=[13, 21]), prov(3, span=[20, 32])]
+    joined = item(text="shall indemnify the landlord now", prov=positions)
+
+    parsed = parse(content(texts=[joined], pages=3))
+
+    assert [texts(parsed, n) for n in range(3)] == [
+        ["shall indemnify"],
+        ["the"],
+        ["landlord now"],
+    ]
 
 
 def test_list_number_goes_with_the_first_part_only() -> None:
@@ -1015,9 +1077,19 @@ def test_list_number_goes_with_the_first_part_only() -> None:
         ([0, 5], [6, 9]),
         ([0, 4], [4, 10]),
         ([0, 7], [6, 10]),
+        ([0, 3], [4, 10]),
+        ([0, 5], [6, 13]),
         (None, None),
     ],
-    ids=["late start", "short end", "inside a word", "overlap", "no ranges"],
+    ids=[
+        "late start",
+        "short end",
+        "touching",
+        "overlap",
+        "inside a word",
+        "too far past the end",
+        "no ranges",
+    ],
 )
 def test_unusable_character_ranges_keep_the_text_on_the_first_page(
     spans: tuple[object, object],
@@ -1489,3 +1561,60 @@ def test_replacement_keeps_its_unit_when_the_earlier_page_has_no_size() -> None:
     )
 
     assert (merged.pages[0].width, merged.pages[0].height) == (2550, 3300)
+
+
+def test_captions_and_footnotes_know_their_table_wherever_they_are_listed() -> None:
+    grid = table(
+        [cell(0, 0, "a"), cell(0, 1, "b")],
+        (1, 2),
+        captions=[ref("#/texts/0")],
+        footnotes=[ref("#/texts/1")],
+    )
+    document = content(
+        body=["#/texts/0", "#/tables/0", "#/texts/1"],
+        texts=[item("caption", "Table 1"), item("footnote", "Note")],
+        tables=[grid],
+    )
+
+    elements = parse(document).pages[0].elements
+
+    assert [
+        (e.text == "Table 1" or e.text == "Note", e.linked_ref) for e in elements
+    ] == [
+        (True, "#/tables/0"),
+        (False, None),
+        (True, "#/tables/0"),
+    ]
+
+
+def _false_table(*boxes: dict[str, Any]) -> dict[str, Any]:
+    """A region read as a table that holds one text item per box."""
+    wrapper = table([{**cell(0, 0), "ref": ref("#/groups/0")}], (1, 1))
+    return content(
+        body=["#/tables/0"],
+        texts=[item(text=f"t{n}", prov=[prov(1, box)]) for n, box in enumerate(boxes)],
+        tables=[wrapper],
+        groups=[group(*(f"#/texts/{n}" for n in range(len(boxes))))],
+    )
+
+
+def test_text_in_columns_read_as_a_table_keeps_the_order_of_docling() -> None:
+    columns = [
+        bbox(left, top, left + 200, top - 80)
+        for top in (700, 600)
+        for left in (50, 320)
+    ]
+
+    parsed = parse(_false_table(*columns))
+
+    assert texts(parsed, 0) == ["t0", "t1", "t2", "t3"]
+    codes = [warning.code for warning in parsed.warnings]
+    assert codes == [WarningCode.READING_ORDER_UNRELIABLE]
+
+
+def test_text_docling_found_inside_a_picture_is_kept_as_text() -> None:
+    parsed = parse_conversion(fixture_response("synthetic_ki003_picture_dense_text"))
+
+    elements = parsed.pages[0].elements
+
+    assert [e.label for e in elements[:7]] == ["picture", *["text"] * 6]

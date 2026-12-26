@@ -53,4 +53,6 @@ The definition is `contracts/output.py`. The models reject unknown fields on con
 
 - Chunk must handle null in every score and in `bbox`.
 - Chunk has not reviewed the additions yet. If it asks for a change before it goes live, 1.0.0 can still be corrected.
-- B2 and B3 will add fields (heading path, links, parasitic type). These are minor versions.
+- B2 and B3 add fields (heading path, links, parasitic type) as version 1.1.0.
+- The published JSON Schema leaves unknown fields allowed and warning codes and parasitic types open, so that a reader
+  which validates against it takes the next minor version.

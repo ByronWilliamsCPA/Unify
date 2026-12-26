@@ -81,6 +81,7 @@ _ELEMENT_TYPES: Final = {
 # Labels come from outside and end up in a message, so only plain ones are repeated.
 _PLAIN_LABEL = re.compile(r"[a-z0-9_]{1,40}")
 _MAX_LABEL_WARNINGS = 20
+_LOW_ORDER_CONFIDENCE = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,9 +131,32 @@ def assemble_document(
         DoclingDOM: Complete when every page was converted, otherwise partial. A
             document without any page is partial too.
     """
-    preset = context.engine_options.get("ocr_preset")
     unknown: dict[str, None] = {}  # a set that keeps its order
-    pages = [_page(page, _provenance(page, preset), unknown) for page in parsed.pages]
+    # Links point at objects, because references repeat from one conversion to the next.
+    ids = {
+        id(element): f"p{page.page_number}-e{order}"
+        for page in parsed.pages
+        for order, element in enumerate(page.elements, 1)
+    }
+    pages = [
+        _page(
+            page,
+            _provenance(page, page.engine_options or context.engine_options),
+            unknown,
+            ids,
+        )
+        for page in parsed.pages
+    ]
+    order_warnings = [
+        ProcessingWarning(
+            code=WarningCode.LOW_READING_ORDER_CONFIDENCE,
+            message="The reading order of this page may be wrong",
+            page_number=page.page_number,
+        )
+        for page in pages
+        if page.reading_order_confidence is not None
+        and page.reading_order_confidence < _LOW_ORDER_CONFIDENCE
+    ]
     label_warnings = [
         ProcessingWarning(
             code=WarningCode.UNKNOWN_ELEMENT_TYPE,
@@ -140,7 +164,7 @@ def assemble_document(
         )
         for label in islice(unknown, _MAX_LABEL_WARNINGS)
     ]
-    everything = [*warnings, *parsed.warnings, *label_warnings]
+    everything = [*warnings, *parsed.warnings, *order_warnings, *label_warnings]
     return _dom(context, "document", pages, everything)
 
 
@@ -219,7 +243,7 @@ def _dom(
     )
 
 
-def _provenance(page: ParsedPage, preset: str | list[str] | None) -> str | None:
+def _provenance(page: ParsedPage, options: dict[str, str | list[str]]) -> str | None:
     """Say how a page's text was obtained, as far as docling's scores tell.
 
     docling does not say which engine read an element. It scores the text layer of a
@@ -228,12 +252,17 @@ def _provenance(page: ParsedPage, preset: str | list[str] | None) -> str | None:
 
     Args:
         page (ParsedPage): The page.
-        preset (str | list[str] | None): The OCR preset that was asked for.
+        options (dict[str, str | list[str]]): What docling-serve was asked for.
 
     Returns:
-        str | None: ``text-layer``, ``ocr``, ``ocr:<preset>``, both joined by ``+``,
-            or None when there is no score to go by.
+        str | None: ``vlm`` or ``vlm:<preset>`` for the VLM pipeline. Otherwise
+            ``text-layer``, ``ocr``, ``ocr:<preset>``, both joined by ``+``, or None
+            when there is no score to go by.
     """
+    if options.get("pipeline") == "vlm":
+        model = options.get("vlm_pipeline_preset")
+        return f"vlm:{model}" if isinstance(model, str) else "vlm"
+    preset = options.get("ocr_preset")
     sources: list[str] = []
     if page.parse_confidence is not None:
         sources.append("text-layer")
@@ -243,11 +272,16 @@ def _provenance(page: ParsedPage, preset: str | list[str] | None) -> str | None:
 
 
 def _page(
-    page: ParsedPage, provenance: str | None, unknown: dict[str, None]
+    page: ParsedPage,
+    provenance: str | None,
+    unknown: dict[str, None],
+    ids: dict[int, str],
 ) -> PageDOM:
     elements: list[LayoutElement] = []
     for order, parsed in enumerate(page.elements, 1):
         element = _element(parsed, page.page_number, order, unknown)
+        element.continues_from = ids.get(id(parsed.continues_from))
+        element.linked_to = ids.get(id(parsed.linked_to))
         if element.text:
             element.ocr_engine_provenance = provenance
         elements.append(element)
@@ -260,6 +294,7 @@ def _page(
         layout_confidence=page.layout_confidence,
         ocr_confidence=page.ocr_confidence,
         parse_confidence=page.parse_confidence,
+        reading_order_confidence=page.reading_order_confidence,
     )
 
 
@@ -272,6 +307,8 @@ def _element(
         unknown[element.label if plain else "unrecognised"] = None
         element_type = ElementType.TEXT
     box = element.box
+    # The layout passes set the type; without them docling's labels still apply.
+    furniture = element.parasitic_type or element.own_furniture
     return LayoutElement(
         element_id=f"p{page_number}-e{order}",
         element_type=element_type,
@@ -280,7 +317,9 @@ def _element(
         bbox=None if box is None else BoundingBox.model_validate(box._asdict()),
         reading_order=order,
         heading_level=element.heading_level,
-        is_parasitic=element.is_parasitic,
+        is_parasitic=furniture is not None,
+        parasitic_type=furniture,
+        heading_path=list(element.heading_path),
         table=element.table,
         docling_ref=element.ref,
     )
