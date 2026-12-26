@@ -19,7 +19,7 @@ repos:
   # Fast File Checks (Lightweight, run on every commit)
   # ============================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v4.6.0
     hooks:
       - id: trailing-whitespace
         stages: [pre-commit]
@@ -84,7 +84,7 @@ repos:
   # Runs on changed files during pre-commit, full scan on pre-push
   # Configuration in pyproject.toml [tool.bandit]
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.7.10
+    rev: 1.9.4
     hooks:
       - id: bandit
         name: Bandit Security Scan (changed files)
@@ -108,7 +108,7 @@ repos:
   # ============================================================================
   # Enforces conventional commit message format for semantic versioning
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v3.4.0
+    rev: v3.6.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
@@ -118,7 +118,7 @@ repos:
   # pyproject.toml Validation
   # ============================================================================
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.20.2
+    rev: v0.27
     hooks:
       - id: validate-pyproject
         stages: [pre-commit]
@@ -127,7 +127,7 @@ repos:
   # GitHub Workflow Validation
   # ============================================================================
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.29.4
+    rev: 0.40.0
     hooks:
       - id: check-github-workflows
         stages: [pre-commit]
@@ -140,7 +140,7 @@ repos:
   # submodules named after stdlib modules, a rule ruff has since narrowed, so
   # pre-commit failed on code that `ruff check src/ tests/` accepted.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.10
+    rev: v0.17.7
     hooks:
       - id: ruff
         stages: [pre-commit]
