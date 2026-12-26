@@ -376,9 +376,14 @@ def _confidence(
 
 
 def _coverage(elements: Sequence[ParsedElement], body: list[int]) -> float:
-    """Share of the body elements that have a position."""
-    located = sum(elements[i].box is not None for i in body)
-    return located / len(body) if body else 1.0
+    """Share of the body elements that have a position, speaker notes aside.
+
+    Notes and comments belong to no place on the page, so their lack of one says
+    nothing about the order.
+    """
+    placeable = [i for i in body if elements[i].layer != "notes"]
+    located = sum(elements[i].box is not None for i in placeable)
+    return located / len(placeable) if placeable else 1.0
 
 
 def _geometry(boxes: dict[int, Box]) -> float:

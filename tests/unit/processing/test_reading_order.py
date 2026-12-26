@@ -343,3 +343,10 @@ def test_a_tall_box_is_compared_with_boxes_far_below_its_top():
     separate = order_page([tall, *beside, clear]).confidence
 
     assert overlapping < separate
+
+
+def test_speaker_notes_without_a_position_do_not_lower_confidence():
+    slide = column("a", 10, 90, ROWS)
+    note = ParsedElement(ref="n", label="text", text="note", layer="notes")
+
+    assert order_page([*slide, note]).confidence == order_page(slide).confidence
