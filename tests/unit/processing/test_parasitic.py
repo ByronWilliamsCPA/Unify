@@ -365,6 +365,21 @@ def test_page_numbers_that_restart_after_a_page_word_are_flagged(footer, kind):
     assert list(flagged(pages).values()) == [kind] * 10
 
 
+@pytest.mark.parametrize(
+    "totals",
+    [
+        ["Total this page 125.00", "Total this page 980.00", "Total this page 43.00"],
+        ["Total for page 4210", "Total for page 88", "Total for page 915"],
+    ],
+)
+def test_an_amount_after_the_word_page_is_not_a_restarting_page_number(totals):
+    pages = document(*([element(total, 95)] for total in totals))
+
+    mark_furniture(pages)
+
+    assert flagged(pages) == {}
+
+
 @pytest.mark.parametrize("label", ["section_header", "title"])
 @pytest.mark.parametrize(
     "head",

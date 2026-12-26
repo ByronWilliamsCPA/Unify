@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
 
@@ -126,18 +126,28 @@ class _Candidate:
     element: ParsedElement
     zone: ParasiticType
     center: float
+    page_count: InitVar[int]
     heading: bool = field(init=False)
     key: str = field(init=False)
     numbers: tuple[int, ...] = field(init=False)
     title_key: str = field(init=False)
     title_numbers: tuple[int, ...] = field(init=False)
 
-    def __post_init__(self) -> None:
+    def __post_init__(self, page_count: int) -> None:
         """Even out case and spacing, then take the numbers out of the text."""
         text = " ".join(self.element.text.split()).casefold()
         self.heading = self.element.label in _HEADINGS
-        # The numbers after a page word may be anything: bundles restart them.
-        masked = _mask(_PAGE_GROUP, text)
+
+        # A page number restarts in a bundle, so it may be anything up to the number
+        # of pages. A larger number after "page" is an amount, as in "this page 125".
+        def restartable(match: re.Match[str]) -> str:
+            """Hide the digits of a number that can be a restarting page number."""
+            numbers: list[str] = _DIGITS.findall(match.group())
+            number = int(numbers[0])
+            hidden = _DIGITS.sub("#", match.group())
+            return hidden if number <= page_count else match.group()
+
+        masked = _PAGE_GROUP.sub(restartable, text)
         self.key = _NUMBER.sub("#", masked)
         found: list[str] = _NUMBER.findall(masked)
         self.numbers = tuple(map(int, found))
@@ -168,7 +178,7 @@ def mark_furniture(pages: Sequence[ParsedPage]) -> None:
     for page in pages:
         for element in page.elements:
             element.parasitic_type = element.own_furniture
-    candidates = [c for page in pages for c in _edge_elements(page)]
+    candidates = [c for page in pages for c in _edge_elements(page, len(pages))]
     if len(pages) >= _MIN_PAGES:
         for cluster in _repeated(candidates):
             if _is_running(cluster, len(pages)):
@@ -178,11 +188,12 @@ def mark_furniture(pages: Sequence[ParsedPage]) -> None:
     _mark_page_numbers(candidates)
 
 
-def _edge_elements(page: ParsedPage) -> Iterable[_Candidate]:
+def _edge_elements(page: ParsedPage, page_count: int) -> Iterable[_Candidate]:
     """Yield short texts that lie entirely in the top or bottom margin.
 
     Args:
         page (ParsedPage): The page to search.
+        page_count (int): Number of pages of the document.
 
     Yields:
         _Candidate: Elements nearest to the edge first, a limited number per margin.
@@ -203,11 +214,23 @@ def _edge_elements(page: ParsedPage) -> Iterable[_Candidate]:
         center = (start + end) / 2
         if end <= _EDGE_ZONE:
             top.append(
-                _Candidate(page.page_number, element, ParasiticType.PAGE_HEADER, center)
+                _Candidate(
+                    page.page_number,
+                    element,
+                    ParasiticType.PAGE_HEADER,
+                    center,
+                    page_count,
+                )
             )
         elif start >= 1 - _EDGE_ZONE:
             bottom.append(
-                _Candidate(page.page_number, element, ParasiticType.PAGE_FOOTER, center)
+                _Candidate(
+                    page.page_number,
+                    element,
+                    ParasiticType.PAGE_FOOTER,
+                    center,
+                    page_count,
+                )
             )
     yield from sorted(top, key=lambda c: c.center)[:_MAX_PER_ZONE]
     yield from sorted(bottom, key=lambda c: -c.center)[:_MAX_PER_ZONE]
