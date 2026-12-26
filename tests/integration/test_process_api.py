@@ -7,7 +7,10 @@ replaced, by ``FakeConverter``.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from threading import Event
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -22,13 +25,18 @@ from tests.support.fakes import FakeConverter
 from tests.support.fixtures import load_json
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator, Iterator
     from pathlib import Path
+
+    from foundry_unify.contracts.docling import ConvertResponse
+    from foundry_unify.routing.conversion import ConversionOptions
 
 pytestmark = pytest.mark.integration
 
 TRACE = "9b7e4d02-1c36-4f8a-b5e9-2a6c0d9f3e44"
 AUDIO_DOCUMENT = "3f0c2a5e-8d4b-4c1e-9a57-6b2d1e0f7a11"
+# Only a failing run waits this long: every wait ends as soon as its event is set.
+WAIT_SECONDS = 10
 
 
 @dataclass
@@ -80,19 +88,25 @@ class Pipeline:
         return self.client.get(f"/v1/status/{TRACE}").json()
 
 
-@pytest.fixture
-def pipeline(tmp_path: Path) -> Iterator[Pipeline]:
+@contextmanager
+def running(root: Path, converter: FakeConverter) -> Generator[Pipeline]:
+    """Run the application over a local store below ``root``."""
     settings = Settings(
-        _env_file=None, storage_backend="local", local_storage_root=tmp_path
+        _env_file=None, storage_backend="local", local_storage_root=root
     )
-    converter = FakeConverter()
     service = DocumentService(
-        LocalArtifactStore(tmp_path, settings.gcs_bucket_template),
+        LocalArtifactStore(root, settings.gcs_bucket_template),
         converter,
         settings,
     )
     with TestClient(create_app(settings, service=service)) as client:
-        yield Pipeline(client, converter, tmp_path)
+        yield Pipeline(client, converter, root)
+
+
+@pytest.fixture
+def pipeline(tmp_path: Path) -> Iterator[Pipeline]:
+    with running(tmp_path, FakeConverter()) as active:
+        yield active
 
 
 def test_born_digital_document_becomes_a_valid_dom(pipeline: Pipeline) -> None:
@@ -209,6 +223,48 @@ def test_unusable_transcript_is_refused_with_its_code(
     assert_refused(pipeline, response, code)
     assert pipeline.status()["status"] == "failed"
     assert pipeline.status()["error_code"] == code
+
+
+@dataclass
+class HeldConverter(FakeConverter):
+    """Holds every conversion until the test lets it go.
+
+    Attributes:
+        started (Event): Set once a conversion is under way.
+        release (Event): Set by the test to let it finish.
+    """
+
+    started: Event = field(default_factory=Event)
+    release: Event = field(default_factory=Event)
+
+    def convert(
+        self, file_name: str, content: bytes, options: ConversionOptions
+    ) -> ConvertResponse:
+        self.started.set()
+        # A liveness answer that waited for this conversion would end up here.
+        assert self.release.wait(WAIT_SECONDS), "the test never released this"
+        return super().convert(file_name, content, options)
+
+
+def test_liveness_answers_while_a_conversion_is_running(tmp_path: Path) -> None:
+    converter = HeldConverter()
+    with running(tmp_path, converter) as active, ThreadPoolExecutor(1) as caller:
+        active.put_born_digital()
+        conversion = caller.submit(active.process, "document", "annual-report")
+        try:
+            assert converter.started.wait(WAIT_SECONDS)
+            live = active.client.get("/health/live")
+            state = active.status()["status"]
+            answered_during_conversion = not conversion.done()
+        finally:
+            converter.release.set()
+        response = conversion.result(WAIT_SECONDS)
+
+    assert answered_during_conversion
+    assert state == "processing"
+    assert live.status_code == 200
+    assert live.json()["status"] == "ok"
+    assert response.status_code == 200
 
 
 def test_application_wired_from_settings_processes_audio(tmp_path: Path) -> None:

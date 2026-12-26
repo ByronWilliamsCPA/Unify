@@ -27,10 +27,10 @@ flowchart LR
 | Phase | Status | Unlocks | Must be true before it starts |
 | --- | --- | --- | --- |
 | B0 | Done | Changes can be merged again | |
-| B1 | In progress | Chunk can read real output for documents | B0 merged |
-| B2 | Not started | Chunk can trust the order and leave out page furniture | B1 merged |
-| B3 | Not started | Multi-column pages, tables and captions are usable | B2 reading order; a decision on the first engine |
-| B4 | Not started | Poor scans and handwriting; operation with metrics | B1 merged; docling-serve with VLM models |
+| B1 | Merged, one criterion open | Chunk can read real output for documents | B0 merged |
+| B2 | Done | Chunk can trust the order and leave out page furniture | B1 merged |
+| B3 | In progress | Multi-column pages, tables and captions are usable | B2 reading order; a decision on the first engine |
+| B4 | In progress | Poor scans and handwriting; operation with metrics | B1 merged; docling-serve with VLM models |
 
 B4 does not depend on B3. If poor scans matter more than tables, B4 can go first.
 

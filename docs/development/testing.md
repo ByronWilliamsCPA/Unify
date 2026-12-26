@@ -35,6 +35,11 @@ uv run pytest -m unit -v
 uv run pytest -m integration -v
 ```
 
+### Live docling-serve
+
+No test needs a running docling-serve: recorded responses stand in for it. A check against a real one is manual; the
+[live run record](live-run.md) has the last one and what it did not cover.
+
 ## Test Structure
 
 ```

@@ -9,48 +9,10 @@ tags:
   - changelog
 ---
 
-All notable changes to Foundry Unify will be documented in this file.
+Releases are listed in
+[`CHANGELOG.md`](https://github.com/ByronWilliamsCPA/Unify/blob/main/CHANGELOG.md) in the repository root, with the
+changes not yet released. It is the only list, so that two cannot drift apart. It follows
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [Unreleased]
-
-### Added
-
-- Initial project structure from cookiecutter template
-- Core configuration with Pydantic Settings
-- Structured logging with structlog and rich
-- Comprehensive test infrastructure
-- Documentation with MkDocs Material
-
-### Changed
-
-- None
-
-### Deprecated
-
-- None
-
-### Removed
-
-- None
-
-### Fixed
-
-- None
-
-### Security
-
-- None
-
-## [0.1.0] - 2026
-
-### Added
-
-- Initial release of Foundry Unify
-
----
-
-[Unreleased]: https://github.com/ByronWilliamsCPA/Unify/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/ByronWilliamsCPA/Unify/releases/tag/v0.1.0
+The first release that does the work of pipeline stage 3 is 0.3.0.

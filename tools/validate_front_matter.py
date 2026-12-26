@@ -270,9 +270,10 @@ def main() -> int:
             md_files.extend(
                 [f for f in all_md_files if not excluded_dirs.intersection(f.parts)]
             )
-        elif path.suffix.lower() == ".md":
-            if not excluded_dirs.intersection(path.parts):
-                md_files.append(path)
+        elif path.suffix.lower() == ".md" and not excluded_dirs.intersection(
+            path.parts
+        ):
+            md_files.append(path)
 
     if not md_files:
         print("No Markdown files found", file=sys.stderr)

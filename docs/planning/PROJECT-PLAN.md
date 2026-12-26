@@ -25,10 +25,10 @@ A task is checked only when it is merged to `main`.
 | Phase | Goal | Status |
 | --- | --- | --- |
 | B0 | Required checks pass again, unused packages removed | Done, [PR 56](https://github.com/ByronWilliamsCPA/Unify/pull/56) |
-| B1 | One document or transcript in, one valid `DoclingDOM.json` out | In progress |
-| B2 | Trustworthy reading order; headers, footers and stamps flagged | Done |
-| B3 | Tables, pictures, captions and footnotes repaired and linked; specialist engines | In progress |
-| B4 | VLM tiers, metrics, limits for production | In progress |
+| B1 | One document or transcript in, one valid `DoclingDOM.json` out | Merged, [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59), released in 0.3.0. One criterion is open |
+| B2 | Trustworthy reading order; headers, footers and stamps flagged | Done, [PR 62](https://github.com/ByronWilliamsCPA/Unify/pull/62), version 0.4.0. One item declined |
+| B3 | Tables, pictures, captions and footnotes repaired and linked; specialist engines | In progress: no specialist engine yet |
+| B4 | VLM tiers, metrics, limits for production | In progress: `vlm_assisted`, metrics and page overlays are done |
 
 **The main risk is not in this repository.** No upstream service writes the files that Unify's contracts describe. The
 document track can work with what Prepare-Doc writes today. The audio track cannot receive any real input until
@@ -191,49 +191,53 @@ importance.
 - [x] Refresh the pinned container base images
 - [x] Required checks pass on `main`
 
-### B1: Documents and audio, end to end (in progress)
+### B1: Documents and audio, end to end
 
-Every task below is in progress. None is merged.
+Merged in [PR 59](https://github.com/ByronWilliamsCPA/Unify/pull/59) and released in 0.3.0. One acceptance criterion
+is still open.
 
-- [ ] Contracts: tolerant input models, `DoclingDOM` 1.0.0, error codes, settings
-- [ ] Storage adapters: Google Cloud Storage and local directory
-- [ ] docling-serve client on the task routes, with deadline, retries and size limits
-- [ ] Routing: file selection, parameter mapping, tier selection (only `standard` runs)
-- [ ] Parser for docling's JSON and assembly of the DOM, with failed and blank pages
-- [ ] KI-002 structure gate
-- [ ] Audio normalizer
-- [ ] API: `POST /v1/process`, `GET /v1/status/{trace_id}`, health routes, API key, error body
-- [ ] Job registry with 409 and 503
-- [ ] Container image and compose files that start the service
-- [ ] Documentation of the running service
+- [x] Contracts: tolerant input models, `DoclingDOM` 1.0.0, error codes, settings
+- [x] Storage adapters: Google Cloud Storage and local directory
+- [x] docling-serve client on the task routes, with deadline, retries and size limits
+- [x] Routing: file selection, parameter mapping, tier selection (B1 runs `standard`; B4 added `vlm_assisted`)
+- [x] Parser for docling's JSON and assembly of the DOM, with failed and blank pages
+- [x] KI-002 structure gate
+- [x] Audio normalizer
+- [x] API: `POST /v1/process`, `GET /v1/status/{trace_id}`, health routes, API key, error body
+- [x] Job registry with 409 and 503
+- [x] Container image and compose files that start the service
+- [x] Documentation of the running service
 
 **Depends on**: B0. No upstream change is needed for the document track.
 
 **Acceptance criteria**
 
-- [ ] A recorded two-page docling-serve response becomes a `DoclingDOM.json` in storage that validates against the models
+- [x] A recorded two-page docling-serve response becomes a `DoclingDOM.json` in storage that validates against the models
 - [ ] Each field of `DoclingRoutingParams` is found in the encoded request or in a warning, one test case per field
-- [ ] An audio fixture with two speakers gives utterances in time order and makes no call to docling-serve
-- [ ] A missing `source_track` returns 422 `MISSING_SOURCE_TRACK`; audio without a DOM returns 422 `MISSING_DOCLING_DOM`
-- [ ] A failed re-run leaves the earlier output unchanged, byte for byte
-- [ ] A partly failed conversion keeps the good pages and marks the lost page `failed`
-- [ ] The liveness route answers while a conversion is running
-- [ ] The built image starts and answers its liveness route
-- [ ] Coverage is at least 80 percent, and Ruff and BasedPyright report no errors
-- [ ] One manual run against a live docling-serve is recorded, with its version
+- [x] An audio fixture with two speakers gives utterances in time order and makes no call to docling-serve
+- [x] A missing `source_track` returns 422 `MISSING_SOURCE_TRACK`; audio without a DOM returns 422 `MISSING_DOCLING_DOM`
+- [x] A failed re-run leaves the earlier output unchanged, byte for byte
+- [x] A partly failed conversion keeps the good pages and marks the lost page `failed`
+- [x] The liveness route answers while a conversion is running
+- [x] The built image starts and answers its liveness route (the `Container Start` workflow)
+- [x] Coverage is at least 80 percent, and Ruff and BasedPyright report no errors
+- [x] One manual run against a live docling-serve is recorded, with its version:
+  [live run record](../development/live-run.md)
 
 ### B2: Reading order and page furniture
 
 - [x] Publish the DoclingDOM JSON Schema and a sample file for each track, and test that they match the models
 - [x] Reading order from element geometry, used as a check on docling's order and as a replacement on right-to-left
   pages
-- [ ] Text recovered from a false table put in order by geometry. It keeps docling's order, see ADR-009
 - [x] `reading_order_confidence`, documented as a heuristic
 - [x] Footnotes after the main text, captions next to their table or picture
 - [x] Repeated headers, footers and page numbers found across pages
 - [x] `parasitic_type`, and use of upstream watermark, stamp and signature boxes when they are present
 - [x] Heading path, and a link between paragraphs that continue on the next page
 - [x] A test that no document text is logged at INFO level
+
+**Declined**: putting text recovered from a false table in order by geometry. It keeps docling's order, because the same
+shape also holds label and value pairs ([ADR-009](adr/adr-009-layout-error-signals.md)).
 
 **Depends on**: B1. Upstream boxes can be tested only on hand-made input until Prepare-Doc emits them.
 
@@ -261,7 +265,7 @@ which one and where it runs.
 
 **Acceptance criteria**
 
-- [ ] The genuine tables in the test fixtures are never demoted
+- [x] The genuine tables in the test fixtures are never demoted
 - [x] In report-only mode the output differs only by warnings
 - [ ] Every row of the dispatch table and every fallback reason has a test
 - [ ] Provenance always names the engine that produced the text, not the one that was requested
@@ -272,7 +276,8 @@ which one and where it runs.
   page by page where the VLM result falls short. Off by default; not yet run against a server with VLM models
 - [ ] `vlm_validated`: both pipelines, the second text stored as an alternate with an agreement figure
 - [x] Prometheus metrics for documents, pages, stage times and fallbacks (`unify_vlm_fallbacks_total{reason}`)
-- [ ] Optional page overlays that show boxes, labels and order
+- [x] Optional page overlays that show boxes, labels and order, as a developer tool
+  ([layout overlay](../guides/layout-overlay.md))
 - [ ] Split very large files by page range and merge the results
 - [ ] Performance baseline on the real deployment
 - [ ] Shared job store, only if more than one replica is needed
@@ -316,11 +321,14 @@ The CI review of 2026-12-25 reported these. None blocked a phase, but each weake
 | --- | --- | --- | --- |
 | Producers adopt a contract that differs from both today's output and the document | Medium | High | Tolerant input models; agree on a sample file with each team before they build |
 | docling-serve changes its fields or response | High while unpinned | High | Pin the image; replay recorded responses; repeat the recordings on each upgrade |
-| Chunk rejects the schema additions | Low | High | Get acceptance before Chunk builds on 1.0.0; additions are optional |
+| Chunk rejects the schema additions | Low | High | Get acceptance before Chunk builds on the schema (now 1.1.0); additions are optional |
 | Long documents exceed the deadline on CPU | Medium | Medium | The deadline is a setting; measure in B4; split by page range |
 | A structure repair damages a genuine table | Low in B1, medium in B3 | High | One fixed shape in B1; report-only mode in B3 |
 | Unify restarts during a conversion | Medium | Low | Nothing is written until the end; the caller retries |
 | Unsupported OCR language makes the conversion fail | Medium | Medium | Send only languages the engine supports; report the rest as not applied |
+| A re-run whose metadata says `processing_status` `failed` replaces a complete DOM with a halted one that has no pages | Low | High | **Owner decision**: keep the earlier DOM in this case, or keep replacing it, as the specification says |
+| For some damaged PDFs docling-serve reports success with a page missing, so the text of a later page can carry an earlier page number | Low | High | Open. Seen with hand-made files on 1.43.0. With a page count in the metadata the last page is marked `failed`; without one nothing shows the loss |
+| For some damaged PDFs docling-serve reports success with a page it could not read, which Unify writes as `blank` on a `complete` document | Low | High | Open. Seen with a hand-made file on 1.43.0 (a broken content stream). No warning is raised, with or without a page count |
 
 Likelihood is a judgement, not a measurement.
 
@@ -330,10 +338,10 @@ Likelihood is a judgement, not a measurement.
 | --- | --- | --- |
 | Audio with real recordings | Prepare-Audio writing `TranscriptMetadata.json` | No. Fixtures only |
 | Corrected scans | Prepare-Doc writing page images | Yes. The original file is converted instead |
-| VLM and hybrid routing by quality | Prepare-Doc fixing the score and emitting a tier and page types | Partly. `standard` runs, and docling decides where OCR is needed |
+| VLM and hybrid routing by quality | Prepare-Doc fixing the score and emitting a tier and page types | Partly. Only an explicit tier routes (`vlm_assisted` when enabled, else `standard`), and docling decides where OCR is needed |
 | Watermark, stamp and signature flags | Prepare-Doc emitting detected elements | No. docling has no such labels |
 | Reproducible results | Deployment pinning docling-serve | Partly. Tests use one recorded version |
-| End-to-end release | Chunk accepting schema 1.0.0 | No |
+| End-to-end release | Chunk accepting the output schema (1.1.0) | No |
 
 ## Open questions for owners of other repos
 
@@ -347,10 +355,10 @@ Likelihood is a judgement, not a measurement.
 | 6 | Prepare-Audio | Who builds `TranscriptMetadata.json`, and when? | There is no audio input | Built to the contract, tested on fixtures |
 | 7 | Prepare-Audio | Will the file use `full_text` (contract) or `transcript` (code)? | The contract makes `full_text` a hard error when missing | `full_text` is required |
 | 8 | Prepare-Audio | Is 10 dB the agreed limit for the quality warning? | The contract gives no number | 10 dB, configurable |
-| 9 | Chunk | Do you accept schema 1.0.0: version, `audio_fields`, null scores and boxes, page status, warnings? | Chunk is the only consumer | Written as described |
+| 9 | Chunk | Do you accept schema 1.1.0: version, `audio_fields`, null scores and boxes, page status, links, warnings? | Chunk is the only consumer | Written as described |
 | 10 | Chunk | May audio times and speaker be null when the source has none? | The chunk contract types them as plain values | Null, with a warning |
 | 11 | Chunk | Do you merge short speaker turns? One heading per turn can give very small chunks | Affects retrieval quality | One heading per turn |
-| 12 | Chunk | Below what reading order confidence do you switch to fallback chunking? | B2 scores need a common meaning | Null until B2 |
+| 12 | Chunk | Below what reading order confidence do you switch to fallback chunking? | The score needs a common meaning | Null where not measured; below 0.5 Unify warns `LOW_READING_ORDER_CONFIDENCE` |
 | 13 | Deployment | Which docling-serve version runs, and can it be pinned? | The API differs between versions | Tested with 1.43.0 only |
 | 14 | Deployment | Will docling-serve require an API key? | Unify must send one | Sent only when configured |
 | 15 | Deployment | Which OCR languages and VLM models are installed? | Unsupported ones make a conversion fail | docling's default engine; no VLM |

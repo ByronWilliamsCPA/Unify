@@ -12,8 +12,8 @@ component: Development-Tools
 source: "Foundry Unify design spec, and the shared modules of Phase B1"
 ---
 
-This page describes the service as Phase B1 builds it. B1 is in progress, so parts of it may not be merged yet. The code
-is the reference for field lists. The approved
+This page describes the service as it is built: Phase B1 and what B2 to B4 have added so far. The code is the
+reference for field lists. The approved
 [design spec](https://github.com/williaby/image-preprocessing-detector/blob/main/docs/superpowers/specs/2026-05-05-foundry-unify-design.md)
 is the authority on intent, and [section 9](#9-differences-from-the-design-spec) lists where this differs.
 
@@ -132,7 +132,8 @@ if every page has one. A hybrid PDF adds the images of its pages mapped as scann
 a text layer ([ADR-004](adr/adr-004-input-file-per-document-class.md)).
 
 **Halted documents.** If Prepare-Doc reports `halted` or `failed`, for example for an encrypted PDF, Unify converts
-nothing and writes a DOM with status `halted` and the reason.
+nothing and writes a DOM with status `halted` and the reason. That DOM also replaces a complete one from an earlier
+run; whether it should is an [open decision](PROJECT-PLAN.md#risks).
 
 **Tier.** Only an explicit tier in the metadata counts. The tier asked for is recorded in `requested_tier`, the tier
 that ran in `processing_tier`, and a difference between them has a `TIER_FALLBACK` warning. With `VLM_ENABLED`, PDFs and page
@@ -246,6 +247,8 @@ All values from requests, from upstream JSON and from docling-serve are untruste
 | Low signal-to-noise ratio in a recording | `AUDIO_QUALITY_LOW` warning. Processing continues |
 | Unify restarts during a job | The job is lost, and the earlier output stays. The caller must repeat the request |
 | An attempt fails after an earlier success | The earlier output stays unchanged |
+| docling-serve drops a page of a damaged PDF but reports success | Known gap: page numbers can shift, see the [risks](PROJECT-PLAN.md#risks) |
+| docling-serve reports success for a page it could not read | Known gap: the page is written as `blank`, without a warning |
 
 Liveness does not depend on other services, so an outage of docling-serve cannot restart Unify.
 
@@ -257,7 +260,9 @@ Liveness does not depend on other services, so an outage of docling-serve cannot
 - **Two seams.** Tests replace the storage and the converter, and patch nothing else.
 - **Wire tests** check the exact field names sent to docling-serve, because a wrong name fails silently.
 - **Contract tests** check every error code in the table and every documented shape of the producers' files.
-- No test needs a network, a GPU or a cloud account. A check against a live docling-serve is manual.
+- No test needs a network, a GPU or a cloud account. A check against a live docling-serve is manual; see the
+  [last record](../development/live-run.md).
+- A CI workflow builds the image, starts it on the local backend and asks its health routes.
 - Coverage must be at least 80 percent. Ruff and BasedPyright (strict) must report no errors.
 
 ## 9. Differences from the design spec
@@ -267,7 +272,7 @@ Liveness does not depend on other services, so an outage of docling-serve cannot
 | `to_cli_args()` applied to docling | Parameters mapped to docling-serve options | [ADR-001](adr/adr-001-docling-serve-async-http.md) |
 | Sync convert route, page by page | Task routes, whole file | [ADR-001](adr/adr-001-docling-serve-async-http.md), [ADR-004](adr/adr-004-input-file-per-document-class.md) |
 | Identity required in the metadata | Identity from the request | [ADR-002](adr/adr-002-tolerate-the-real-producer.md) |
-| Output without version, nulls or audio data | Schema 1.0.0 with additions | [ADR-003](adr/adr-003-doclingdom-schema.md) |
+| Output without version, nulls or audio data | Versioned schema (now 1.1.0) with additions | [ADR-003](adr/adr-003-doclingdom-schema.md) |
 | `docling-core` at runtime | Own tolerant parser | [ADR-005](adr/adr-005-ports-and-threads.md) |
 | Stub classes for later phases | Added when a phase needs them | [ADR-005](adr/adr-005-ports-and-threads.md) |
 | Three error codes | One table with retry advice | [ADR-007](adr/adr-007-error-codes.md) |

@@ -19,7 +19,7 @@ Unify receives one of two inputs and always produces one output shape:
 
 | Direction | Artifact | Source or consumer |
 | --- | --- | --- |
-| Input, document track | `DocumentMetadata.json` plus corrected page images | Prepare-Doc (`01-preprocessed/`) |
+| Input, document track | `DocumentMetadata.json`, the original file and any corrected page images | Prepare-Doc (`00-source/`, `01-preprocessed/`) |
 | Input, audio track | `TranscriptMetadata.json` (carries a pre-assembled `docling_document`) | Prepare-Audio (`02-transcribed/`) |
 | Output | `DoclingDOM.json` | Chunk (`03-docling-dom/`) |
 
@@ -74,21 +74,27 @@ flowchart TB
 
 The OCR interface is how the document track reaches docling-serve; the spec's concrete adapters are a docling-serve
 HTTP client and a Google Cloud Storage adapter. In the spec, `contracts` is the only layer that changes when upstream
-schemas change, `adapters` hold all I/O, and `api` delegates immediately. All interfaces are Python `Protocol`
-classes injected with FastAPI `Depends()`.
+schemas change, `adapters` hold all I/O, `api` delegates immediately, and all interfaces are Python `Protocol`
+classes injected with FastAPI `Depends()`. The code has `Protocol` classes for storage and conversion, and the
+application's lifespan hands the service to the routes.
 
 ## Request flow
 
 1. `POST /v1/process` receives `trace_id`, `document_id`, `source_track`, and `env`.
 2. The storage adapter downloads the metadata file. A missing `source_track` is a hard error
    (`MISSING_SOURCE_TRACK`).
-3. Document track: `TierRouter` picks the processing tier, the docling-serve client converts each page using the
-   routing parameters from `DocumentMetadata`, and `DomAssembler` builds the DOM with mitigation hooks applied.
-4. Audio track: `AudioNormalizer` converts the transcript to a DOM with no OCR. A missing `docling_document` is a hard
-   error (`MISSING_DOCLING_DOM`).
+3. Document track: the tier is picked, and the original file is converted in one request with the routing parameters
+   of `DocumentMetadata`. A scan is converted from its corrected page images instead, if every page has one, and a
+   hybrid PDF adds the images of its scanned pages. The parser repairs known layout errors, layout analysis orders and
+   flags the elements, and the assembler builds the DOM.
+4. Audio track: the audio normalizer converts the transcript to a DOM with no OCR. A missing `docling_document` is a
+   hard error (`MISSING_DOCLING_DOM`).
 5. The storage adapter writes `DoclingDOM.json` to `03-docling-dom/` and the API returns the output path.
 
 ## Phase plan
+
+This table is from the spec. The [project plan](../../../planning/PROJECT-PLAN.md) has the phases as they are
+being built.
 
 | Phase | Scope |
 | --- | --- |
@@ -112,7 +118,8 @@ Verified against `src/foundry_unify/` in this repository.
 | Tier selection | `standard`, or `vlm_assisted` when enabled; other requests fall back with a warning |
 | Geometric reading order, furniture detection, heading paths, caption links (B2) | Built |
 | `vlm_assisted` with fallback, metrics (B4) | Built, off by default |
-| Specialist OCR, mitigation hooks, `vlm_validated` (B3, B4) | Specified, not built |
+| Known-error handling: false tables (KI-002) and text inside pictures (KI-003) | Built, in the parser and layout passes, not as hooks |
+| Specialist OCR and its dispatcher, `vlm_validated` (B3, B4) | Specified, not built |
 
 The package has `api/`, `contracts/`, `adapters/`, `routing/`, `processing/`, `service.py` and `app.py`.
 Wire-level contracts are in `docs/development/RAG Pipeline/` in
