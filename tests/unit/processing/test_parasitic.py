@@ -500,6 +500,18 @@ def test_the_twin_of_a_labelled_footer_is_flagged_like_it():
     }
 
 
+def test_a_note_about_a_twin_does_not_outlive_the_twin():
+    pages = document(
+        [element("Body text", 40), element(FOOTER, 95)],
+        [element(FOOTER, 95)],
+    )
+    mark_furniture(pages)
+
+    mark_furniture(pages[:1])
+
+    assert not pages[0].elements[1].repeats_in_margin
+
+
 @pytest.mark.parametrize("label", ["text", "page_footer"])
 def test_a_margin_line_without_words_is_only_noted(label):
     pages = document(

@@ -182,6 +182,7 @@ def mark_furniture(pages: Sequence[ParsedPage]) -> None:
     for page in pages:
         for element in page.elements:
             element.parasitic_type = element.own_furniture
+            element.repeats_in_margin = False
     candidates = [c for page in pages for c in _edge_elements(page, len(pages))]
     if len(pages) >= _MIN_PAGES:
         for cluster in _repeated(candidates):

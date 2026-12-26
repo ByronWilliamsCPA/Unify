@@ -6,7 +6,11 @@ from dataclasses import replace
 import pytest
 
 from foundry_unify.processing.parsed import Box, ParsedElement
-from foundry_unify.processing.reading_order import MAX_GRAPH_ELEMENTS, order_page
+from foundry_unify.processing.reading_order import (
+    MAX_GRAPH_ELEMENTS,
+    inside_pictures,
+    order_page,
+)
 
 
 def element(name, left, top, right, bottom, label="text"):
@@ -376,3 +380,16 @@ def test_columns_read_line_by_line_keep_their_order_and_score_lower():
     assert refs(elements, order) == "a0 b0 a1 b1"
     assert order.confidence is not None
     assert order.confidence < 0.9
+
+
+@pytest.mark.parametrize(
+    ("pictures", "contained"), [(1, 1), (MAX_GRAPH_ELEMENTS + 1, 0)]
+)
+def test_containment_is_not_worked_out_for_a_page_crowded_with_pictures(
+    pictures, contained
+):
+    elements = [element("t", 12, 12, 18, 18)] + [
+        element(f"P{n}", 10, 10, 20, 20, "picture") for n in range(pictures)
+    ]
+
+    assert len(inside_pictures(elements, (100, 100))) == contained

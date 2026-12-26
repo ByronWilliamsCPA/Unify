@@ -225,7 +225,9 @@ Every task below is in progress. None is merged.
 ### B2: Reading order and page furniture
 
 - [x] Publish the DoclingDOM JSON Schema and a sample file for each track, and test that they match the models
-- [x] Reading order from element geometry, used as a check on docling's order and as a replacement after a repair
+- [x] Reading order from element geometry, used as a check on docling's order and as a replacement on right-to-left
+  pages
+- [ ] Text recovered from a false table put in order by geometry. It keeps docling's order, see ADR-009
 - [x] `reading_order_confidence`, documented as a heuristic
 - [x] Footnotes after the main text, captions next to their table or picture
 - [x] Repeated headers, footers and page numbers found across pages
@@ -237,8 +239,9 @@ Every task below is in progress. None is merged.
 
 **Acceptance criteria**
 
-- [x] The order is exact on a set of synthetic layouts: one, two and three columns, wide titles, figures, footnotes
-- [x] Property tests: the result is a permutation of the input, does not depend on input order, and scores stay in 0 to 1
+- [x] The geometry order is exact on a set of synthetic layouts: one, two and three columns, wide titles, figures, footnotes
+- [x] Property tests: the result is a permutation of the input, the geometry order does not depend on input order, and
+  scores stay in 0 to 1
 - [x] A watermark box that covers a whole page does not flag the body text under it
 - [x] A two-page document produces no repeated-header findings
 - [x] The schema version is 1.1.0, and a 1.0.0 file still validates

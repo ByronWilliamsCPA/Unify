@@ -146,3 +146,19 @@ def test_a_short_text_without_spaces_is_still_flagged():
     apply_marks([page], read_marks(_metadata(STAMP)))
 
     assert page.elements[0].parasitic_type is ParasiticType.STAMP
+
+
+@pytest.mark.parametrize("side", ["width_px", "height_px"])
+def test_an_absurd_page_size_is_ignored_like_a_missing_one(side: str):
+    page = PageMetadata.model_validate(
+        {
+            "page_index": 0,
+            "width_px": 1000,
+            "height_px": 1000,
+            side: 10**400,
+            "detected_elements": [{"element_type": "watermark", "bbox": [1, 1, 1, 1]}],
+        }
+    )
+
+    assert getattr(page, side) is None
+    assert read_marks([page]) == {}

@@ -43,6 +43,8 @@ HALTED_STATUSES = frozenset({"halted", "failed"})
 _MAX_PAGE_KEY_LENGTH = 9
 # Far more than a page of furniture boxes; the rest is ignored.
 _MAX_DETECTED_ELEMENTS: Final = 500
+# Far more than a scan of the largest page; a far larger number cannot be divided by.
+_MAX_PIXELS: Final = 1_000_000
 # A default would skip the identity or halted check, or hide a list past its limit.
 _STRICT_FIELDS: Final = frozenset(
     {
@@ -282,11 +284,13 @@ class PageMetadata(TolerantInputModel):
     width_px: int | None = Field(
         default=None,
         gt=0,
+        le=_MAX_PIXELS,
         validation_alias=AliasChoices("width_px", AliasPath("dimensions", "width_px")),
     )
     height_px: int | None = Field(
         default=None,
         gt=0,
+        le=_MAX_PIXELS,
         validation_alias=AliasChoices(
             "height_px", AliasPath("dimensions", "height_px")
         ),

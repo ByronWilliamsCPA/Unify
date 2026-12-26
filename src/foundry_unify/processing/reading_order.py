@@ -163,6 +163,10 @@ def inside_pictures(
         and not elements[i].is_parasitic
         and not _is_backdrop(box, page_size)
     ]
+    # #EDGE: performance: the comparison below is quadratic in the number of pictures.
+    # #VERIFY: a page with this many pictures is not ordered either.
+    if len(pictures) > MAX_GRAPH_ELEMENTS:
+        return set()
     return {
         i
         for i, box in boxes.items()

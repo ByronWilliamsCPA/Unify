@@ -80,17 +80,21 @@ add the `ara`, `fas`, `urd` and `heb` packs to the docling-serve image.
 ## VLM tier
 
 The VLM pipeline runs for PDF and image files whose metadata asks for a VLM tier; other formats run `standard` and say
-so with `TIER_FALLBACK`. A failed VLM run falls back to `standard`.
+so with `TIER_FALLBACK`. A VLM run that fails falls back to `standard`, unless the cause would stop that pipeline too,
+such as an unreachable docling-serve or a source file over the size limit.
 
 The standard pipeline also runs when the VLM run loses a page, or when at least half of the pages have no readable text,
 meaning no text besides furniture, hidden text and comments. A two-sided scan with blank backs is one such document. A
 request that runs both pipelines takes the time of both.
 
-The two results are combined page by page. A VLM page is kept unless the standard pipeline converted the page and the VLM
-pipeline did not, or read more than twice as much readable text on it, or found something on a page that the VLM
-pipeline reported as blank. Each element's `ocr_engine_provenance` says which pipeline read it. A `TIER_FALLBACK`
-warning names the pages taken from the standard run. The reported tier is `vlm_assisted` while any page with content
-comes from the VLM run, and `standard` otherwise.
+The two results are combined page by page. A VLM page is kept unless the standard pipeline converted the page and the
+VLM pipeline did not, or read more than twice as much readable text on it, or found something on a page that the VLM
+pipeline reported as blank. On an element with text, an `ocr_engine_provenance` that starts with `vlm` says the VLM
+pipeline read it; any other value, including none, says the standard pipeline did. A `TIER_FALLBACK` warning names the
+pages taken from the standard run, or only counts them when they are scattered; when no page with content is left from
+the VLM run, it says that the standard tier ran. The reported tier is `vlm_assisted` while any page with content comes
+from the VLM run, and `standard` otherwise. Text that docling joined across pages and Unify could not divide stays on
+its first page, so it can appear twice when those two pages come from different pipelines.
 
 If the standard run fails, the VLM result is written, with a `CONVERSION_ERROR` warning, only when the failure is about
 the file (it cannot be converted, or its result is over the size limit) and the VLM run converted at least one page.
@@ -109,16 +113,17 @@ The production compose file gives the container 4 GiB (`mem_limit`). Three setti
 ```
 
 A document's source file stays in memory while docling-serve converts it. Parsing the result takes about 11 times the
-result's size when it is mostly tables, and about 22 times when it is mostly short pieces of text. Very short items under
-long headings take up to about 37 times, because each element carries its heading path. With the defaults the
-formula gives about 3.1 GiB. It counts one conversion per document: a scan converted from page images runs
-`MAX_PARALLEL_PAGES` at once, but each image and its result cover one page. In a test with a 2 GiB limit, two documents
-at once, each with a 128 MiB source and a 63 MiB result of short text items, went over it. A larger file or result than
-the limits is refused with `ARTIFACT_TOO_LARGE`, which a retry cannot change. Before raising one of the three settings,
-or lowering `mem_limit`, work the formula again. A container that runs out of memory loses every job in progress.
+result's size when it is mostly tables, and about 22 times when it is mostly short pieces of text. Very short items
+under long headings take up to about 37 times, because each element carries its heading path. With the defaults the
+formula gives about 3.1 GiB, and about 5 GiB with 37 in place of 22: raise `mem_limit` if such documents are expected.
+It counts one conversion per document: a scan converted from page images runs `MAX_PARALLEL_PAGES` at once, but each
+image and its result cover one page. In a test with a 2 GiB limit, two documents at once, each with a 128 MiB source and
+a 63 MiB result of short text items, went over it. A larger file or result than the limits is refused with
+`ARTIFACT_TOO_LARGE`, which a retry cannot change. Before raising one of the three settings, or lowering `mem_limit`,
+work the formula again. A container that runs out of memory loses every job in progress.
 
-With the VLM tier on, a request that runs both pipelines holds two results, so count 44 in place of 22. The defaults then
-need about 6 GiB: raise `mem_limit` to `6g`, or lower `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` to 32 MiB.
+With the VLM tier on, a request that runs both pipelines holds two results, so count 44 in place of 22. The defaults
+then need about 6 GiB: raise `mem_limit` to `6g`, or lower `FOUNDRY_UNIFY_MAX_DOCLING_RESPONSE_BYTES` to 32 MiB.
 
 ## Logging and audio
 
