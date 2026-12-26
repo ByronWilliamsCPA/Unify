@@ -33,7 +33,7 @@ permissions:
 jobs:
   security:
     name: Security Scan
-    uses: ByronWilliamsCPA/.github/.github/workflows/python-security-analysis.yml@74cfc8e9d1ea1f6babc40bea102b3071af620942 # v11.0.1
+    uses: ByronWilliamsCPA/.github/.github/workflows/python-security-analysis.yml@ed8f9e5f729c9093656b2c618b070782b2bd6736 # v12.1.2
     with:
       no-build: false  # hatchling build backend: editable install must build
       source-directory: 'src'
