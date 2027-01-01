@@ -14,7 +14,7 @@
 # Chainguard python:latest-dev (Wolfi). The digest makes the build reproducible;
 # the tag tells Renovate which image to take the next digest from. Without it
 # Renovate reads "latest", the runtime image, which has no shell to build with.
-FROM cgr.dev/chainguard/python:latest-dev@sha256:5d13bf641363d42f0427273db2ee330ed8c6a1137bc2b838d8fd487475013e74 AS builder
+FROM cgr.dev/chainguard/python:latest-dev@sha256:ddadf277d6c6b976870f996a390e1fc912e3a7f685d83a75182f42a739027f89 AS builder
 
 WORKDIR /app
 
@@ -48,7 +48,7 @@ RUN mkdir /app/storage
 # Chainguard python:latest (Wolfi minimal runtime). Digest-pinned, so "latest" does
 # not float; Renovate updates the digest as the image is rebuilt.
 # hadolint ignore=DL3007
-FROM cgr.dev/chainguard/python:latest@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
+FROM cgr.dev/chainguard/python:latest@sha256:07df561794ce9b796f55ec89c29de77550fdf758c666790822d8dd7485aa70f3
 
 # Metadata labels (OCI standard)
 LABEL org.opencontainers.image.title="Foundry Unify"
